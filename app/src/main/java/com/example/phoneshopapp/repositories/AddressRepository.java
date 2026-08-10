@@ -1,8 +1,9 @@
 package com.example.phoneshopapp.repositories;
 
+import com.example.phoneshopapp.repositories.callbacks.ListCallback;
+import com.example.phoneshopapp.repositories.callbacks.ResultCallback;
+
 import com.example.phoneshopapp.models.Address;
-import com.example.phoneshopapp.repositories.callbacks.AddressesCallback;
-import com.example.phoneshopapp.repositories.callbacks.AddressCallback;
 import com.example.phoneshopapp.repositories.callbacks.UpdateCallback;
 
 public interface AddressRepository {
@@ -12,7 +13,7 @@ public interface AddressRepository {
      * @param userId User ID to get addresses for
      * @param callback Callback for success/error handling
      */
-    void getUserAddresses(String userId, AddressesCallback callback);
+    void getUserAddresses(String userId, ListCallback<Address> callback);
     
     /**
      * Add a new address
@@ -48,5 +49,5 @@ public interface AddressRepository {
      * @param userId User ID
      * @param callback Callback for success/error handling
      */
-    void getDefaultAddress(String userId, AddressCallback callback);
+    void getDefaultAddress(String userId, ResultCallback<Address> callback);
 }

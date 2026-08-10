@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.data.cart;
 
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.util.Log;
 import com.example.phoneshopapp.models.CartItem;
 import com.google.android.gms.tasks.Task;
@@ -16,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 public class CartRepository {
-  private static final String COLLECTION_CARTS = "carts";
+  private static final String COLLECTION_CARTS = FirestoreCollections.CARTS;
   private final FirebaseFirestore db;
 
   public CartRepository() {

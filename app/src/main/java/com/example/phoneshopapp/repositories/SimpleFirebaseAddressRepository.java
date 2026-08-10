@@ -1,9 +1,12 @@
 package com.example.phoneshopapp.repositories;
 
+import com.example.phoneshopapp.repositories.callbacks.ListCallback;
+import com.example.phoneshopapp.repositories.callbacks.ResultCallback;
+
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.util.Log;
 import com.example.phoneshopapp.models.Address;
-import com.example.phoneshopapp.repositories.callbacks.AddressesCallback;
-import com.example.phoneshopapp.repositories.callbacks.AddressCallback;
 import com.example.phoneshopapp.repositories.callbacks.UpdateCallback;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
@@ -21,7 +24,7 @@ import java.util.UUID;
 public class SimpleFirebaseAddressRepository implements AddressRepository {
     
     private static final String TAG = "SimpleFirebaseAddressRepo";
-    private static final String COLLECTION_ADDRESSES = "addresses";
+    private static final String COLLECTION_ADDRESSES = FirestoreCollections.ADDRESSES;
     
     private final FirebaseFirestore db;
     
@@ -40,7 +43,7 @@ public class SimpleFirebaseAddressRepository implements AddressRepository {
     }
     
     @Override
-    public void getUserAddresses(String userId, AddressesCallback callback) {
+    public void getUserAddresses(String userId, ListCallback<Address> callback) {
         try {
             db.collection(COLLECTION_ADDRESSES)
                 .whereEqualTo("userId", userId)
@@ -168,7 +171,7 @@ public class SimpleFirebaseAddressRepository implements AddressRepository {
     }
     
     @Override
-    public void getDefaultAddress(String userId, AddressCallback callback) {
+    public void getDefaultAddress(String userId, ResultCallback<Address> callback) {
         try {
             db.collection(COLLECTION_ADDRESSES)
                 .whereEqualTo("userId", userId)

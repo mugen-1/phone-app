@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.utils;
 
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.content.Context;
 import android.util.Log;
 import android.widget.Toast;
@@ -48,7 +50,7 @@ public class CartDebugHelper {
 
     Log.d(TAG, "Cart data to be added: " + cartData.toString());
 
-    db.collection("carts")
+    db.collection(FirestoreCollections.CARTS)
         .add(cartData)
         .addOnSuccessListener(documentReference -> {
           Log.d(TAG, "✅ Cart item created successfully with ID: " + documentReference.getId());
@@ -72,7 +74,7 @@ public class CartDebugHelper {
     String userId = userManager.getCurrentUserId();
     Log.d(TAG, "Testing carts collection access for user: " + userId);
 
-    db.collection("carts")
+    db.collection(FirestoreCollections.CARTS)
         .whereEqualTo("userId", userId)
         .get()
         .addOnSuccessListener(querySnapshot -> {
@@ -97,7 +99,7 @@ public class CartDebugHelper {
     String userId = userManager.getCurrentUserId();
     Log.d(TAG, "Clearing cart for user: " + userId);
 
-    db.collection("carts")
+    db.collection(FirestoreCollections.CARTS)
         .whereEqualTo("userId", userId)
         .get()
         .addOnSuccessListener(querySnapshot -> {

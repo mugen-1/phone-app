@@ -1,8 +1,9 @@
 package com.example.phoneshopapp.repositories;
 
+import com.example.phoneshopapp.repositories.callbacks.ListCallback;
+import com.example.phoneshopapp.repositories.callbacks.ResultCallback;
+
 import com.example.phoneshopapp.models.Review;
-import com.example.phoneshopapp.repositories.callbacks.ReviewCallback;
-import com.example.phoneshopapp.repositories.callbacks.ReviewListCallback;
 import com.example.phoneshopapp.repositories.callbacks.BooleanCallback;
 
 /**
@@ -26,7 +27,7 @@ public interface ReviewRepository {
      * @param review Review object to create
      * @param callback Callback for success/error
      */
-    void createReview(Review review, ReviewCallback callback);
+    void createReview(Review review, ResultCallback<Review> callback);
 
     /**
      * Lấy tất cả đánh giá của 1 sản phẩm
@@ -35,7 +36,7 @@ public interface ReviewRepository {
      * @param productId ID của sản phẩm (từ PhoneDB)
      * @param callback Callback with list of reviews
      */
-    void getReviewsByProductId(String productId, ReviewListCallback callback);
+    void getReviewsByProductId(String productId, ListCallback<Review> callback);
 
     /**
      * Lấy tất cả đánh giá của user
@@ -44,7 +45,7 @@ public interface ReviewRepository {
      * @param userId ID của user
      * @param callback Callback with list of reviews
      */
-    void getUserReviews(String userId, ReviewListCallback callback);
+    void getUserReviews(String userId, ListCallback<Review> callback);
 
     /**
      * Kiểm tra user đã đánh giá đơn hàng này chưa

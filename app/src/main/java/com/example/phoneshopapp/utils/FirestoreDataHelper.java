@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.utils;
 
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.content.Context;
 import android.util.Log;
 import android.widget.Toast;
@@ -62,7 +64,7 @@ public class FirestoreDataHelper {
     cartData.put("addedAt", new Date());
     cartData.put("updatedAt", new Date());
 
-    db.collection("carts")
+    db.collection(FirestoreCollections.CARTS)
         .add(cartData)
         .addOnSuccessListener(documentReference -> {
           Log.d(TAG, "Sample cart item created with ID: " + documentReference.getId());
@@ -83,7 +85,7 @@ public class FirestoreDataHelper {
     String userId = userManager.getCurrentUserId();
     Log.d(TAG, "Clearing cart data for user: " + userId);
 
-    db.collection("carts")
+    db.collection(FirestoreCollections.CARTS)
         .whereEqualTo("userId", userId)
         .get()
         .addOnSuccessListener(queryDocumentSnapshots -> {
@@ -103,7 +105,7 @@ public class FirestoreDataHelper {
   public void ensureCartsCollectionExists() {
     Log.d(TAG, "Checking if carts collection exists...");
 
-    db.collection("carts")
+    db.collection(FirestoreCollections.CARTS)
         .limit(1)
         .get()
         .addOnSuccessListener(queryDocumentSnapshots -> {

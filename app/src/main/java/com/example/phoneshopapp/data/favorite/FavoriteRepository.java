@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.data.favorite;
 
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.util.Log;
 import com.example.phoneshopapp.models.FavoriteItem;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -17,7 +19,7 @@ import java.util.Map;
  */
 public class FavoriteRepository {
     private static final String TAG = "FavoriteRepository";
-    private static final String COLLECTION_FAVORITES = "favorites";
+    private static final String COLLECTION_FAVORITES = FirestoreCollections.FAVORITES;
     private final FirebaseFirestore db;
 
     public FavoriteRepository() {

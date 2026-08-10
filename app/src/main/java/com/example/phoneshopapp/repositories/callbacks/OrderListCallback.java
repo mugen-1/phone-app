@@ -1,9 +1,12 @@
 package com.example.phoneshopapp.repositories.callbacks;
 
 import com.example.phoneshopapp.models.Order;
-import java.util.List;
 
-public interface OrderListCallback {
-    void onSuccess(List<Order> orders);
-    void onError(String error);
+/**
+ * @deprecated Dùng {@link ListCallback} thay cho interface này.
+ *             Giữ lại để code cũ không vỡ; sẽ xoá khi không còn nơi nào dùng.
+ */
+@Deprecated
+public interface OrderListCallback extends ListCallback<Order> {
+    // Không khai báo thêm gì: toàn bộ hợp đồng nằm ở ListCallback
 }

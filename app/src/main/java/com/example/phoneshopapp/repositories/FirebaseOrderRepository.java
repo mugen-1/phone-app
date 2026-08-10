@@ -1,13 +1,15 @@
 package com.example.phoneshopapp.repositories;
 
+import com.example.phoneshopapp.repositories.callbacks.ListCallback;
+import com.example.phoneshopapp.repositories.callbacks.ResultCallback;
+
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.util.Log;
 import com.example.phoneshopapp.models.Order;
 import com.example.phoneshopapp.models.OrderStatus;
 import com.example.phoneshopapp.models.PaymentStatus;
 import com.example.phoneshopapp.models.StatusHistory;
-import com.example.phoneshopapp.repositories.callbacks.OrderCreationCallback;
-import com.example.phoneshopapp.repositories.callbacks.OrderCallback;
-import com.example.phoneshopapp.repositories.callbacks.OrdersCallback;
 import com.example.phoneshopapp.repositories.callbacks.UpdateCallback;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -25,8 +27,8 @@ import java.util.Map;
 
 public class FirebaseOrderRepository implements OrderRepository {
     private static final String TAG = "FirebaseOrderRepository";
-    private static final String COLLECTION_ORDERS = "orders";
-    private static final String COLLECTION_ORDER_SEQUENCE = "order_sequence";
+    private static final String COLLECTION_ORDERS = FirestoreCollections.ORDERS;
+    private static final String COLLECTION_ORDER_SEQUENCE = FirestoreCollections.ORDER_SEQUENCE;
     private static final String SEQUENCE_DOC_ID = "counter";
 
     private final FirebaseFirestore db;
@@ -40,7 +42,7 @@ public class FirebaseOrderRepository implements OrderRepository {
     }
 
     @Override
-    public void createOrder(Order order, OrderCreationCallback callback) {
+    public void createOrder(Order order, ResultCallback<Order> callback) {
         // Generate order ID if not set
         if (order.getOrderId() == null || order.getOrderId().isEmpty()) {
             order.setOrderId(generateOrderId());
@@ -75,7 +77,7 @@ public class FirebaseOrderRepository implements OrderRepository {
     }
 
     @Override
-    public void getUserOrders(String userId, OrdersCallback callback) {
+    public void getUserOrders(String userId, ListCallback<Order> callback) {
         ordersRef.whereEqualTo("userId", userId)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
@@ -163,7 +165,7 @@ public class FirebaseOrderRepository implements OrderRepository {
     }
 
     @Override
-    public void getOrderById(String orderId, OrderCallback callback) {
+    public void getOrderById(String orderId, ResultCallback<Order> callback) {
         ordersRef.document(orderId)
                 .get()
                 .addOnSuccessListener(documentSnapshot -> {
@@ -269,7 +271,7 @@ public class FirebaseOrderRepository implements OrderRepository {
     }
 
     @Override
-    public void getAllOrders(OrdersCallback callback) {
+    public void getAllOrders(ListCallback<Order> callback) {
         ordersRef.get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     List<Order> orders = new ArrayList<>();

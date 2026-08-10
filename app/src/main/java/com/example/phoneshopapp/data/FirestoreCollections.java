@@ -1,0 +1,49 @@
+package com.example.phoneshopapp.data;
+
+/**
+ * Tên các collection trên Firestore.
+ *
+ * <p>
+ * Gom về một chỗ để tránh gõ sai chuỗi ở rải rác trong code — sai một ký tự là
+ * đọc/ghi nhầm collection mà trình biên dịch không bắt được. Mọi chỗ truy cập
+ * Firestore phải dùng hằng số ở đây thay vì viết chuỗi trực tiếp.
+ * </p>
+ *
+ * <p>
+ * Danh sách này khớp với các collection được khai báo trong
+ * {@code firestore.rules} ở thư mục gốc project.
+ * </p>
+ */
+public final class FirestoreCollections {
+
+    /** Sản phẩm. Tên lịch sử viết hoa kiểu CamelCase, không đổi được vì dữ liệu đang nằm ở đây. */
+    public static final String PHONES = "PhoneDB";
+
+    /** Biến thể sản phẩm: màu, RAM, dung lượng. */
+    public static final String PRODUCT_VARIANTS = "product_variants";
+
+    /** Giỏ hàng, mỗi document là một dòng hàng của một user. */
+    public static final String CARTS = "carts";
+
+    /** Đơn hàng. */
+    public static final String ORDERS = "orders";
+
+    /** Bộ đếm sinh mã đơn. Client bị chặn hoàn toàn bởi security rules. */
+    public static final String ORDER_SEQUENCE = "order_sequence";
+
+    /** Địa chỉ giao hàng của user. */
+    public static final String ADDRESSES = "addresses";
+
+    /** Sản phẩm yêu thích. */
+    public static final String FAVORITES = "favorites";
+
+    /** Đánh giá sản phẩm. */
+    public static final String REVIEWS = "reviews";
+
+    /** Hồ sơ người dùng, chứa field role dùng cho phân quyền. */
+    public static final String USERS = "users";
+
+    private FirestoreCollections() {
+        // Lớp hằng số, không cho khởi tạo
+    }
+}

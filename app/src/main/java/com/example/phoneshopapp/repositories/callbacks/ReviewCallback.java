@@ -3,18 +3,10 @@ package com.example.phoneshopapp.repositories.callbacks;
 import com.example.phoneshopapp.models.Review;
 
 /**
- * Callback for single Review operations
+ * @deprecated Dùng {@link ResultCallback} thay cho interface này.
+ *             Giữ lại để code cũ không vỡ; sẽ xoá khi không còn nơi nào dùng.
  */
-public interface ReviewCallback {
-    /**
-     * Called when review operation succeeds
-     * @param review The review object
-     */
-    void onSuccess(Review review);
-    
-    /**
-     * Called when review operation fails
-     * @param error Error message
-     */
-    void onError(String error);
+@Deprecated
+public interface ReviewCallback extends ResultCallback<Review> {
+    // Không khai báo thêm gì: toàn bộ hợp đồng nằm ở ResultCallback
 }

@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.data.variant;
 
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.util.Log;
 import com.example.phoneshopapp.models.ProductVariant;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -12,7 +14,7 @@ import java.util.List;
  */
 public class VariantRepository {
   private static final String TAG = "VariantRepository";
-  private static final String COLLECTION_VARIANTS = "product_variants";
+  private static final String COLLECTION_VARIANTS = FirestoreCollections.PRODUCT_VARIANTS;
 
   private final FirebaseFirestore firestore;
 

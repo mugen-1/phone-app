@@ -1,11 +1,11 @@
 package com.example.phoneshopapp.repositories;
 
+import com.example.phoneshopapp.repositories.callbacks.ListCallback;
+import com.example.phoneshopapp.repositories.callbacks.ResultCallback;
+
 import com.example.phoneshopapp.models.Order;
 import com.example.phoneshopapp.models.OrderStatus;
 import com.example.phoneshopapp.models.PaymentStatus;
-import com.example.phoneshopapp.repositories.callbacks.OrderCreationCallback;
-import com.example.phoneshopapp.repositories.callbacks.OrderCallback;
-import com.example.phoneshopapp.repositories.callbacks.OrdersCallback;
 import com.example.phoneshopapp.repositories.callbacks.UpdateCallback;
 
 public interface OrderRepository {
@@ -16,7 +16,7 @@ public interface OrderRepository {
      * @param order    Order object to create
      * @param callback Callback for success/error handling
      */
-    void createOrder(Order order, OrderCreationCallback callback);
+    void createOrder(Order order, ResultCallback<Order> callback);
 
     /**
      * Get all orders for a specific user
@@ -24,7 +24,7 @@ public interface OrderRepository {
      * @param userId   User ID to get orders for
      * @param callback Callback for success/error handling
      */
-    void getUserOrders(String userId, OrdersCallback callback);
+    void getUserOrders(String userId, ListCallback<Order> callback);
 
     /**
      * Get order by order ID
@@ -32,7 +32,7 @@ public interface OrderRepository {
      * @param orderId  Order ID to retrieve
      * @param callback Callback for success/error handling
      */
-    void getOrderById(String orderId, OrderCallback callback);
+    void getOrderById(String orderId, ResultCallback<Order> callback);
 
     /**
      * Update order status
@@ -64,5 +64,5 @@ public interface OrderRepository {
      * 
      * @param callback Callback for success/error handling
      */
-    void getAllOrders(OrdersCallback callback);
+    void getAllOrders(ListCallback<Order> callback);
 }

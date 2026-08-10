@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.ui.admin;
 
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -191,7 +193,7 @@ public class ProductsTabFragment extends Fragment {
 
       // Update to Firestore
       FirebaseFirestore db = FirebaseFirestore.getInstance();
-      db.collection("PhoneDB")
+      db.collection(FirestoreCollections.PHONES)
           .document(product.getId())
           .set(product)
           .addOnSuccessListener(aVoid -> {
@@ -215,7 +217,7 @@ public class ProductsTabFragment extends Fragment {
         .setPositiveButton("Xóa", (dialog, which) -> {
           // Delete product from Firestore
           FirebaseFirestore db = FirebaseFirestore.getInstance();
-          db.collection("PhoneDB")
+          db.collection(FirestoreCollections.PHONES)
               .document(product.getId())
               .delete()
               .addOnSuccessListener(aVoid -> {
@@ -262,7 +264,7 @@ public class ProductsTabFragment extends Fragment {
     newProduct.setHasVariants(true); // Always true for new products
 
     // Save product to Firestore
-    db.collection("PhoneDB")
+    db.collection(FirestoreCollections.PHONES)
         .document(newId)
         .set(newProduct)
         .addOnSuccessListener(aVoid -> {

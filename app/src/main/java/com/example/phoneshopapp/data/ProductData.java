@@ -11,7 +11,7 @@ import java.util.List;
 public class ProductData {
 
   private static final String TAG = "ProductData";
-  private static final String FIREBASE_COLLECTION = "PhoneDB";
+  private static final String FIREBASE_COLLECTION = FirestoreCollections.PHONES;
 
   // Static list để giữ dữ liệu giữa các lần gọi
   private static List<Product> productList = null;

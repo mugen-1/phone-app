@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.data.auth;
 
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.app.Activity;
 import android.util.Patterns;
 
@@ -53,7 +55,7 @@ public class AuthRepository {
           data.put("role", "user");
           data.put("createdAt", Timestamp.now());
 
-          DocumentReference ref = db.collection("users").document(uid);
+          DocumentReference ref = db.collection(FirestoreCollections.USERS).document(uid);
           return ref.set(data).continueWithTask(task -> {
             if (!task.isSuccessful()) {
               // Bubble up Firestore failure
@@ -76,7 +78,7 @@ public class AuthRepository {
    * Fetch the role of a user from Firestore. Returns "user" if not set.
    */
   public Task<String> getUserRole(@NonNull String uid) {
-    return db.collection("users").document(uid)
+    return db.collection(FirestoreCollections.USERS).document(uid)
         .get()
         .continueWith(task -> {
           if (!task.isSuccessful()) {
@@ -92,14 +94,14 @@ public class AuthRepository {
   }
 
   public Task<DocumentSnapshot> fetchUserProfile(@NonNull String uid) {
-    return db.collection("users").document(uid).get();
+    return db.collection(FirestoreCollections.USERS).document(uid).get();
   }
 
   public Task<Void> updateUserProfile(@NonNull String uid, @NonNull String fullName, @NonNull String phone) {
     Map<String, Object> updates = new HashMap<>();
     updates.put("fullName", fullName);
     updates.put("phone", phone);
-    DocumentReference ref = db.collection("users").document(uid);
+    DocumentReference ref = db.collection(FirestoreCollections.USERS).document(uid);
     return ref.update(updates);
   }
 

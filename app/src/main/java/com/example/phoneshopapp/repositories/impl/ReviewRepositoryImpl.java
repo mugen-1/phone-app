@@ -1,12 +1,15 @@
 package com.example.phoneshopapp.repositories.impl;
 
+import com.example.phoneshopapp.repositories.callbacks.ListCallback;
+import com.example.phoneshopapp.repositories.callbacks.ResultCallback;
+
+import com.example.phoneshopapp.data.FirestoreCollections;
+
 import android.util.Log;
 
 import com.example.phoneshopapp.models.Review;
 import com.example.phoneshopapp.repositories.ReviewRepository;
 import com.example.phoneshopapp.repositories.callbacks.BooleanCallback;
-import com.example.phoneshopapp.repositories.callbacks.ReviewCallback;
-import com.example.phoneshopapp.repositories.callbacks.ReviewListCallback;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -23,7 +26,7 @@ import java.util.Map;
  * Firebase implementation of ReviewRepository
  * 
  * IMPORTANT NOTES:
- * - Collection names: "reviews", "orders", "PhoneDB"
+ * - Collection names: khai báo trong data/FirestoreCollections.java
  * - Review is PERMANENT (no update/delete methods)
  * - After creating review, automatically updates:
  *   1. Order.hasReview = true
@@ -32,9 +35,9 @@ import java.util.Map;
  */
 public class ReviewRepositoryImpl implements ReviewRepository {
     private static final String TAG = "ReviewRepositoryImpl";
-    private static final String COLLECTION_REVIEWS = "reviews";
-    private static final String COLLECTION_ORDERS = "orders";
-    private static final String COLLECTION_PHONES = "PhoneDB";  // ✅ Bảng sản phẩm chính
+    private static final String COLLECTION_REVIEWS = FirestoreCollections.REVIEWS;
+    private static final String COLLECTION_ORDERS = FirestoreCollections.ORDERS;
+    private static final String COLLECTION_PHONES = FirestoreCollections.PHONES;
 
     private final FirebaseFirestore db;
     private final CollectionReference reviewsRef;
@@ -56,7 +59,7 @@ public class ReviewRepositoryImpl implements ReviewRepository {
      * 3. PhoneDB.averageRating và totalReviews
      */
     @Override
-    public void createReview(Review review, ReviewCallback callback) {
+    public void createReview(Review review, ResultCallback<Review> callback) {
         try {
             // 1. Generate reviewId if not set
             if (review.getReviewId() == null || review.getReviewId().isEmpty()) {
@@ -197,7 +200,7 @@ public class ReviewRepositoryImpl implements ReviewRepository {
      * Query: WHERE productId == productId ORDER BY createdAt DESC
      */
     @Override
-    public void getReviewsByProductId(String productId, ReviewListCallback callback) {
+    public void getReviewsByProductId(String productId, ListCallback<Review> callback) {
         Log.d(TAG, "========== QUERYING REVIEWS ==========");
         Log.d(TAG, "Searching for productId: " + productId);
         Log.d(TAG, "Collection: " + COLLECTION_REVIEWS);
@@ -285,7 +288,7 @@ public class ReviewRepositoryImpl implements ReviewRepository {
      * Query: WHERE userId == userId ORDER BY createdAt DESC
      */
     @Override
-    public void getUserReviews(String userId, ReviewListCallback callback) {
+    public void getUserReviews(String userId, ListCallback<Review> callback) {
         reviewsRef.whereEqualTo("userId", userId)
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .get()
