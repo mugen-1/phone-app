@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Bien moi truong va secret - TUYET DOI khong commit
+.env
+.env.*
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+
+# Log
+firebase-debug.log
+*.log
+
+# Output cua emulator
+.firebase/
+ui-debug.log
+firestore-debug.log
+functions-debug.log

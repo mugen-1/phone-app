@@ -63,4 +63,9 @@
     <string name="btn_review_order">Đánh giá</string>
     <string name="btn_select_product">Chọn sản phẩm đánh giá</string>
     <string name="btn_reviewed">Đã đánh giá</string>
+
+    <!-- Cloud Functions - TẠM THỜI, gỡ ở phase 7.1 -->
+    <string name="admin_healthcheck_running">Đang kiểm tra kết nối Cloud Functions…</string>
+    <string name="admin_healthcheck_ok">Cloud Functions OK (ts=%1$s)</string>
+    <string name="admin_healthcheck_failed">Cloud Functions lỗi: %1$s</string>
 </resources>
