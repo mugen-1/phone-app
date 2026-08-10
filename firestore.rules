@@ -1,0 +1,207 @@
+rules_version = '2';
+
+// =============================================================================
+// FIRESTORE SECURITY RULES — AppPhoneShop
+// =============================================================================
+// Nguyên tắc: MẶC ĐỊNH DENY TOÀN BỘ. Mỗi collection phải được cho phép tường minh.
+//
+// Vai trò admin đọc từ /users/{uid}.role == "admin".
+// KHÔNG dùng custom claim ở giai đoạn này (chưa có Cloud Function để set claim).
+// Lưu ý: role nằm trong Firestore nên mỗi lần kiểm tra isAdmin() tốn 1 document
+// read. Chấp nhận được ở quy mô hiện tại; giai đoạn sau nên chuyển sang custom
+// claim để bỏ chi phí này.
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // CỜ CHUYỂN TIẾP — ĐỌC KỸ TRƯỚC KHI DEPLOY
+    // -------------------------------------------------------------------------
+    // Hiện tại app tạo đơn hàng TRỰC TIẾP từ client (CheckoutActivity ->
+    // OrderManager -> FirebaseOrderRepository.createOrder). Phase 2.2 sẽ chuyển
+    // việc này sang Cloud Function createOrder.
+    //
+    //   false = giai đoạn chuyển tiếp: cho phép user tự tạo/cập nhật đơn của
+    //           chính mình (app hiện tại chạy được, nhưng client vẫn tự khai
+    //           giá — CHƯA an toàn về tiền).
+    //   true  = sau khi phase 2.2 deploy xong: chặn hoàn toàn client ghi vào
+    //           orders, mọi thao tác đi qua Cloud Function.
+    //
+    // ĐỔI THÀNH true NGAY SAU KHI PHASE 2.2 HOÀN TẤT.
+    function ordersServerOnly() {
+      return false;
+    }
+
+    // -------------------------------------------------------------------------
+    // HÀM TIỆN ÍCH
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Kiểm tra quyền admin qua field role trong /users/{uid}.
+    // exists() để tránh lỗi đánh giá rule khi document user chưa tồn tại.
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin';
+    }
+
+    // Document sắp ghi có field userId trỏ đúng về người đang đăng nhập
+    function incomingBelongsToUser() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Document đang tồn tại thuộc về người đang đăng nhập
+    function existingBelongsToUser() {
+      return isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Lần ghi này chỉ đụng vào đúng những field được liệt kê
+    function onlyTouches(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // -------------------------------------------------------------------------
+    // PhoneDB — SẢN PHẨM
+    // -------------------------------------------------------------------------
+    // Đọc: công khai (app hiện cho xem sản phẩm khi chưa đăng nhập).
+    // Ghi: chỉ admin.
+    // Ngoại lệ hẹp: ReviewRepositoryImpl.updateProductStats() cho user thường ghi
+    // lại averageRating/totalReviews sau khi đánh giá. Chỉ mở đúng 2 field này.
+    // Phase sau nên chuyển sang Cloud Function trigger để đóng hẳn ngoại lệ này.
+    match /PhoneDB/{productId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isSignedIn() && onlyTouches(['averageRating', 'totalReviews']));
+    }
+
+    // -------------------------------------------------------------------------
+    // product_variants — BIẾN THỂ MÀU / DUNG LƯỢNG
+    // -------------------------------------------------------------------------
+    // Đọc: công khai. Ghi: chỉ admin (ManageVariantsActivity).
+    // Phase 2.2 sẽ trừ tồn kho qua Cloud Function (Admin SDK bỏ qua rules).
+    match /product_variants/{variantId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // carts — GIỎ HÀNG
+    // -------------------------------------------------------------------------
+    // Toàn bộ thao tác chỉ dành cho chủ sở hữu. Mọi query trong CartRepository
+    // đều lọc theo userId nên rule dạng resource.data.userId hoạt động với list.
+    match /carts/{cartItemId} {
+      allow read, delete: if existingBelongsToUser();
+      allow create: if incomingBelongsToUser();
+      allow update: if existingBelongsToUser() && incomingBelongsToUser();
+    }
+
+    // -------------------------------------------------------------------------
+    // addresses — ĐỊA CHỈ GIAO HÀNG
+    // -------------------------------------------------------------------------
+    match /addresses/{addressId} {
+      allow read, delete: if existingBelongsToUser();
+      allow create: if incomingBelongsToUser();
+      allow update: if existingBelongsToUser() && incomingBelongsToUser();
+    }
+
+    // -------------------------------------------------------------------------
+    // favorites — YÊU THÍCH
+    // -------------------------------------------------------------------------
+    match /favorites/{favoriteId} {
+      allow read, delete: if existingBelongsToUser();
+      allow create: if incomingBelongsToUser();
+      allow update: if existingBelongsToUser() && incomingBelongsToUser();
+    }
+
+    // -------------------------------------------------------------------------
+    // orders — ĐƠN HÀNG
+    // -------------------------------------------------------------------------
+    // Đọc: chủ đơn hoặc admin. Admin gọi getAllOrders() không lọc — rule isAdmin()
+    // không phụ thuộc resource nên query không filter vẫn qua được.
+    //
+    // Ghi: xem cờ ordersServerOnly() ở đầu file.
+    // Ngoại lệ luôn mở: ReviewRepositoryImpl.updateOrderHasReview() cho chủ đơn
+    // đánh dấu đã đánh giá — chỉ đụng 3 field hasReview/reviewId/updatedAt.
+    match /orders/{orderId} {
+      allow read: if existingBelongsToUser() || isAdmin();
+
+      // Admin luôn được cập nhật trạng thái đơn (OrdersTabFragment)
+      allow update: if isAdmin()
+        || (existingBelongsToUser() && onlyTouches(['hasReview', 'reviewId', 'updatedAt']))
+        || (!ordersServerOnly() && existingBelongsToUser() && incomingBelongsToUser());
+
+      allow create: if !ordersServerOnly() && incomingBelongsToUser();
+
+      // Không ai được xoá đơn từ client — kể cả admin. Đơn hàng là chứng từ.
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // order_sequence — BỘ ĐẾM MÃ ĐƠN
+    // -------------------------------------------------------------------------
+    // Deny toàn bộ client. Chỉ Cloud Function (Admin SDK) được đụng vào.
+    // Hiện code Android khai báo collection này nhưng chưa dùng thật.
+    match /order_sequence/{docId} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // reviews — ĐÁNH GIÁ
+    // -------------------------------------------------------------------------
+    // Đọc: công khai (hiện trên trang chi tiết sản phẩm).
+    // Tạo: chỉ user đã thực sự mua — xác minh bằng cách đọc orders/{orderId}
+    // và đối chiếu userId. Rẻ hơn và chắc hơn là chỉ tin field client gửi lên.
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.orderId is string
+        && request.resource.data.productId is string
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.userId == request.auth.uid;
+
+      // Sửa/xoá: tác giả hoặc admin. Không cho đổi chủ sở hữu review.
+      allow update: if (existingBelongsToUser() && incomingBelongsToUser()) || isAdmin();
+      allow delete: if existingBelongsToUser() || isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // users — HỒ SƠ NGƯỜI DÙNG
+    // -------------------------------------------------------------------------
+    // Chỉ chính chủ đọc/ghi. Field "role" KHÔNG cho client tự ghi:
+    //  - create: bắt buộc role == "user" (khớp AuthRepository.registerWithEmail)
+    //  - update: role phải giữ nguyên so với giá trị đang có
+    // Chỉ admin thao tác thủ công trên Firebase Console mới nâng được role.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.get('role', 'user') == 'user';
+
+      allow update: if isOwner(uid)
+        && request.resource.data.get('role', 'user') == resource.data.get('role', 'user');
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // CHẶN MẶC ĐỊNH — mọi collection không khai báo ở trên đều bị từ chối.
+    // Bao gồm cả collection rác "test" đã gỡ tham chiếu khỏi code.
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

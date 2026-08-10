@@ -114,21 +114,6 @@ public class CartDebugHelper {
         });
   }
 
-  // Test Firebase connection
-  public void testFirebaseConnection() {
-    Log.d(TAG, "Testing Firebase connection...");
-
-    db.collection("test")
-        .add(Map.of("timestamp", new Date(), "test", true))
-        .addOnSuccessListener(documentReference -> {
-          Log.d(TAG, "✅ Firebase connection OK");
-          Toast.makeText(context, "✅ Firebase kết nối thành công", Toast.LENGTH_SHORT).show();
-          // Clean up test document
-          documentReference.delete();
-        })
-        .addOnFailureListener(e -> {
-          Log.e(TAG, "❌ Firebase connection failed", e);
-          Toast.makeText(context, "❌ Firebase lỗi kết nối: " + e.getMessage(), Toast.LENGTH_LONG).show();
-        });
-  }
+  // Đã gỡ testFirebaseConnection(): hàm này ghi vào collection rác "test",
+  // vốn bị Firestore Security Rules chặn hoàn toàn từ phase 0.2.
 }
