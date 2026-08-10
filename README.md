@@ -24,6 +24,16 @@ AppPhoneShop là một ứng dụng di động Android được phát triển b�
 
 2. Mở dự án trong Android Studio hoặc sử dụng các script tự động.
 
+## Thiết lập môi trường
+
+File `app/google-services.json` chứa cấu hình Firebase riêng cho từng project và **không được commit vào git** (đã thêm vào `.gitignore`). Để build được project:
+
+1. Vào [Firebase Console](https://console.firebase.google.com/) → chọn project (hoặc tạo project mới).
+2. Vào **Project settings** → mục **Your apps** → chọn app Android `com.example.phoneshopapp`.
+3. Tải file `google-services.json`.
+4. Đặt file vừa tải vào thư mục `app/` (cùng cấp với `build.gradle` của module app), ghi đè lên `app/google-services.json.template` nếu cần — tên file phải là `google-services.json`.
+5. Sync lại Gradle và build như bình thường.
+
 ## Chạy dự án
 
 Dự án cung cấp các script PowerShell trong thư mục `scripts/` để chạy nhanh chóng:

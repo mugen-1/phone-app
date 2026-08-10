@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "329101772713",
-    "project_id": "phoneshopapp-4b145",
-    "storage_bucket": "phoneshopapp-4b145.firebasestorage.app"
+    "project_number": "<YOUR_PROJECT_NUMBER>",
+    "project_id": "<YOUR_PROJECT_ID>",
+    "storage_bucket": "<YOUR_PROJECT_ID>.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:329101772713:android:5fc9f16e1c3741ff36e6b8",
+        "mobilesdk_app_id": "<YOUR_MOBILESDK_APP_ID>",
         "android_client_info": {
           "package_name": "com.example.phoneshopapp"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCmYkJiNPWMD5IafW4k6OyuQPkETAbQEpo"
+          "current_key": "<YOUR_API_KEY>"
         }
       ],
       "services": {
