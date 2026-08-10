@@ -17,12 +17,13 @@
         android:label="Categories"
         tools:layout="@layout/fragment_dashboard" />
 
-    <fragment
-        android:id="@+id/navigation_cart"
-        android:name="com.example.phoneshopapp.ui.notifications.NotificationsFragment"
-        android:label="Cart"
-        tools:layout="@layout/fragment_notifications" />
-        
+    <!--
+        Không khai báo destination cho navigation_cart: MainActivity.setupCartNavigation()
+        chặn item này ở bottom nav và mở CartActivity, nên fragment tương ứng
+        không bao giờ được hiển thị. Id navigation_cart vẫn tồn tại ở
+        res/menu/bottom_nav_menu.xml.
+    -->
+
     <fragment
         android:id="@+id/navigation_profile"
         android:name="com.example.phoneshopapp.ui.profile.ProfileFragment"

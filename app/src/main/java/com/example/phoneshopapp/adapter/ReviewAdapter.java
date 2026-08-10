@@ -12,7 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.phoneshopapp.R;
-import com.example.phoneshopapp.model.Review;
+import com.example.phoneshopapp.models.Review;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -54,7 +54,7 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
         updateStarDisplay(holder, review.getRating());
         
         // Show variant info if available
-        String variantInfo = review.getFormattedVariantInfo();
+        String variantInfo = review.getFormattedVariant();
         if (variantInfo != null && !variantInfo.isEmpty()) {
             holder.layoutVariantInfo.setVisibility(View.VISIBLE);
             holder.textVariantInfo.setText(variantInfo);

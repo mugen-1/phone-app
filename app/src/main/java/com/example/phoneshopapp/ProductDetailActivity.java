@@ -20,7 +20,7 @@ import com.example.phoneshopapp.adapters.ColorVariantAdapter;
 import com.example.phoneshopapp.adapters.StorageVariantAdapter;
 import com.example.phoneshopapp.data.cart.CartManager;
 import com.example.phoneshopapp.data.variant.VariantRepository;
-import com.example.phoneshopapp.model.Review;
+import com.example.phoneshopapp.models.Review;
 import com.example.phoneshopapp.models.CartItem;
 import com.example.phoneshopapp.models.ProductVariant;
 import com.example.phoneshopapp.managers.ReviewManager;
@@ -648,29 +648,11 @@ public class ProductDetailActivity extends AppCompatActivity {
               modelReview.getComment()));
           }
           
-          // Convert from models.Review to model.Review if needed
-          for (com.example.phoneshopapp.models.Review modelReview : reviews) {
-            // Map to the Review class used by adapter
-            Review adapterReview = new Review(
-              modelReview.getUserId(),
-              modelReview.getUserName(),
-              modelReview.getProductId(),
-              modelReview.getRating(),
-              modelReview.getComment()
-            );
-            
-            // Set additional fields
-            adapterReview.setDate(modelReview.getCreatedAt());
-            adapterReview.setVariantName(modelReview.getVariantName());
-            adapterReview.setVariantColor(modelReview.getVariantColor());
-            adapterReview.setVariantRam(modelReview.getVariantRam());
-            adapterReview.setVariantStorage(modelReview.getVariantStorage());
-            adapterReview.setVerifiedPurchase(modelReview.isVerifiedPurchase());
-            
-            reviewList.add(adapterReview);
-          }
-          
-          Log.d("ProductDetail", "Converted to adapter reviews: " + reviewList.size());
+          // ReviewManager đã trả về đúng models.Review nên dùng thẳng,
+          // không còn phải chuyển đổi qua lớp Review trùng lặp ở package "model"
+          reviewList.addAll(reviews);
+
+          Log.d("ProductDetail", "Loaded reviews into adapter: " + reviewList.size());
           updateReviewSummary();
           updateReviewsDisplay();
           Log.d("ProductDetail", "========== REVIEWS DISPLAY UPDATED ==========");
@@ -702,29 +684,11 @@ public class ProductDetailActivity extends AppCompatActivity {
     }
 
     // Calculate average rating using ReviewManager
-    float averageRating = reviewManager.calculateAverageRating(convertToModelReviews(reviewList));
+    float averageRating = reviewManager.calculateAverageRating(reviewList);
 
     textAverageRating.setText(String.format("%.1f", averageRating));
     textReviewCount.setText(String.format("(%d đánh giá)", reviewList.size()));
     ratingBarAverage.setRating(averageRating);
-  }
-
-  /**
-   * Helper method to convert adapter Review list to models.Review list
-   * Needed for ReviewManager methods
-   */
-  private List<com.example.phoneshopapp.models.Review> convertToModelReviews(List<Review> adapterReviews) {
-    List<com.example.phoneshopapp.models.Review> modelReviews = new ArrayList<>();
-    for (Review adapterReview : adapterReviews) {
-      com.example.phoneshopapp.models.Review modelReview = new com.example.phoneshopapp.models.Review();
-      modelReview.setUserId(adapterReview.getUserId());
-      modelReview.setUserName(adapterReview.getUserName());
-      modelReview.setProductId(adapterReview.getProductId());
-      modelReview.setRating(adapterReview.getRating());
-      modelReview.setComment(adapterReview.getComment());
-      modelReviews.add(modelReview);
-    }
-    return modelReviews;
   }
 
   private void updateReviewsDisplay() {
@@ -765,7 +729,11 @@ public class ProductDetailActivity extends AppCompatActivity {
       UserManager userManager = UserManager.getInstance(this);
       String userName = userManager.isLoggedIn() ? userManager.getCurrentUserId() : "Khách hàng";
 
-      Review newReview = new Review("currentUser", userName, product.getId(), rating, comment);
+      // models.Review nhận thêm orderId ở đầu; đánh giá tạo tại chỗ chưa gắn đơn nào
+      Review newReview = new Review(null, "currentUser", userName, product.getId(), rating, comment);
+      // Constructor rút gọn của models.Review mặc định bật cờ đã mua hàng,
+      // giữ nguyên hành vi cũ (chưa xác minh) cho đánh giá tạo tại chỗ
+      newReview.setVerifiedPurchase(false);
       reviewList.add(0, newReview); // Add to top
 
       updateReviewSummary();
