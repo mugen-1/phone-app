@@ -18,26 +18,27 @@ Kiểm tra trước khi deploy:
 
 Rules so sánh phân biệt hoa thường (`== 'admin'`), khác với code Android đang dùng `equalsIgnoreCase`. Nếu dữ liệu đang là `Admin`, hãy sửa lại thành `admin` trong Console.
 
-### 0.2. Cờ `ordersServerOnly()` đang để `false` — có chủ đích
+### 0.2. Cờ `ordersServerOnly()` đã bật `true` từ phase 2.2 — THỨ TỰ DEPLOY RẤT QUAN TRỌNG
 
 Trong `firestore.rules`, đầu file có:
 
 ```javascript
 function ordersServerOnly() {
-  return false;
+  return true;
 }
 ```
 
-Lý do: app hiện tại **tạo đơn hàng trực tiếp từ client** (`CheckoutActivity` → `OrderManager` → `FirebaseOrderRepository.createOrder`). Nếu đặt `true` ngay bây giờ, **chức năng thanh toán sẽ chết hoàn toàn** — user bấm Đặt hàng sẽ nhận lỗi permission-denied.
+Nghĩa là **client bị chặn hoàn toàn create/update trên `orders`**. Đơn hàng chỉ được tạo bởi Cloud Function `createOrder` và huỷ bởi `cancelOrder` — cả hai chạy bằng Admin SDK nên bỏ qua rules.
 
-Roadmap yêu cầu chặn client ghi vào `orders`, nhưng điều đó chỉ đúng **sau khi Phase 2.2** (Cloud Function `createOrder`) đã deploy. Trình tự đúng:
+> ⚠️ **Deploy đúng thứ tự này, không được đảo:**
+>
+> 1. `firebase deploy --only functions` — đưa `createOrder` + `cancelOrder` lên trước
+> 2. Test đặt thử một đơn trên app, xác nhận chạy được
+> 3. `firebase deploy --only firestore:rules` — mới khoá client
+>
+> Deploy rules trước khi có functions = **chức năng đặt hàng chết hoàn toàn**, user bấm Đặt hàng nhận `PERMISSION_DENIED`.
 
-| Thời điểm | Giá trị cờ | Hệ quả |
-|---|---|---|
-| Bây giờ (sau phase 0.2) | `false` | Checkout chạy bình thường. Client vẫn tự khai giá — **chưa an toàn về tiền**, đây là nợ đã biết. |
-| Ngay sau khi phase 2.2 deploy | `true` | Client hết ghi được `orders`, mọi thao tác qua Cloud Function. |
-
-**Việc cần làm ở phase 2.2:** đổi `false` → `true` rồi deploy lại rules.
+Muốn quay lui tạm thời (ví dụ functions gặp sự cố), đổi cờ về `false` rồi deploy lại rules — client sẽ tự tạo đơn được như trước, nhưng lưu ý lúc đó client tự khai giá nên **không an toàn về tiền**.
 
 ### 0.3. Hai ngoại lệ hẹp được mở có chủ đích
 
@@ -63,7 +64,7 @@ Rủi ro còn lại của ngoại lệ `PhoneDB`: user đã đăng nhập có th
 | `carts` | chủ sở hữu | chủ sở hữu | chủ sở hữu | chủ sở hữu |
 | `addresses` | chủ sở hữu | chủ sở hữu | chủ sở hữu | chủ sở hữu |
 | `favorites` | chủ sở hữu | chủ sở hữu | chủ sở hữu | chủ sở hữu |
-| `orders` | chủ đơn hoặc admin | chủ đơn (khi cờ = `false`) | admin; chủ đơn cho 3 field review; chủ đơn toàn phần khi cờ = `false` | **không ai** |
+| `orders` | chủ đơn hoặc admin | **không ai** (chỉ Cloud Function) | admin; chủ đơn chỉ 3 field review | **không ai** |
 | `order_sequence` | ❌ | ❌ | ❌ | ❌ |
 | `reviews` | công khai | user đã mua (đối chiếu `orders/{orderId}.userId`) | tác giả hoặc admin | tác giả hoặc admin |
 | `users` | chính chủ hoặc admin | chính chủ, `role` bắt buộc `"user"` | chính chủ, `role` phải giữ nguyên | **không ai** |
@@ -108,11 +109,11 @@ Lặp lại tương tự cho `/addresses/...` và `/favorites/...` — cùng m�
 | C1 | get `/orders/ORD_1` (doc có `userId: "UID_USER"`) | `UID_USER` | ✅ Allow |
 | C2 | get `/orders/ORD_1` | UID khác | ❌ Deny |
 | C3 | get `/orders/ORD_1` | `UID_ADMIN` | ✅ Allow |
-| C4 | create `/orders/ORD_2` với `userId: "UID_USER"` | `UID_USER` | ✅ Allow (vì cờ đang `false`) |
+| C4 | create `/orders/ORD_2` với `userId: "UID_USER"` | `UID_USER` | ❌ Deny (cờ `ordersServerOnly` = `true`) |
 | C5 | delete `/orders/ORD_1` | `UID_ADMIN` | ❌ Deny |
 | C6 | get `/order_sequence/counter` | `UID_ADMIN` | ❌ Deny |
 
-> Sau khi phase 2.2 xong và đổi cờ thành `true`, chạy lại C4 — lúc đó kỳ vọng phải là ❌ Deny.
+> C4 ra Deny là đúng: từ phase 2.2, đơn hàng chỉ được tạo qua Cloud Function `createOrder`.
 
 ### Nhóm D — Đánh giá
 
@@ -225,7 +226,8 @@ Chạy app và thử lần lượt bằng **tài khoản user thường**:
 - [ ] Thêm sản phẩm vào giỏ, sửa số lượng, xoá khỏi giỏ
 - [ ] Thêm/sửa/xoá địa chỉ, đặt địa chỉ mặc định
 - [ ] Thêm/bỏ yêu thích
-- [ ] Đặt hàng COD thành công (nếu lỗi permission-denied → xem lại mục 0.2)
+- [ ] Đặt hàng COD thành công (lỗi permission-denied → functions chưa deploy, xem mục 0.2)
+- [ ] Huỷ đơn khi đơn đang "Chờ xác nhận", kiểm tra tồn kho được hoàn lại
 - [ ] Xem danh sách đơn của mình, mở chi tiết đơn
 - [ ] Đánh giá sản phẩm đã mua, kiểm tra sao trung bình sản phẩm có cập nhật
 - [ ] Sửa hồ sơ (tên, số điện thoại)

@@ -41,3 +41,12 @@ exports.healthCheck = onCall((request) => {
     ts: Date.now(),
   };
 });
+
+// ---------------------------------------------------------------------------
+// Don hang - phase 2.2
+// ---------------------------------------------------------------------------
+
+const orders = require('./orders');
+
+exports.createOrder = orders.createOrder;
+exports.cancelOrder = orders.cancelOrder;

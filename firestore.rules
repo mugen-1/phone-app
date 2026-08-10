@@ -16,21 +16,19 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // -------------------------------------------------------------------------
-    // CỜ CHUYỂN TIẾP — ĐỌC KỸ TRƯỚC KHI DEPLOY
+    // CHẶN CLIENT GHI VÀO orders — BẬT TỪ PHASE 2.2
     // -------------------------------------------------------------------------
-    // Hiện tại app tạo đơn hàng TRỰC TIẾP từ client (CheckoutActivity ->
-    // OrderManager -> FirebaseOrderRepository.createOrder). Phase 2.2 sẽ chuyển
-    // việc này sang Cloud Function createOrder.
+    // Từ phase 2.2, đơn hàng được tạo bởi Cloud Function createOrder và huỷ bởi
+    // cancelOrder. Cả hai chạy bằng Admin SDK nên bỏ qua rules — client không
+    // còn lý do chính đáng nào để tự ghi vào orders.
     //
-    //   false = giai đoạn chuyển tiếp: cho phép user tự tạo/cập nhật đơn của
-    //           chính mình (app hiện tại chạy được, nhưng client vẫn tự khai
-    //           giá — CHƯA an toàn về tiền).
-    //   true  = sau khi phase 2.2 deploy xong: chặn hoàn toàn client ghi vào
-    //           orders, mọi thao tác đi qua Cloud Function.
+    //   true  = chặn hoàn toàn client create/update trên orders (giá trị hiện tại)
+    //   false = giai đoạn chuyển tiếp trước phase 2.2, cho user tự tạo đơn
     //
-    // ĐỔI THÀNH true NGAY SAU KHI PHASE 2.2 HOÀN TẤT.
+    // CẢNH BÁO: chỉ deploy rules này SAU KHI đã deploy createOrder và
+    // cancelOrder. Deploy rules trước sẽ làm chức năng đặt hàng chết hoàn toàn.
     function ordersServerOnly() {
-      return false;
+      return true;
     }
 
     // -------------------------------------------------------------------------

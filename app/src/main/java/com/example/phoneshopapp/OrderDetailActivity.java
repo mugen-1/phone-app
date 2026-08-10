@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.phoneshopapp.adapters.OrderItemsAdapter;
+import com.example.phoneshopapp.data.remote.FunctionsClient;
 import com.example.phoneshopapp.managers.OrderManager;
 import com.example.phoneshopapp.models.*;
 import com.example.phoneshopapp.repositories.callbacks.OrderCallback;
@@ -25,8 +26,10 @@ import com.google.android.gms.tasks.TaskCompletionSource;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class OrderDetailActivity extends AppCompatActivity {
 
@@ -97,7 +100,6 @@ public class OrderDetailActivity extends AppCompatActivity {
 
     private void setupClickListeners() {
         btnCancelOrder.setOnClickListener(v -> {
-            // TODO: Implement cancel order functionality
             showCancelOrderDialog();
         });
 
@@ -259,44 +261,56 @@ public class OrderDetailActivity extends AppCompatActivity {
                 .setTitle("Hủy đơn hàng")
                 .setMessage("Bạn có chắc muốn hủy đơn hàng này?")
                 .setPositiveButton("Hủy đơn hàng", (dialog, which) -> {
-                    // TODO: Implement cancel order API call
                     cancelOrder();
                 })
                 .setNegativeButton("Không", null)
                 .show();
     }
 
+    /**
+     * Huỷ đơn qua Cloud Function cancelOrder.
+     *
+     * <p>
+     * Việc hoàn lại tồn kho phải làm nguyên tử cùng với đổi trạng thái đơn nên
+     * bắt buộc chạy ở server. Client chỉ gửi mã đơn; server tự kiểm tra quyền sở
+     * hữu và trạng thái đơn có cho huỷ hay không.
+     * </p>
+     */
     private void cancelOrder() {
         if (currentOrder == null)
             return;
 
         showProgressBar();
+        Toast.makeText(this, R.string.cancel_order_processing, Toast.LENGTH_SHORT).show();
 
-        orderManager.cancelOrder(orderId, new UpdateCallback() {
-            @Override
-            public void onSuccess() {
-                runOnUiThread(() -> {
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("orderId", orderId);
+
+        FunctionsClient.getInstance()
+                .call("cancelOrder", payload)
+                .addOnSuccessListener(result -> runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     hideProgressBar();
                     Toast.makeText(OrderDetailActivity.this,
-                            "Đơn hàng đã được hủy thành công",
+                            R.string.cancel_order_success,
                             Toast.LENGTH_SHORT).show();
 
                     // Reload order to update status
                     loadOrderDetail();
-                });
-            }
-
-            @Override
-            public void onError(String errorMessage) {
-                runOnUiThread(() -> {
+                }))
+                .addOnFailureListener(e -> runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     hideProgressBar();
+                    // Ghi mã lỗi gốc ra log, chỉ hiện thông báo tiếng Việt cho người dùng
+                    Log.e("OrderDetailActivity", "cancelOrder that bai", e);
                     Toast.makeText(OrderDetailActivity.this,
-                            "Lỗi khi hủy đơn hàng: " + errorMessage,
+                            FunctionsClient.toVietnameseMessage(e),
                             Toast.LENGTH_LONG).show();
-                    Log.e("OrderDetailActivity", "Error canceling order: " + errorMessage);
-                });
-            }
-        });
+                }));
     }
 
     private void reorderItems() {

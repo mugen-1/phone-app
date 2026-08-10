@@ -59,6 +59,13 @@ public class OrderManager {
      * @param note Order note (optional)
      * @param callback Callback for success/error handling
      */
+    /**
+     * @deprecated Từ phase 2.2, đơn hàng chỉ được tạo bởi Cloud Function
+     *             createOrder. Firestore rules chặn client ghi vào collection
+     *             orders nên gọi hàm này sẽ nhận PERMISSION_DENIED.
+     *             Dùng FunctionsClient.call("createOrder", ...) thay thế.
+     */
+    @Deprecated
     public void createOrderFromCart(List<CartItem> cartItems, CustomerInfo customerInfo, 
                                    PaymentMethod paymentMethod, String note, OrderCreationCallback callback) {
         
@@ -214,6 +221,12 @@ public class OrderManager {
      * @param orderId Order ID to cancel
      * @param callback Callback for success/error handling
      */
+    /**
+     * @deprecated Từ phase 2.2, huỷ đơn phải đi qua Cloud Function cancelOrder
+     *             để hoàn tồn kho nguyên tử. Gọi hàm này sẽ nhận
+     *             PERMISSION_DENIED. Dùng FunctionsClient.call("cancelOrder", ...).
+     */
+    @Deprecated
     public void cancelOrder(String orderId, UpdateCallback callback) {
         if (orderId == null || orderId.trim().isEmpty()) {
             callback.onError("Mã đơn hàng không hợp lệ");
@@ -243,6 +256,13 @@ public class OrderManager {
      * @param originalOrder Original order to reorder
      * @param callback Callback for success/error handling
      */
+    /**
+     * @deprecated Từ phase 2.2, đơn hàng chỉ được tạo bởi Cloud Function
+     *             createOrder. Firestore rules chặn client ghi vào collection
+     *             orders nên gọi hàm này sẽ nhận PERMISSION_DENIED.
+     *             Dùng FunctionsClient.call("createOrder", ...) thay thế.
+     */
+    @Deprecated
     public void reorder(Order originalOrder, OrderCreationCallback callback) {
         if (originalOrder == null) {
             callback.onError("Đơn hàng không hợp lệ");

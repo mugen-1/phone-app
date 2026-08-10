@@ -16,22 +16,23 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.phoneshopapp.adapters.CheckoutItemsAdapter;
 import com.example.phoneshopapp.data.cart.CartManager;
+import com.example.phoneshopapp.data.remote.FunctionsClient;
 import com.example.phoneshopapp.dialogs.AddAddressDialog;
 import com.example.phoneshopapp.managers.AddressManager;
-import com.example.phoneshopapp.managers.OrderManager;
-import com.example.phoneshopapp.managers.PaymentManager;
 import com.example.phoneshopapp.models.*;
-import com.example.phoneshopapp.repositories.callbacks.OrderCreationCallback;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textview.MaterialTextView;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CheckoutActivity extends AppCompatActivity {
 
+    private static final String TAG = "CheckoutActivity";
     private static final int REQUEST_ADD_ADDRESS = 1001;
 
     // UI Components
@@ -47,14 +48,13 @@ public class CheckoutActivity extends AppCompatActivity {
     // Data
     private CheckoutItemsAdapter checkoutAdapter;
     private CartManager cartManager;
-    private OrderManager orderManager;
-    private PaymentManager paymentManager;
     private List<CartItem> cartItems;
     private List<Address> userAddresses;
     private Address selectedAddress;
     private PaymentMethod selectedPaymentMethod = PaymentMethod.COD;
 
-    // Mock data for demo
+    // Chi de hien thi uoc tinh trong luc chon hang.
+    // Con so that do server tinh va tra ve trong response cua createOrder.
     private long shippingFee = 30000; // Phi ship co dinh (VND)
     private long discountAmount = 0;
 
@@ -72,8 +72,6 @@ public class CheckoutActivity extends AppCompatActivity {
         // Initialize managers
         cartManager = CartManager.getInstance();
         cartManager.initialize(this);
-        orderManager = OrderManager.getInstance(this);
-        paymentManager = PaymentManager.getInstance(this);
 
         // Check if user is logged in
         UserManager userManager = UserManager.getInstance(this);
@@ -218,6 +216,22 @@ public class CheckoutActivity extends AppCompatActivity {
         updatePricingSummary();
     }
 
+    /**
+     * Đổi danh sách giỏ hàng sang OrderItem để hiển thị trên màn checkout.
+     *
+     * <p>
+     * Chỉ dùng cho phần hiển thị. Danh sách này KHÔNG được gửi lên server —
+     * server tự tra giá từ Firestore theo productId và variantId.
+     * </p>
+     */
+    private List<OrderItem> convertCartItemsToOrderItems(List<CartItem> cartItems) {
+        List<OrderItem> orderItems = new ArrayList<>();
+        for (CartItem cartItem : cartItems) {
+            orderItems.add(OrderItem.fromCartItem(cartItem));
+        }
+        return orderItems;
+    }
+
     private void loadUserAddresses() {
         AddressManager addressManager = AddressManager.getInstance(this);
         addressManager.getUserAddresses(new com.example.phoneshopapp.repositories.callbacks.AddressesCallback() {
@@ -316,6 +330,15 @@ public class CheckoutActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Đặt hàng qua Cloud Function createOrder.
+     *
+     * <p>
+     * Client chỉ gửi lên mã sản phẩm, mã biến thể và số lượng. Giá, phí ship và
+     * tổng tiền đều do server tự tra và tự tính — con số hiển thị ở màn này chỉ
+     * là ước tính, số cuối cùng lấy từ phản hồi của server.
+     * </p>
+     */
     private void processOrder() {
         if (!validateOrderInfo()) {
             return;
@@ -323,74 +346,99 @@ public class CheckoutActivity extends AppCompatActivity {
 
         // Show loading
         btnPlaceOrder.setEnabled(false);
-        btnPlaceOrder.setText("Đang xử lý...");
+        btnPlaceOrder.setText(getString(R.string.checkout_processing));
 
-        // Create customer info from form
-        CustomerInfo customerInfo = createCustomerInfoFromForm();
-        String note = editTextNote.getText() != null ? editTextNote.getText().toString().trim() : "";
+        FunctionsClient.getInstance()
+                .call("createOrder", buildCreateOrderPayload())
+                .addOnSuccessListener(this::onCreateOrderSuccess)
+                .addOnFailureListener(this::onCreateOrderFailure);
+    }
 
-        // Create order using OrderManager - pass cartItems explicitly
-        orderManager.createOrderFromCart(cartItems, customerInfo, selectedPaymentMethod, note, new OrderCreationCallback() {
-            @Override
-            public void onSuccess(Order order) {
-                runOnUiThread(() -> {
-                    // Process payment if needed
-                    if (paymentManager.requiresImmediateProcessing(selectedPaymentMethod)) {
-                        processPayment(order);
-                    } else {
-                        // COD or other methods that don't require immediate processing
-                        navigateToOrderSuccess(order);
-                    }
-                });
+    /**
+     * Dựng payload gửi lên server. KHÔNG kèm giá hay tổng tiền.
+     */
+    private Map<String, Object> buildCreateOrderPayload() {
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (CartItem item : cartItems) {
+            Map<String, Object> line = new HashMap<>();
+            line.put("productId", item.getProductId());
+            line.put("variantId", item.getVariantId());
+            line.put("quantity", item.getQuantity());
+            items.add(line);
+        }
+
+        Map<String, Object> customer = new HashMap<>();
+        customer.put("fullName", editTextFullName.getText().toString().trim());
+        customer.put("phone", editTextPhone.getText().toString().trim());
+        customer.put("email", editTextEmail.getText().toString().trim());
+        customer.put("note", editTextNote.getText() != null
+                ? editTextNote.getText().toString().trim() : "");
+
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("items", items);
+        payload.put("addressId", selectedAddress.getAddressId());
+        payload.put("paymentMethod", selectedPaymentMethod.name());
+        payload.put("voucherCode", null); // Phase 2.3 sẽ nối voucher server-side
+        payload.put("customer", customer);
+        return payload;
+    }
+
+    private void onCreateOrderSuccess(Object result) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
             }
 
-            @Override
-            public void onError(String errorMessage) {
-                runOnUiThread(() -> {
-                    btnPlaceOrder.setEnabled(true);
-                    btnPlaceOrder.setText("Đặt Hàng");
-                    Toast.makeText(CheckoutActivity.this, errorMessage, Toast.LENGTH_LONG).show();
-                });
+            Map<?, ?> data = (result instanceof Map) ? (Map<?, ?>) result : null;
+            if (data == null || data.get("orderId") == null) {
+                resetPlaceOrderButton();
+                Toast.makeText(this, R.string.checkout_error_unknown, Toast.LENGTH_LONG).show();
+                return;
             }
+
+            String orderId = String.valueOf(data.get("orderId"));
+            // Tổng tiền lấy từ server, không dùng số client tự tính
+            long total = data.get("total") instanceof Number
+                    ? ((Number) data.get("total")).longValue() : 0L;
+
+            android.util.Log.d(TAG, "createOrder OK: " + orderId + " total=" + total);
+
+            // Giỏ hàng đã được server xoá, làm mới lại phía client cho khớp
+            cartManager.refreshCart();
+
+            navigateToOrderSuccess(orderId, total);
         });
     }
 
-    private CustomerInfo createCustomerInfoFromForm() {
-        CustomerInfo customerInfo = new CustomerInfo();
-        customerInfo.setFullName(editTextFullName.getText().toString().trim());
-        customerInfo.setPhone(editTextPhone.getText().toString().trim());
-        customerInfo.setEmail(editTextEmail.getText().toString().trim());
-        customerInfo.setAddress(selectedAddress.getFullAddress());
-
-        return customerInfo;
-    }
-
-    private void processPayment(Order order) {
-        paymentManager.processPayment(order, new com.example.phoneshopapp.repositories.callbacks.PaymentCallback() {
-            @Override
-            public void onSuccess(com.example.phoneshopapp.models.PaymentInfo paymentInfo) {
-                runOnUiThread(() -> {
-                    navigateToOrderSuccess(order);
-                });
+    private void onCreateOrderFailure(Exception e) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
             }
-
-            @Override
-            public void onError(String errorMessage) {
-                runOnUiThread(() -> {
-                    btnPlaceOrder.setEnabled(true);
-                    btnPlaceOrder.setText("Đặt Hàng");
-                    Toast.makeText(CheckoutActivity.this,
-                            "Lỗi thanh toán: " + errorMessage, Toast.LENGTH_LONG).show();
-                });
-            }
+            // Ghi mã lỗi gốc ra log, chỉ hiện thông báo tiếng Việt cho người dùng
+            android.util.Log.e(TAG, "createOrder that bai", e);
+            resetPlaceOrderButton();
+            Toast.makeText(this, FunctionsClient.toVietnameseMessage(e), Toast.LENGTH_LONG).show();
         });
     }
 
-    private void navigateToOrderSuccess(Order order) {
+    private void resetPlaceOrderButton() {
+        btnPlaceOrder.setEnabled(true);
+        btnPlaceOrder.setText(getString(R.string.checkout_place_order));
+    }
+
+
+
+    /**
+     * Sang màn hình đặt hàng thành công.
+     *
+     * @param orderId mã đơn do server sinh
+     * @param totalVnd tổng tiền do server tính, không phải số client tự cộng
+     */
+    private void navigateToOrderSuccess(String orderId, long totalVnd) {
         Intent intent = new Intent(this, OrderSuccessActivity.class);
-        intent.putExtra("order_id", order.getOrderId());
-        intent.putExtra("total_amount", order.getPricing().getTotal());
-        intent.putExtra("estimated_delivery", order.getEstimatedDelivery().getTime());
+        intent.putExtra("order_id", orderId);
+        intent.putExtra("total_amount", totalVnd);
         startActivity(intent);
         finish();
     }
@@ -427,75 +475,10 @@ public class CheckoutActivity extends AppCompatActivity {
         return true;
     }
 
-    private Order createOrderFromForm() {
-        // Create customer info
-        CustomerInfo customerInfo = new CustomerInfo(
-                editTextFullName.getText().toString().trim(),
-                editTextPhone.getText().toString().trim(),
-                editTextEmail.getText().toString().trim(),
-                selectedAddress.getFullAddress(),
-                editTextNote.getText() != null ? editTextNote.getText().toString().trim() : "");
 
-        // Create order items
-        List<OrderItem> orderItems = convertCartItemsToOrderItems(cartItems);
 
-        // Create pricing info
-        long subtotal = 0;
-        for (CartItem item : cartItems) {
-            subtotal += item.getProductPriceVnd() * item.getQuantity();
-        }
-        PricingInfo pricingInfo = new PricingInfo(subtotal, shippingFee, discountAmount);
 
-        // Create payment info
-        PaymentInfo paymentInfo = new PaymentInfo(selectedPaymentMethod);
 
-        // Create order
-        UserManager userManager = UserManager.getInstance(this);
-        String orderId = generateOrderId();
-
-        return new Order(orderId, userManager.getCurrentUserId(), customerInfo,
-                orderItems, pricingInfo, paymentInfo);
-    }
-
-    private void simulateOrderCreation(Order order) {
-        // Show loading
-        btnPlaceOrder.setEnabled(false);
-        btnPlaceOrder.setText("Đang xử lý...");
-
-        // Simulate network delay
-        new android.os.Handler().postDelayed(() -> {
-            // Simulate success
-            Toast.makeText(this, "Đặt hàng thành công!", Toast.LENGTH_SHORT).show();
-
-            // Navigate to success screen
-            Intent intent = new Intent(this, OrderSuccessActivity.class);
-            intent.putExtra("order_id", order.getOrderId());
-            intent.putExtra("total_amount", order.getTotalAmount());
-            startActivity(intent);
-
-            // Clear cart and finish
-            clearCartAndFinish();
-
-        }, 2000);
-    }
-
-    private void clearCartAndFinish() {
-        // TODO: Clear cart in real implementation
-        finish();
-    }
-
-    private String generateOrderId() {
-        // Simple order ID generation for demo
-        return "ORD_" + System.currentTimeMillis();
-    }
-
-    private List<OrderItem> convertCartItemsToOrderItems(List<CartItem> cartItems) {
-        List<OrderItem> orderItems = new ArrayList<>();
-        for (CartItem cartItem : cartItems) {
-            orderItems.add(OrderItem.fromCartItem(cartItem));
-        }
-        return orderItems;
-    }
 
     // Mock data methods for demo
     private List<CartItem> createMockCartItems() {

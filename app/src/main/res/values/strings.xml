@@ -64,6 +64,15 @@
     <string name="btn_select_product">Chọn sản phẩm đánh giá</string>
     <string name="btn_reviewed">Đã đánh giá</string>
 
+    <!-- Checkout -->
+    <string name="checkout_place_order">Đặt Hàng</string>
+    <string name="checkout_processing">Đang xử lý…</string>
+    <string name="checkout_error_unknown">Không nhận được phản hồi từ máy chủ. Vui lòng kiểm tra lại đơn hàng trong mục Đơn hàng của tôi.</string>
+
+    <!-- Huỷ đơn -->
+    <string name="cancel_order_processing">Đang huỷ đơn hàng…</string>
+    <string name="cancel_order_success">Đơn hàng đã được huỷ thành công</string>
+
     <!-- Cloud Functions - TẠM THỜI, gỡ ở phase 7.1 -->
     <string name="admin_healthcheck_running">Đang kiểm tra kết nối Cloud Functions…</string>
     <string name="admin_healthcheck_ok">Cloud Functions OK (ts=%1$s)</string>
