@@ -12,7 +12,7 @@ public class FavoriteItem {
     private String productId;             // Reference to product
     private String productName;           // Cached product name
     private String productPrice;          // Cached price (formatted string)
-    private double productPriceValue;     // Cached price (numeric value)
+    private long productPriceVnd;         // Cached price (so nguyen VND)
     private String productImageUrl;       // Cached image URL
     private String productCategory;       // Product category (Phone, Tablet, etc.)
     private Date addedAt;                 // When added to favorites
@@ -28,13 +28,13 @@ public class FavoriteItem {
      * Full constructor with all fields
      */
     public FavoriteItem(String userId, String productId, String productName, 
-                       String productPrice, double productPriceValue, 
+                       String productPrice, long productPriceVnd, 
                        String productImageUrl, String productCategory) {
         this.userId = userId;
         this.productId = productId;
         this.productName = productName;
         this.productPrice = productPrice;
-        this.productPriceValue = productPriceValue;
+        this.productPriceVnd = productPriceVnd;
         this.productImageUrl = productImageUrl;
         this.productCategory = productCategory;
         this.addedAt = new Date();
@@ -50,7 +50,7 @@ public class FavoriteItem {
         this.productId = product.getId();
         this.productName = product.getName();
         this.productPrice = product.getPrice();
-        this.productPriceValue = product.getPriceValue();
+        this.productPriceVnd = product.getPriceVnd();
         this.productImageUrl = product.getImageUrl();
         this.productCategory = product.getCategory();
         this.addedAt = new Date();
@@ -78,8 +78,8 @@ public class FavoriteItem {
         return productPrice;
     }
 
-    public double getProductPriceValue() {
-        return productPriceValue;
+    public long getProductPriceVnd() {
+        return productPriceVnd;
     }
 
     public String getProductImageUrl() {
@@ -119,8 +119,8 @@ public class FavoriteItem {
         this.productPrice = productPrice;
     }
 
-    public void setProductPriceValue(double productPriceValue) {
-        this.productPriceValue = productPriceValue;
+    public void setProductPriceVnd(long productPriceVnd) {
+        this.productPriceVnd = productPriceVnd;
     }
 
     public void setProductImageUrl(String productImageUrl) {

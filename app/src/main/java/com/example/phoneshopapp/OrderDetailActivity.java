@@ -1,5 +1,7 @@
 package com.example.phoneshopapp;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -332,8 +334,8 @@ public class OrderDetailActivity extends AppCompatActivity {
                     cartItem.setUserId(userId);
                     cartItem.setProductId(item.getProductId());
                     cartItem.setProductName(item.getProductName());
-                    cartItem.setProductPrice(String.format("₫%.0f", item.getPrice()));
-                    cartItem.setProductPriceValue(item.getPrice());
+                    cartItem.setProductPrice(CurrencyUtils.formatVnd(item.getPrice()));
+                    cartItem.setProductPriceVnd(item.getPrice());
                     cartItem.setQuantity(item.getQuantity());
                     cartItem.setProductImageUrl(item.getImageUrl());
                     cartItem.setProductCategory(product != null ? product.getCategory() : ""); // Get category from
@@ -372,8 +374,8 @@ public class OrderDetailActivity extends AppCompatActivity {
                     cartItem.setUserId(userId);
                     cartItem.setProductId(item.getProductId());
                     cartItem.setProductName(item.getProductName());
-                    cartItem.setProductPrice(String.format("₫%.0f", item.getPrice()));
-                    cartItem.setProductPriceValue(item.getPrice());
+                    cartItem.setProductPrice(CurrencyUtils.formatVnd(item.getPrice()));
+                    cartItem.setProductPriceVnd(item.getPrice());
                     cartItem.setQuantity(item.getQuantity());
                     cartItem.setProductImageUrl(item.getImageUrl());
                     cartItem.setProductCategory(""); // Empty if can't find product

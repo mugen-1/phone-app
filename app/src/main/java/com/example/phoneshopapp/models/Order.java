@@ -86,8 +86,8 @@ public class Order {
         return orderStatus != null ? orderStatus.getDisplayName() : "N/A";
     }
 
-    public double getTotalAmount() {
-        return pricing != null ? pricing.getTotal() : 0.0;
+    public long getTotalAmount() {
+        return pricing != null ? pricing.getTotal() : 0L;
     }
 
     public int getTotalItemCount() {

@@ -1,5 +1,7 @@
 package com.example.phoneshopapp;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,7 +17,7 @@ public class OrderSuccessActivity extends AppCompatActivity {
     private MaterialButton btnContinueShopping;
 
     private String orderId;
-    private double totalAmount;
+    private long totalAmount;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,7 +42,7 @@ public class OrderSuccessActivity extends AppCompatActivity {
         Intent intent = getIntent();
         if (intent != null) {
             orderId = intent.getStringExtra("order_id");
-            totalAmount = intent.getDoubleExtra("total_amount", 0);
+            totalAmount = intent.getLongExtra("total_amount", 0L);
         }
     }
 
@@ -67,7 +69,7 @@ public class OrderSuccessActivity extends AppCompatActivity {
         }
 
         if (totalAmount > 0) {
-            textTotalAmount.setText(String.format("Tổng tiền: ₫%.0f", totalAmount));
+            textTotalAmount.setText("Tổng tiền: " + CurrencyUtils.formatVnd(totalAmount));
         }
 
         // Mock estimated delivery time (2-3 days from now)

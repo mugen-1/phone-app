@@ -91,7 +91,7 @@ public class CartRepository {
     cartData.put("productId", cartItem.getProductId());
     cartData.put("productName", cartItem.getProductName());
     cartData.put("productPrice", cartItem.getProductPrice());
-    cartData.put("productPriceValue", cartItem.getProductPriceValue());
+    cartData.put("productPriceVnd", cartItem.getProductPriceVnd());
     cartData.put("productImageUrl", cartItem.getProductImageUrl());
     cartData.put("productImageResourceId", cartItem.getProductImageResourceId());
     cartData.put("productCategory", cartItem.getProductCategory());
@@ -336,13 +336,15 @@ public class CartRepository {
         .whereEqualTo("userId", userId)
         .get()
         .addOnSuccessListener(querySnapshot -> {
-          double totalValue = 0.0;
+          long totalValue = 0L;
           for (DocumentSnapshot document : querySnapshot.getDocuments()) {
             CartItem cartItem = document.toObject(CartItem.class);
             if (cartItem != null) {
               totalValue += cartItem.getTotalPrice();
             }
           }
+          // OnCartCountListener chỉ nhận int nên tổng tiền vượt ~2,1 tỷ VND sẽ tràn.
+          // Hiện chưa nơi nào gọi hàm này; khi dùng lại cần đổi callback sang long.
           listener.onSuccess((int) totalValue);
         })
         .addOnFailureListener(listener::onFailure);

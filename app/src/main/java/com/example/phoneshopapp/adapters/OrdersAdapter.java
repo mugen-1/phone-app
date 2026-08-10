@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.adapters;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -80,7 +82,7 @@ public class OrdersAdapter extends RecyclerView.Adapter<OrdersAdapter.ViewHolder
 
         public void bind(Order order, OnOrderClickListener listener) {
             textOrderId.setText(order.getFormattedOrderId());
-            textTotalAmount.setText(String.format("₫%.0f", order.getTotalAmount()));
+            textTotalAmount.setText(CurrencyUtils.formatVnd(order.getTotalAmount()));
 
             // Format date
             if (order.getCreatedAt() != null) {

@@ -172,26 +172,17 @@ public class ProductData {
         product.setImageResourceId(imageResourceId.intValue());
       }
 
-      // Calculate priceValue from price string
-      product.setPriceValue(parsePrice(product.getPrice()));
+      // Ưu tiên field priceVnd đã migrate trên Firestore; nếu document cũ chưa có
+      // thì suy ra từ chuỗi price (setPrice() ở trên đã tự parse sẵn)
+      Long priceVnd = doc.getLong("priceVnd");
+      if (priceVnd != null) {
+        product.setPriceVnd(priceVnd);
+      }
 
       return product;
     } catch (Exception e) {
       Log.e(TAG, "Error converting document to Product: " + doc.getId(), e);
       return null;
-    }
-  }
-
-  // Helper method để parse price string thành number (replicate from
-  // Product.java)
-  private static double parsePrice(String price) {
-    if (price == null)
-      return 0.0;
-    try {
-      String cleanPrice = price.replaceAll("[^\\d.]", "");
-      return Double.parseDouble(cleanPrice);
-    } catch (NumberFormatException e) {
-      return 0.0;
     }
   }
 }

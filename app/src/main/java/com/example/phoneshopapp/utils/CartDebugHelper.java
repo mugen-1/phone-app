@@ -38,7 +38,7 @@ public class CartDebugHelper {
     cartData.put("productId", 1); // int type
     cartData.put("productName", "Test Product");
     cartData.put("productPrice", "100,000 ₫");
-    cartData.put("productPriceValue", 100000.0);
+    cartData.put("productPriceVnd", 100000L);
     cartData.put("productImageUrl", "");
     cartData.put("productImageResourceId", 0);
     cartData.put("productCategory", "Test");

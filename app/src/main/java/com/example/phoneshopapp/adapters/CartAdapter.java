@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.adapters;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -118,8 +120,8 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
       textQuantity.setText(String.valueOf(item.getQuantity()));
 
       // Calculate and display total price
-      double totalPrice = item.getTotalPrice();
-      textTotalPrice.setText(String.format("Tổng: ₫%.0f", totalPrice));
+      long totalPrice = item.getTotalPrice();
+      textTotalPrice.setText("Tổng: " + CurrencyUtils.formatVnd(totalPrice));
 
       // Display variant info if available
       if (item.getVariantId() != null && item.getVariantShortName() != null) {
@@ -174,7 +176,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
           int newQuantity = currentQuantity - 1;
           item.setQuantity(newQuantity); // Update local object
           textQuantity.setText(String.valueOf(newQuantity));
-          textTotalPrice.setText(String.format("Tổng: ₫%.0f", item.getTotalPrice()));
+          textTotalPrice.setText("Tổng: " + CurrencyUtils.formatVnd(item.getTotalPrice()));
 
           if (listener != null) {
             listener.onQuantityChanged(item, newQuantity);
@@ -188,7 +190,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
           int newQuantity = currentQuantity + 1;
           item.setQuantity(newQuantity); // Update local object
           textQuantity.setText(String.valueOf(newQuantity));
-          textTotalPrice.setText(String.format("Tổng: ₫%.0f", item.getTotalPrice()));
+          textTotalPrice.setText("Tổng: " + CurrencyUtils.formatVnd(item.getTotalPrice()));
 
           if (listener != null) {
             listener.onQuantityChanged(item, newQuantity);

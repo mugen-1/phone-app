@@ -407,10 +407,10 @@ public class FirebaseOrderRepository implements OrderRepository {
             item.setProductId((String) map.get("productId"));
             item.setProductName((String) map.get("productName"));
 
-            // Handle price (could be Double or Long)
+            // Don cu co the luu gia dang Double, doc ve long (cat phan le, VND khong co so le)
             Object priceObj = map.get("price");
             if (priceObj instanceof Number) {
-                item.setPrice(((Number) priceObj).doubleValue());
+                item.setPrice(((Number) priceObj).longValue());
             }
 
             Object quantityObj = map.get("quantity");
@@ -422,7 +422,7 @@ public class FirebaseOrderRepository implements OrderRepository {
 
             Object totalPriceObj = map.get("totalPrice");
             if (totalPriceObj instanceof Number) {
-                item.setTotalPrice(((Number) totalPriceObj).doubleValue());
+                item.setTotalPrice(((Number) totalPriceObj).longValue());
             } else {
                 item.calculateTotalPrice();
             }
@@ -446,22 +446,22 @@ public class FirebaseOrderRepository implements OrderRepository {
 
         Object subtotalObj = map.get("subtotal");
         if (subtotalObj instanceof Number) {
-            pricing.setSubtotal(((Number) subtotalObj).doubleValue());
+            pricing.setSubtotal(((Number) subtotalObj).longValue());
         }
 
         Object shippingFeeObj = map.get("shippingFee");
         if (shippingFeeObj instanceof Number) {
-            pricing.setShippingFee(((Number) shippingFeeObj).doubleValue());
+            pricing.setShippingFee(((Number) shippingFeeObj).longValue());
         }
 
         Object discountObj = map.get("discount");
         if (discountObj instanceof Number) {
-            pricing.setDiscount(((Number) discountObj).doubleValue());
+            pricing.setDiscount(((Number) discountObj).longValue());
         }
 
         Object totalObj = map.get("total");
         if (totalObj instanceof Number) {
-            pricing.setTotal(((Number) totalObj).doubleValue());
+            pricing.setTotal(((Number) totalObj).longValue());
         }
 
         return pricing;

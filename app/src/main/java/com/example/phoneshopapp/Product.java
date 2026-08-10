@@ -1,10 +1,12 @@
 package com.example.phoneshopapp;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 public class Product {
     private String id; // Changed from int to String to match Firebase
     private String name;
     private String price;
-    private double priceValue; // Thêm giá trị số để tính toán
+    private long priceVnd; // Giá dạng số nguyên VND, dùng cho mọi phép tính tiền
     private int imageResourceId; // Giữ lại cho compatibility
     private String imageUrl; // Thêm URL cho Firebase
     private String description;
@@ -38,7 +40,7 @@ public class Product {
         this.id = id;
         this.name = name;
         this.price = price;
-        this.priceValue = parsePrice(price);
+        this.priceVnd = CurrencyUtils.parseVndOrDefault(price, 0L);
         this.imageResourceId = imageResourceId;
         this.description = description;
         this.category = category;
@@ -61,7 +63,7 @@ public class Product {
         this.id = id;
         this.name = name;
         this.price = price;
-        this.priceValue = parsePrice(price);
+        this.priceVnd = CurrencyUtils.parseVndOrDefault(price, 0L);
         this.imageUrl = imageUrl;
         this.description = description;
         this.category = category;
@@ -77,19 +79,6 @@ public class Product {
         this("", name, price, imageResourceId, "", "Phone", false, false, false);
     }
 
-    // Helper method để parse price string thành number
-    private double parsePrice(String price) {
-        if (price == null)
-            return 0.0;
-        try {
-            // Remove currency symbols and parse
-            String cleanPrice = price.replaceAll("[^\\d.]", "");
-            return Double.parseDouble(cleanPrice);
-        } catch (NumberFormatException e) {
-            return 0.0;
-        }
-    }
-
     // Getters
     public String getId() {
         return id;
@@ -103,8 +92,8 @@ public class Product {
         return price;
     }
 
-    public double getPriceValue() {
-        return priceValue;
+    public long getPriceVnd() {
+        return priceVnd;
     }
 
     public int getImageResourceId() {
@@ -174,11 +163,11 @@ public class Product {
 
     public void setPrice(String price) {
         this.price = price;
-        this.priceValue = parsePrice(price);
+        this.priceVnd = CurrencyUtils.parseVndOrDefault(price, 0L);
     }
 
-    public void setPriceValue(double priceValue) {
-        this.priceValue = priceValue;
+    public void setPriceVnd(long priceVnd) {
+        this.priceVnd = priceVnd;
     }
 
     public void setImageResourceId(int imageResourceId) {

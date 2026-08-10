@@ -45,7 +45,7 @@ public class FirestoreDataHelper {
   }
 
   private void createSampleCartItem(String userId, String productId, String productName,
-      String productPrice, long productPriceValue,
+      String productPrice, long productPriceVnd,
       String imageUrl, int imageResourceId,
       String category, int quantity) {
 
@@ -54,7 +54,7 @@ public class FirestoreDataHelper {
     cartData.put("productId", productId);
     cartData.put("productName", productName);
     cartData.put("productPrice", productPrice);
-    cartData.put("productPriceValue", productPriceValue);
+    cartData.put("productPriceVnd", productPriceVnd);
     cartData.put("productImageUrl", imageUrl);
     cartData.put("productImageResourceId", imageResourceId);
     cartData.put("productCategory", category);

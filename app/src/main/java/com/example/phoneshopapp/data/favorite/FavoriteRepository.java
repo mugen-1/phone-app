@@ -79,7 +79,7 @@ public class FavoriteRepository {
         favoriteData.put("productId", item.getProductId());
         favoriteData.put("productName", item.getProductName());
         favoriteData.put("productPrice", item.getProductPrice());
-        favoriteData.put("productPriceValue", item.getProductPriceValue());
+        favoriteData.put("productPriceVnd", item.getProductPriceVnd());
         favoriteData.put("productImageUrl", item.getProductImageUrl());
         favoriteData.put("productCategory", item.getProductCategory());
         favoriteData.put("addedAt", item.getAddedAt());
@@ -239,9 +239,9 @@ public class FavoriteRepository {
             item.setProductPrice(document.getString("productPrice"));
             
             // Handle numeric price
-            Double priceValue = document.getDouble("productPriceValue");
-            if (priceValue != null) {
-                item.setProductPriceValue(priceValue);
+            Long priceVnd = document.getLong("productPriceVnd");
+            if (priceVnd != null) {
+                item.setProductPriceVnd(priceVnd);
             }
             
             item.setProductImageUrl(document.getString("productImageUrl"));

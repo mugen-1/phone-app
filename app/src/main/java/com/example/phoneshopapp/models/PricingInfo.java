@@ -1,16 +1,27 @@
 package com.example.phoneshopapp.models;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
+/**
+ * Các con số tiền của một đơn hàng.
+ *
+ * <p>
+ * Toàn bộ dùng {@code long} (đơn vị đồng). Document Firestore cũ lưu các field
+ * này dạng Double vẫn đọc được: bộ chuyển đổi của Firestore tự ép Double sang
+ * long khi giá trị nằm trong phạm vi cho phép.
+ * </p>
+ */
 public class PricingInfo {
-    private double subtotal;
-    private double shippingFee;
-    private double discount;
-    private double total;
+    private long subtotal;
+    private long shippingFee;
+    private long discount;
+    private long total;
 
     public PricingInfo() {
         // Default constructor required for calls to DataSnapshot.getValue(PricingInfo.class)
     }
 
-    public PricingInfo(double subtotal, double shippingFee, double discount) {
+    public PricingInfo(long subtotal, long shippingFee, long discount) {
         this.subtotal = subtotal;
         this.shippingFee = shippingFee;
         this.discount = discount;
@@ -18,26 +29,26 @@ public class PricingInfo {
     }
 
     // Getters and setters
-    public double getSubtotal() { return subtotal; }
-    public void setSubtotal(double subtotal) { 
+    public long getSubtotal() { return subtotal; }
+    public void setSubtotal(long subtotal) {
         this.subtotal = subtotal;
         calculateTotal();
     }
 
-    public double getShippingFee() { return shippingFee; }
-    public void setShippingFee(double shippingFee) { 
+    public long getShippingFee() { return shippingFee; }
+    public void setShippingFee(long shippingFee) {
         this.shippingFee = shippingFee;
         calculateTotal();
     }
 
-    public double getDiscount() { return discount; }
-    public void setDiscount(double discount) { 
+    public long getDiscount() { return discount; }
+    public void setDiscount(long discount) {
         this.discount = discount;
         calculateTotal();
     }
 
-    public double getTotal() { return total; }
-    public void setTotal(double total) { this.total = total; }
+    public long getTotal() { return total; }
+    public void setTotal(long total) { this.total = total; }
 
     // Helper methods
     public void calculateTotal() {
@@ -45,19 +56,19 @@ public class PricingInfo {
     }
 
     public String getFormattedSubtotal() {
-        return String.format("₫%.0f", subtotal);
+        return CurrencyUtils.formatVnd(subtotal);
     }
 
     public String getFormattedShippingFee() {
-        return String.format("₫%.0f", shippingFee);
+        return CurrencyUtils.formatVnd(shippingFee);
     }
 
     public String getFormattedDiscount() {
-        return String.format("₫%.0f", discount);
+        return CurrencyUtils.formatVnd(discount);
     }
 
     public String getFormattedTotal() {
-        return String.format("₫%.0f", total);
+        return CurrencyUtils.formatVnd(total);
     }
 
     public boolean hasDiscount() {

@@ -1,5 +1,7 @@
 package com.example.phoneshopapp;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -53,8 +55,8 @@ public class CheckoutActivity extends AppCompatActivity {
     private PaymentMethod selectedPaymentMethod = PaymentMethod.COD;
 
     // Mock data for demo
-    private double shippingFee = 30000; // Fixed shipping fee
-    private double discountAmount = 0;
+    private long shippingFee = 30000; // Phi ship co dinh (VND)
+    private long discountAmount = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -150,11 +152,12 @@ public class CheckoutActivity extends AppCompatActivity {
             String code = editTextDiscountCode.getText().toString().trim();
             if (code.equals("GIAM10")) {
                 // Apply 10% discount
-                double subtotal = 0;
+                long subtotal = 0;
                 for (CartItem item : cartItems) {
-                    subtotal += item.getProductPriceValue() * item.getQuantity();
+                    subtotal += item.getProductPriceVnd() * item.getQuantity();
                 }
-                discountAmount = subtotal * 0.1;
+                // Lam tron ve so nguyen dong, tranh sai so khi giam theo phan tram
+                discountAmount = Math.round(subtotal * 0.10);
                 updatePricingSummary();
                 Toast.makeText(CheckoutActivity.this, "Mã giảm giá đã được áp dụng!", Toast.LENGTH_SHORT).show();
             } else {
@@ -291,23 +294,23 @@ public class CheckoutActivity extends AppCompatActivity {
         }
 
         int totalItems = 0;
-        double subtotal = 0;
+        long subtotal = 0;
 
         for (CartItem item : cartItems) {
             totalItems += item.getQuantity();
-            subtotal += item.getProductPriceValue() * item.getQuantity();
+            subtotal += item.getProductPriceVnd() * item.getQuantity();
         }
 
-        double total = subtotal + shippingFee - discountAmount;
+        long total = subtotal + shippingFee - discountAmount;
 
         textTotalItems.setText(String.format("%d sản phẩm", totalItems));
-        textSubtotal.setText(String.format("₫%.0f", subtotal));
-        textShippingFee.setText(String.format("₫%.0f", shippingFee));
-        textTotal.setText(String.format("₫%.0f", total));
+        textSubtotal.setText(CurrencyUtils.formatVnd(subtotal));
+        textShippingFee.setText(CurrencyUtils.formatVnd(shippingFee));
+        textTotal.setText(CurrencyUtils.formatVnd(total));
 
         if (discountAmount > 0) {
             layoutDiscount.setVisibility(View.VISIBLE);
-            textDiscount.setText(String.format("-₫%.0f", discountAmount));
+            textDiscount.setText(CurrencyUtils.formatVndNegative(discountAmount));
         } else {
             layoutDiscount.setVisibility(View.GONE);
         }
@@ -437,9 +440,9 @@ public class CheckoutActivity extends AppCompatActivity {
         List<OrderItem> orderItems = convertCartItemsToOrderItems(cartItems);
 
         // Create pricing info
-        double subtotal = 0;
+        long subtotal = 0;
         for (CartItem item : cartItems) {
-            subtotal += item.getProductPriceValue() * item.getQuantity();
+            subtotal += item.getProductPriceVnd() * item.getQuantity();
         }
         PricingInfo pricingInfo = new PricingInfo(subtotal, shippingFee, discountAmount);
 
@@ -502,7 +505,7 @@ public class CheckoutActivity extends AppCompatActivity {
         CartItem item1 = new CartItem();
         item1.setProductId("1");
         item1.setProductName("iPhone 15 Pro Max 256GB");
-        item1.setProductPriceValue(29990000);
+        item1.setProductPriceVnd(29990000L);
         item1.setQuantity(1);
         item1.setProductImageUrl("https://example.com/iphone.jpg");
         items.add(item1);
@@ -510,7 +513,7 @@ public class CheckoutActivity extends AppCompatActivity {
         CartItem item2 = new CartItem();
         item2.setProductId("2");
         item2.setProductName("Samsung Galaxy S24 Ultra");
-        item2.setProductPriceValue(24990000);
+        item2.setProductPriceVnd(24990000L);
         item2.setQuantity(1);
         item2.setProductImageUrl("https://example.com/samsung.jpg");
         items.add(item2);

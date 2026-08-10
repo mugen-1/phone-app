@@ -201,8 +201,8 @@ public class DashboardViewModel extends ViewModel {
                 }
             }
             
-            // Price filter - FIXED: use getPriceValue() instead of getPrice()
-            if (product.getPriceValue() < minPrice || product.getPriceValue() > maxPrice) {
+            // Loc theo khoang gia, dung gia dang so nguyen VND
+            if (product.getPriceVnd() < minPrice || product.getPriceVnd() > maxPrice) {
                 continue;
             }
             
@@ -233,12 +233,10 @@ public class DashboardViewModel extends ViewModel {
         
         switch (sort) {
             case "price_asc":
-                // FIXED: use getPriceValue() instead of getPrice()
-                comparator = (a, b) -> Double.compare(a.getPriceValue(), b.getPriceValue());
+                comparator = (a, b) -> Long.compare(a.getPriceVnd(), b.getPriceVnd());
                 break;
             case "price_desc":
-                // FIXED: use getPriceValue() instead of getPrice()
-                comparator = (a, b) -> Double.compare(b.getPriceValue(), a.getPriceValue());
+                comparator = (a, b) -> Long.compare(b.getPriceVnd(), a.getPriceVnd());
                 break;
             case "name_asc":
                 comparator = (a, b) -> {
@@ -301,15 +299,14 @@ public class DashboardViewModel extends ViewModel {
         return brands;
     }
     
-    public double getMaxProductPrice() {
+    public long getMaxProductPrice() {
         List<Product> products = allProducts.getValue();
-        double max = 0;
+        long max = 0;
         
         if (products != null) {
             for (Product p : products) {
-                // FIXED: use getPriceValue() instead of getPrice()
-                if (p.getPriceValue() > max) {
-                    max = p.getPriceValue();
+                if (p.getPriceVnd() > max) {
+                    max = p.getPriceVnd();
                 }
             }
         }

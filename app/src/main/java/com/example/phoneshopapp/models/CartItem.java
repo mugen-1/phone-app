@@ -9,7 +9,7 @@ public class CartItem {
   private String productId; // ID của sản phẩm (now String)
   private String productName; // Tên sản phẩm
   private String productPrice; // Giá sản phẩm (string format)
-  private double productPriceValue; // Giá sản phẩm (number)
+  private long productPriceVnd; // Giá sản phẩm dạng số nguyên VND
   private String productImageUrl; // URL ảnh sản phẩm
   private int productImageResourceId; // Resource ID ảnh sản phẩm
   private String productCategory; // Loại sản phẩm
@@ -37,13 +37,13 @@ public class CartItem {
 
   // Constructor đầy đủ
   public CartItem(String userId, String productId, String productName, String productPrice,
-      double productPriceValue, String productImageUrl, int productImageResourceId,
+      long productPriceVnd, String productImageUrl, int productImageResourceId,
       String productCategory, int quantity) {
     this.userId = userId;
     this.productId = productId;
     this.productName = productName;
     this.productPrice = productPrice;
-    this.productPriceValue = productPriceValue;
+    this.productPriceVnd = productPriceVnd;
     this.productImageUrl = productImageUrl;
     this.productImageResourceId = productImageResourceId;
     this.productCategory = productCategory;
@@ -58,7 +58,7 @@ public class CartItem {
       Log.d("CartItem", "Creating CartItem from Product: " + product.getName());
       Log.d("CartItem", "Product ID: " + product.getId());
       Log.d("CartItem", "Product Price: " + product.getPrice());
-      Log.d("CartItem", "Product PriceValue: " + product.getPriceValue());
+      Log.d("CartItem", "Product PriceVnd: " + product.getPriceVnd());
       Log.d("CartItem", "Product ImageUrl: " + product.getImageUrl());
       Log.d("CartItem", "Product Category: " + product.getCategory());
 
@@ -66,7 +66,7 @@ public class CartItem {
       this.productId = product.getId();
       this.productName = product.getName();
       this.productPrice = product.getPrice();
-      this.productPriceValue = product.getPriceValue();
+      this.productPriceVnd = product.getPriceVnd();
       this.productImageUrl = product.getImageUrl();
       this.productImageResourceId = product.getImageResourceId();
       this.productCategory = product.getCategory();
@@ -119,8 +119,8 @@ public class CartItem {
     return productPrice;
   }
 
-  public double getProductPriceValue() {
-    return productPriceValue;
+  public long getProductPriceVnd() {
+    return productPriceVnd;
   }
 
   public String getProductImageUrl() {
@@ -205,8 +205,8 @@ public class CartItem {
     this.productPrice = productPrice;
   }
 
-  public void setProductPriceValue(double productPriceValue) {
-    this.productPriceValue = productPriceValue;
+  public void setProductPriceVnd(long productPriceVnd) {
+    this.productPriceVnd = productPriceVnd;
   }
 
   public void setProductImageUrl(String productImageUrl) {
@@ -263,8 +263,8 @@ public class CartItem {
   }
 
   // Helper methods
-  public double getTotalPrice() {
-    return productPriceValue * quantity;
+  public long getTotalPrice() {
+    return productPriceVnd * quantity;
   }
 
   public void increaseQuantity(int amount) {

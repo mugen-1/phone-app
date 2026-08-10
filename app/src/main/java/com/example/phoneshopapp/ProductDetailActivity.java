@@ -222,7 +222,7 @@ public class ProductDetailActivity extends AppCompatActivity {
     Log.d("ProductDetail", "Product Name: " + product.getName());
     Log.d("ProductDetail", "Product ID: " + product.getId());
     Log.d("ProductDetail", "Product Price: " + product.getPrice());
-    Log.d("ProductDetail", "Product PriceValue: " + product.getPriceValue());
+    Log.d("ProductDetail", "Product PriceVnd: " + product.getPriceVnd());
     Log.d("ProductDetail", "Product Category: " + product.getCategory());
     Log.d("ProductDetail", "Product ImageUrl: " + product.getImageUrl());
     Log.d("ProductDetail", "Product ImageResourceId: " + product.getImageResourceId());

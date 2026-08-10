@@ -32,7 +32,7 @@ import java.util.List;
  */
 public class OrderManager {
     private static final String TAG = "OrderManager";
-    private static final double SHIPPING_FEE = 30000.0; // Fixed shipping fee: 30,000 VND
+    private static final long SHIPPING_FEE = 30000L; // Phi ship co dinh: 30.000 VND
     private static final int ESTIMATED_DELIVERY_DAYS = 3; // 3 days delivery time
 
     private static OrderManager instance;
@@ -291,13 +291,13 @@ public class OrderManager {
     }
 
     private PricingInfo calculatePricing(List<OrderItem> orderItems) {
-        double subtotal = 0.0;
+        long subtotal = 0L;
         for (OrderItem item : orderItems) {
             subtotal += item.getTotalPrice();
         }
         
-        double discount = 0.0; // No discount for now
-        double total = subtotal + SHIPPING_FEE - discount;
+        long discount = 0L; // Chua ap dung giam gia o tang nay
+        long total = subtotal + SHIPPING_FEE - discount;
         
         PricingInfo pricingInfo = new PricingInfo();
         pricingInfo.setSubtotal(subtotal);
@@ -326,7 +326,7 @@ public class OrderManager {
         return userManager.getCurrentUserId();
     }
 
-    public double getShippingFee() {
+    public long getShippingFee() {
         return SHIPPING_FEE;
     }
 

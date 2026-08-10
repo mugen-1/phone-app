@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.data.cart;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 import android.content.Context;
 import android.util.Log;
 import com.example.phoneshopapp.Product;
@@ -263,8 +265,8 @@ public class CartManager {
     return count;
   }
 
-  public double getTotalPrice() {
-    double total = 0.0;
+  public long getTotalPrice() {
+    long total = 0L;
     for (CartItem item : cartItems) {
       total += item.getTotalPrice();
     }
@@ -305,8 +307,8 @@ public class CartManager {
   }
 
   // Format currency
-  public String formatPrice(double price) {
-    return String.format("$%.0f", price);
+  public String formatPrice(long price) {
+    return CurrencyUtils.formatVnd(price);
   }
 
   public String getTotalPriceFormatted() {
@@ -333,8 +335,8 @@ public class CartManager {
   /**
    * Get total price of selected items only
    */
-  public double getTotalPriceOfSelected() {
-    double total = 0.0;
+  public long getTotalPriceOfSelected() {
+    long total = 0L;
     for (CartItem item : cartItems) {
       if (item.isSelected()) {
         total += item.getTotalPrice();

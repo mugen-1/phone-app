@@ -1,5 +1,7 @@
 package com.example.phoneshopapp;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -298,7 +300,7 @@ public class CartActivity extends AppCompatActivity implements
       btnClearCart.setEnabled(false);
       btnCheckout.setEnabled(false);
 
-      textTotalPrice.setText("₫0");
+      textTotalPrice.setText(CurrencyUtils.formatVnd(0));
       textItemCount.setText("0 sản phẩm");
     } else {
       // Show cart items and select all header
@@ -312,7 +314,7 @@ public class CartActivity extends AppCompatActivity implements
       cartAdapter.updateCartItems(cartItems);
 
       // Calculate SELECTED items only
-      double totalPriceSelected = cartManager.getTotalPriceOfSelected();
+      long totalPriceSelected = cartManager.getTotalPriceOfSelected();
       int selectedCount = cartManager.getSelectedItemCount();
       int uniqueSelectedCount = cartManager.getUniqueSelectedItemCount();
       int totalUniqueCount = cartManager.getUniqueItemCount();
@@ -332,7 +334,7 @@ public class CartActivity extends AppCompatActivity implements
       });
 
       // Update price and count (selected items only)
-      textTotalPrice.setText(String.format("₫%.0f", totalPriceSelected));
+      textTotalPrice.setText(CurrencyUtils.formatVnd(totalPriceSelected));
 
       if (uniqueSelectedCount > 0) {
         textItemCount.setText(String.format("Đã chọn %d sản phẩm (%d loại)",

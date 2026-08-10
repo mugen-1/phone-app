@@ -1,12 +1,14 @@
 package com.example.phoneshopapp.models;
 
+import com.example.phoneshopapp.utils.CurrencyUtils;
+
 public class OrderItem {
     private String productId;
     private String productName;
-    private double price;
+    private long price;
     private int quantity;
     private String imageUrl;
-    private double totalPrice;
+    private long totalPrice;
 
     // Variant information
     private String variantId;
@@ -22,7 +24,7 @@ public class OrderItem {
         // DataSnapshot.getValue(OrderItem.class)
     }
 
-    public OrderItem(String productId, String productName, double price, int quantity, String imageUrl) {
+    public OrderItem(String productId, String productName, long price, int quantity, String imageUrl) {
         this.productId = productId;
         this.productName = productName;
         this.price = price;
@@ -48,11 +50,11 @@ public class OrderItem {
         this.productName = productName;
     }
 
-    public double getPrice() {
+    public long getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(long price) {
         this.price = price;
         this.totalPrice = price * quantity;
     }
@@ -74,11 +76,11 @@ public class OrderItem {
         this.imageUrl = imageUrl;
     }
 
-    public double getTotalPrice() {
+    public long getTotalPrice() {
         return totalPrice;
     }
 
-    public void setTotalPrice(double totalPrice) {
+    public void setTotalPrice(long totalPrice) {
         this.totalPrice = totalPrice;
     }
 
@@ -141,11 +143,11 @@ public class OrderItem {
 
     // Helper methods
     public String getFormattedPrice() {
-        return String.format("₫%.0f", price);
+        return CurrencyUtils.formatVnd(price);
     }
 
     public String getFormattedTotalPrice() {
-        return String.format("₫%.0f", totalPrice);
+        return CurrencyUtils.formatVnd(totalPrice);
     }
 
     public void calculateTotalPrice() {
@@ -157,7 +159,7 @@ public class OrderItem {
         OrderItem orderItem = new OrderItem(
                 String.valueOf(cartItem.getProductId()),
                 cartItem.getProductName(),
-                cartItem.getProductPriceValue(),
+                cartItem.getProductPriceVnd(),
                 cartItem.getQuantity(),
                 cartItem.getProductImageUrl());
 
