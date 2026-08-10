@@ -18,7 +18,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.example.phoneshopapp.CartManager;
 import com.example.phoneshopapp.CategoryAdapter;
 import com.example.phoneshopapp.FlashSaleAdapter;
 import com.example.phoneshopapp.ProductAdapter;
