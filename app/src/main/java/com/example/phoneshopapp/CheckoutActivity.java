@@ -58,6 +58,10 @@ public class CheckoutActivity extends AppCompatActivity {
     private long shippingFee = 30000; // Phi ship co dinh (VND)
     private long discountAmount = 0;
 
+    // Mã đã áp thành công, gửi kèm khi đặt hàng để server trừ lượt.
+    // null = chưa áp mã nào.
+    private String appliedVoucherCode = null;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -146,24 +150,112 @@ public class CheckoutActivity extends AppCompatActivity {
 
         btnPlaceOrder.setOnClickListener(v -> processOrder());
 
-        btnApplyDiscount.setOnClickListener(v -> {
-            String code = editTextDiscountCode.getText().toString().trim();
-            if (code.equals("GIAM10")) {
-                // Apply 10% discount
-                long subtotal = 0;
-                for (CartItem item : cartItems) {
-                    subtotal += item.getProductPriceVnd() * item.getQuantity();
-                }
-                // Lam tron ve so nguyen dong, tranh sai so khi giam theo phan tram
-                discountAmount = Math.round(subtotal * 0.10);
-                updatePricingSummary();
-                Toast.makeText(CheckoutActivity.this, "Mã giảm giá đã được áp dụng!", Toast.LENGTH_SHORT).show();
+        btnApplyDiscount.setOnClickListener(v -> applyVoucher());
+    }
+
+    /**
+     * Áp mã giảm giá qua Cloud Function validateVoucher.
+     *
+     * <p>
+     * Toàn bộ việc kiểm tra mã nằm ở server: còn hạn không, còn lượt không, đơn
+     * đã đạt giá trị tối thiểu chưa, có đúng ngành hàng không. Client chỉ gửi mã
+     * và danh sách sản phẩm, rồi nhận về số tiền được giảm.
+     * </p>
+     *
+     * <p>
+     * {@code discountAmount} chỉ được gán từ phản hồi của server — không có
+     * đường nào để client tự đặt số tiền giảm.
+     * </p>
+     */
+    private void applyVoucher() {
+        String code = editTextDiscountCode.getText() != null
+                ? editTextDiscountCode.getText().toString().trim() : "";
+
+        if (code.isEmpty()) {
+            Toast.makeText(this, R.string.voucher_empty_code, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (cartItems == null || cartItems.isEmpty()) {
+            Toast.makeText(this, R.string.voucher_empty_cart, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        btnApplyDiscount.setEnabled(false);
+        btnApplyDiscount.setText(getString(R.string.voucher_checking));
+
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("code", code);
+        payload.put("items", buildVoucherItemsPayload());
+
+        FunctionsClient.getInstance()
+                .call("validateVoucher", payload)
+                .addOnSuccessListener(this::onValidateVoucherSuccess)
+                .addOnFailureListener(this::onValidateVoucherFailure);
+    }
+
+    /** Danh sách sản phẩm gửi lên để server tự tra giá. Không kèm giá. */
+    private List<Map<String, Object>> buildVoucherItemsPayload() {
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (CartItem item : cartItems) {
+            Map<String, Object> line = new HashMap<>();
+            line.put("productId", item.getProductId());
+            line.put("variantId", item.getVariantId());
+            line.put("quantity", item.getQuantity());
+            items.add(line);
+        }
+        return items;
+    }
+
+    private void onValidateVoucherSuccess(Object result) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            resetApplyDiscountButton();
+
+            Map<?, ?> data = (result instanceof Map) ? (Map<?, ?>) result : null;
+            if (data == null) {
+                Toast.makeText(this, R.string.checkout_error_unknown, Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            boolean valid = Boolean.TRUE.equals(data.get("valid"));
+            String message = data.get("message") != null ? String.valueOf(data.get("message")) : "";
+
+            if (valid) {
+                // Số tiền giảm CHỈ lấy từ server
+                discountAmount = data.get("discountVnd") instanceof Number
+                        ? ((Number) data.get("discountVnd")).longValue() : 0L;
+                appliedVoucherCode = editTextDiscountCode.getText().toString().trim().toUpperCase();
             } else {
                 discountAmount = 0;
-                updatePricingSummary();
-                Toast.makeText(CheckoutActivity.this, "Mã giảm giá không hợp lệ!", Toast.LENGTH_SHORT).show();
+                appliedVoucherCode = null;
             }
+
+            updatePricingSummary();
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         });
+    }
+
+    private void onValidateVoucherFailure(Exception e) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            // Ghi mã lỗi gốc ra log, chỉ hiện thông báo tiếng Việt cho người dùng
+            android.util.Log.e(TAG, "validateVoucher that bai", e);
+            resetApplyDiscountButton();
+            discountAmount = 0;
+            appliedVoucherCode = null;
+            updatePricingSummary();
+            Toast.makeText(this, FunctionsClient.toVietnameseMessage(e), Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private void resetApplyDiscountButton() {
+        btnApplyDiscount.setEnabled(true);
+        btnApplyDiscount.setText(getString(R.string.voucher_apply));
     }
 
     private void loadUserInfo() {
@@ -378,7 +470,8 @@ public class CheckoutActivity extends AppCompatActivity {
         payload.put("items", items);
         payload.put("addressId", selectedAddress.getAddressId());
         payload.put("paymentMethod", selectedPaymentMethod.name());
-        payload.put("voucherCode", null); // Phase 2.3 sẽ nối voucher server-side
+        // Server validate LẠI mã này trong transaction, không tin kết quả xem trước
+        payload.put("voucherCode", appliedVoucherCode);
         payload.put("customer", customer);
         return payload;
     }

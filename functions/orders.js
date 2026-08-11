@@ -12,6 +12,7 @@ const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const logger = require('firebase-functions/logger');
 
 const core = require('./lib/orderCore');
+const voucherCore = require('./lib/voucherCore');
 
 // Ten collection - phai khop data/FirestoreCollections.java ben Android
 const COL = {
@@ -23,7 +24,10 @@ const COL = {
   ADDRESSES: 'addresses',
   USERS: 'users',
   CONFIG: 'config',
+  VOUCHERS: 'vouchers',
 };
+
+const REDEMPTIONS_SUBCOL = 'redemptions';
 
 const SEQUENCE_DOC_ID = 'counter';
 const SHIPPING_CONFIG_DOC_ID = 'shipping';
@@ -82,7 +86,17 @@ const createOrder = onCall(async (request) => {
     const counterRef = db.collection(COL.ORDER_SEQUENCE).doc(SEQUENCE_DOC_ID);
     const cartQuery = db.collection(COL.CARTS).where('userId', '==', uid);
 
+    // Voucher: doc ca document ma va so luot user nay da dung
+    const voucherRef = input.voucherCode
+      ? db.collection(COL.VOUCHERS).doc(input.voucherCode)
+      : null;
+    const redemptionRef = voucherRef
+      ? voucherRef.collection(REDEMPTIONS_SUBCOL).doc(uid)
+      : null;
+
     const allRefs = [...productRefs, ...variantRefs, addressRef, shippingRef, counterRef];
+    if (voucherRef) allRefs.push(voucherRef, redemptionRef);
+
     const snaps = allRefs.length > 0 ? await tx.getAll(...allRefs) : [];
 
     let cursor = 0;
@@ -97,15 +111,28 @@ const createOrder = onCall(async (request) => {
     const addressData = dataOrNull(snaps[cursor++]);
     const shippingConfig = dataOrNull(snaps[cursor++]);
     const counterData = dataOrNull(snaps[cursor++]);
+    const voucherData = voucherRef ? dataOrNull(snaps[cursor++]) : null;
+    const redemptionData = redemptionRef ? dataOrNull(snaps[cursor++]) : null;
 
     // Doc gio hang de xoa sau khi tao don thanh cong
     const cartSnap = await tx.get(cartQuery);
+
+    // Dem so don da dat, dung cho dieu kien firstOrderOnly cua voucher
+    let userOrderCount = 0;
+    if (voucherRef && voucherData && voucherData.firstOrderOnly === true) {
+      const userOrdersSnap = await tx.get(db.collection(COL.ORDERS).where('userId', '==', uid));
+      userOrderCount = userOrdersSnap.size;
+    }
 
     // ---- GIAI DOAN TINH: khong cham Firestore ----
 
     const now = new Date();
     const nextSeq = (counterData && Number.isFinite(counterData.value) ? counterData.value : 0) + 1;
     const orderCode = core.formatOrderCode(nextSeq);
+
+    // Validate LAI voucher ngay trong transaction. Khong tin ket qua
+    // validateVoucher goi truoc do vi luot dung hoac han su dung co the da doi.
+    let voucherResult = null;
 
     const built = core.buildOrder({
       uid: uid,
@@ -117,6 +144,30 @@ const createOrder = onCall(async (request) => {
       customer: customer,
       orderCode: orderCode,
       now: now,
+      evaluateDiscount: (lines, subtotalVnd) => {
+        if (!input.voucherCode) return null;
+
+        voucherResult = voucherCore.evaluateVoucher({
+          voucher: voucherData,
+          lines: lines,
+          subtotalVnd: subtotalVnd,
+          userRedeemedCount:
+            redemptionData && Number.isFinite(redemptionData.count) ? redemptionData.count : 0,
+          userOrderCount: userOrderCount,
+          nowMs: now.getTime(),
+        });
+
+        if (!voucherResult.valid) {
+          logger.info('createOrder tu choi voucher', {
+            uid: uid,
+            code: input.voucherCode,
+            reason: voucherResult.reason,
+          });
+          throw new HttpsError('failed-precondition', voucherResult.message);
+        }
+
+        return voucherResult;
+      },
     });
 
     // ---- GIAI DOAN GHI ----
@@ -135,6 +186,21 @@ const createOrder = onCall(async (request) => {
     const orderRef = db.collection(COL.ORDERS).doc(orderCode);
     tx.create(orderRef, built.orderDoc);
 
+    // Tru luot voucher nguyen tu cung voi viec tao don
+    if (voucherRef && voucherResult && voucherResult.valid) {
+      tx.update(voucherRef, { usedCount: FieldValue.increment(1) });
+      tx.set(
+        redemptionRef,
+        {
+          uid: uid,
+          count: FieldValue.increment(1),
+          lastOrderCode: orderCode,
+          lastRedeemedAt: now,
+        },
+        { merge: true }
+      );
+    }
+
     // Xoa gio hang cua user
     cartSnap.forEach((doc) => tx.delete(doc.ref));
 
@@ -142,6 +208,7 @@ const createOrder = onCall(async (request) => {
       orderId: orderCode,
       orderCode: orderCode,
       total: built.totalVnd,
+      discountVnd: built.discountVnd,
     };
   });
 

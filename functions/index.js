@@ -50,3 +50,11 @@ const orders = require('./orders');
 
 exports.createOrder = orders.createOrder;
 exports.cancelOrder = orders.cancelOrder;
+
+// ---------------------------------------------------------------------------
+// Voucher - phase 2.3
+// ---------------------------------------------------------------------------
+
+const vouchers = require('./vouchers');
+
+exports.validateVoucher = vouchers.validateVoucher;

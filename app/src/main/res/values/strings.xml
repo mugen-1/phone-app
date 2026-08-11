@@ -69,6 +69,12 @@
     <string name="checkout_processing">Đang xử lý…</string>
     <string name="checkout_error_unknown">Không nhận được phản hồi từ máy chủ. Vui lòng kiểm tra lại đơn hàng trong mục Đơn hàng của tôi.</string>
 
+    <!-- Mã giảm giá -->
+    <string name="voucher_apply">Áp dụng</string>
+    <string name="voucher_checking">Đang kiểm tra…</string>
+    <string name="voucher_empty_code">Vui lòng nhập mã giảm giá</string>
+    <string name="voucher_empty_cart">Chưa có sản phẩm nào để áp mã</string>
+
     <!-- Huỷ đơn -->
     <string name="cancel_order_processing">Đang huỷ đơn hàng…</string>
     <string name="cancel_order_success">Đơn hàng đã được huỷ thành công</string>

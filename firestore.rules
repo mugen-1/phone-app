@@ -152,6 +152,35 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
+    // vouchers — MÃ GIẢM GIÁ
+    // -------------------------------------------------------------------------
+    // Deny toàn bộ client, kể cả đọc. Cho client đọc là lộ danh sách mã, lộ luôn
+    // usedCount và điều kiện áp dụng — chỉ cần mở app là dò được hết mã.
+    // Mọi truy cập đi qua Cloud Function validateVoucher / createOrder.
+    // Sub-collection redemptions/{uid} cũng nằm trong phạm vi deny này.
+    match /vouchers/{code}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // rate_limits — BỘ ĐẾM CHỐNG DÒ MÃ
+    // -------------------------------------------------------------------------
+    // Deny toàn bộ client. Cho client ghi là tự xoá được bộ đếm của mình.
+    match /rate_limits/{uid} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // config — CẤU HÌNH VẬN HÀNH (phí ship...)
+    // -------------------------------------------------------------------------
+    // Chỉ admin đọc để xem/sửa trên app; ghi thì làm ở Firebase Console.
+    // Cloud Function dùng Admin SDK nên không bị rules này chặn.
+    match /config/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
     // reviews — ĐÁNH GIÁ
     // -------------------------------------------------------------------------
     // Đọc: công khai (hiện trên trang chi tiết sản phẩm).

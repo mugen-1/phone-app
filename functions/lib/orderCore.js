@@ -211,7 +211,8 @@ function isVariantAvailable(variantData) {
  * @param {object} args.customer thong tin lien he lay tu form
  * @param {string} args.orderCode ma don da sinh
  * @param {Date} args.now moc thoi gian
- * @return {{orderDoc: object, stockUpdates: Array, totalVnd: number}}
+ * @param {?function} args.evaluateDiscount ham tinh giam gia, nhan (lines, subtotalVnd)
+ * @return {{orderDoc: object, stockUpdates: Array, totalVnd: number, lines: Array}}
  */
 function buildOrder(args) {
   const {
@@ -224,6 +225,7 @@ function buildOrder(args) {
     customer,
     orderCode,
     now,
+    evaluateDiscount,
   } = args;
 
   if (!addressData) {
@@ -235,6 +237,7 @@ function buildOrder(args) {
 
   const orderItems = [];
   const stockUpdates = [];
+  const lines = [];
   let subtotalVnd = 0;
 
   for (const line of input.items) {
@@ -292,6 +295,12 @@ function buildOrder(args) {
     const attrs = (variantData && variantData.attributes) || {};
     const display = (variantData && variantData.display) || {};
 
+    // Nganh hang cua dong hang, dung de doi chieu applicableCategories cua voucher
+    lines.push({
+      categoryName: productData.category || null,
+      lineTotalVnd: lineTotalVnd,
+    });
+
     orderItems.push({
       productId: line.productId,
       productName: productName,
@@ -311,9 +320,17 @@ function buildOrder(args) {
 
   const shippingFeeVnd = calcShippingFeeVnd(subtotalVnd, shippingConfig);
 
-  // Voucher se duoc validate trong transaction o phase 2.3. Tam thoi khong giam.
-  const discountVnd = 0;
-  const totalVnd = subtotalVnd + shippingFeeVnd - discountVnd;
+  // Voucher duoc validate LAI ngay trong transaction (phase 2.3). Khong tin ket
+  // qua validateVoucher goi truoc do vi du lieu co the da doi.
+  const discountResult = typeof evaluateDiscount === 'function'
+    ? evaluateDiscount(lines, subtotalVnd)
+    : null;
+  const discountVnd = discountResult && Number.isFinite(discountResult.discountVnd)
+    ? discountResult.discountVnd
+    : 0;
+
+  // Tong khong bao gio am du giam gia co lon den dau
+  const totalVnd = Math.max(0, subtotalVnd + shippingFeeVnd - discountVnd);
 
   const estimatedDelivery = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
 
@@ -360,7 +377,14 @@ function buildOrder(args) {
     estimatedDelivery: estimatedDelivery,
   };
 
-  return { orderDoc: orderDoc, stockUpdates: stockUpdates, totalVnd: totalVnd };
+  return {
+    orderDoc: orderDoc,
+    stockUpdates: stockUpdates,
+    totalVnd: totalVnd,
+    lines: lines,
+    subtotalVnd: subtotalVnd,
+    discountVnd: discountVnd,
+  };
 }
 
 /**
