@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một trang ảnh trong ViewPager2 ở màn chi tiết sản phẩm -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/imageProductPage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:background="#F5F5F5"
+        android:contentDescription="@string/image_preview_desc"
+        android:scaleType="centerInside" />
+
+</FrameLayout>

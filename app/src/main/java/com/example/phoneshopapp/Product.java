@@ -2,13 +2,17 @@ package com.example.phoneshopapp;
 
 import com.example.phoneshopapp.utils.CurrencyUtils;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Product {
     private String id; // Changed from int to String to match Firebase
     private String name;
     private String price;
     private long priceVnd; // Giá dạng số nguyên VND, dùng cho mọi phép tính tiền
     private int imageResourceId; // Giữ lại cho compatibility
-    private String imageUrl; // Thêm URL cho Firebase
+    private String imageUrl; // Ảnh đại diện, giữ nguyên để không vỡ màn hình cũ
+    private List<String> imageUrls; // Toàn bộ ảnh sản phẩm, phần tử đầu là ảnh đại diện
     private String description;
     private String category;
     private boolean isFeatured;
@@ -104,6 +108,40 @@ public class Product {
         return imageUrl;
     }
 
+    /**
+     * Danh sách ảnh sản phẩm. Không bao giờ trả về null để chỗ gọi khỏi phải
+     * kiểm tra.
+     */
+    public List<String> getImageUrls() {
+        return imageUrls != null ? imageUrls : new ArrayList<>();
+    }
+
+    /**
+     * Ảnh để hiển thị, gộp cả dữ liệu cũ lẫn mới.
+     *
+     * <p>
+     * Sản phẩm tạo trước phase 3.1 chỉ có {@code imageUrl}; sản phẩm mới có
+     * {@code imageUrls}. Hàm này ưu tiên danh sách mới, thiếu thì lùi về ảnh đơn.
+     * </p>
+     */
+    public List<String> getDisplayImageUrls() {
+        List<String> result = new ArrayList<>();
+
+        if (imageUrls != null) {
+            for (String url : imageUrls) {
+                if (url != null && !url.trim().isEmpty()) {
+                    result.add(url);
+                }
+            }
+        }
+
+        if (result.isEmpty() && imageUrl != null && !imageUrl.trim().isEmpty()) {
+            result.add(imageUrl);
+        }
+
+        return result;
+    }
+
     public String getDescription() {
         return description;
     }
@@ -176,6 +214,22 @@ public class Product {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    /**
+     * Đặt danh sách ảnh và tự đồng bộ ảnh đại diện.
+     *
+     * <p>
+     * {@code imageUrl} luôn được gán bằng phần tử đầu tiên để các màn hình cũ
+     * (danh sách, giỏ hàng, đơn hàng) vẫn hiển thị đúng mà không phải sửa gì.
+     * </p>
+     */
+    public void setImageUrls(List<String> imageUrls) {
+        this.imageUrls = imageUrls;
+
+        if (imageUrls != null && !imageUrls.isEmpty()) {
+            this.imageUrl = imageUrls.get(0);
+        }
     }
 
     public void setDescription(String description) {

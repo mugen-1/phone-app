@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Chấm chỉ báo trang ảnh. Trạng thái được chọn dùng màu đặc và to hơn,
+    trạng thái thường mờ đi để tương phản rõ trên mọi nền ảnh.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:state_selected="true">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/white" />
+            <size
+                android:width="9dp"
+                android:height="9dp" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#80FFFFFF" />
+            <size
+                android:width="7dp"
+                android:height="7dp" />
+        </shape>
+    </item>
+
+</selector>

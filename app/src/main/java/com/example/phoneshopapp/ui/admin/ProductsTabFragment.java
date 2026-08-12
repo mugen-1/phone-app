@@ -3,13 +3,18 @@ package com.example.phoneshopapp.ui.admin;
 import com.example.phoneshopapp.data.FirestoreCollections;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -17,6 +22,7 @@ import com.example.phoneshopapp.ManageVariantsActivity;
 import com.example.phoneshopapp.Product;
 import com.example.phoneshopapp.ProductManager;
 import com.example.phoneshopapp.R;
+import com.example.phoneshopapp.utils.ImageUploader;
 import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +35,38 @@ public class ProductsTabFragment extends Fragment {
   private Button btnAddProduct;
   private ProductAdminAdapter adapter;
   private List<Product> productList = new ArrayList<>();
+
+  /**
+   * Trình chọn ảnh của Android (Photo Picker). Phải đăng ký trước khi Fragment
+   * chuyển sang trạng thái STARTED, nên bắt buộc nằm trong onCreate() chứ không
+   * đăng ký được ngay lúc mở dialog.
+   */
+  private ActivityResultLauncher<PickVisualMediaRequest> pickImagesLauncher;
+
+  /** Controller của dialog đang mở, nơi nhận kết quả chọn ảnh. */
+  private ProductImagePickerController activeImageController;
+
+  @Override
+  public void onCreate(@Nullable Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+
+    // PickMultipleVisualMedia dùng Photo Picker của hệ thống nên KHÔNG cần
+    // quyền READ_EXTERNAL_STORAGE — người dùng chỉ cấp quyền cho đúng ảnh chọn.
+    pickImagesLauncher = registerForActivityResult(
+        new ActivityResultContracts.PickMultipleVisualMedia(ImageUploader.MAX_IMAGES_PER_PRODUCT),
+        uris -> {
+          if (activeImageController != null) {
+            activeImageController.onImagesPicked(uris);
+          }
+        });
+  }
+
+  /** Mở trình chọn ảnh, chỉ cho chọn ảnh (không cho video). */
+  private void openPhotoPicker() {
+    pickImagesLauncher.launch(new PickVisualMediaRequest.Builder()
+        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+        .build());
+  }
 
   @Override
   public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -104,8 +142,17 @@ public class ProductsTabFragment extends Fragment {
 
     android.app.AlertDialog dialog = builder.create();
 
+    // Sinh sẵn mã sản phẩm để ảnh upload vào đúng thư mục products/{id}/
+    // ngay từ lúc chọn, không phải đợi bấm Lưu mới có id.
+    final String newProductId = "product-" + System.currentTimeMillis();
+
+    ProductImagePickerController imageController = new ProductImagePickerController(
+        requireContext(), dialogView, newProductId, remaining -> openPhotoPicker());
+    activeImageController = imageController;
+
     // Handle Cancel button
     btnCancel.setOnClickListener(v -> dialog.dismiss());
+    dialog.setOnDismissListener(d -> activeImageController = null);
 
     // Handle Save button
     btnSave.setOnClickListener(v -> {
@@ -121,8 +168,14 @@ public class ProductsTabFragment extends Fragment {
         return;
       }
 
+      if (imageController.isUploading()) {
+        Toast.makeText(getContext(), "Đang tải ảnh lên, vui lòng đợi", Toast.LENGTH_SHORT).show();
+        return;
+      }
+
       // Generate ID and save product with hasVariants = true
-      generateProductIdAndSave(name, price, brand, category, description, imageUrl,
+      generateProductIdAndSave(newProductId, name, price, brand, category, description, imageUrl,
+          imageController.getImageUrls(),
           checkFeatured.isChecked(), checkBestDeal.isChecked(), dialog);
     });
 
@@ -162,8 +215,14 @@ public class ProductsTabFragment extends Fragment {
 
     android.app.AlertDialog dialog = builder.create();
 
+    ProductImagePickerController imageController = new ProductImagePickerController(
+        requireContext(), dialogView, product.getId(), remaining -> openPhotoPicker());
+    imageController.setInitialUrls(product.getDisplayImageUrls());
+    activeImageController = imageController;
+
     // Handle Cancel button
     btnCancel.setOnClickListener(v -> dialog.dismiss());
+    dialog.setOnDismissListener(d -> activeImageController = null);
 
     // Handle Save button
     btnSave.setOnClickListener(v -> {
@@ -179,13 +238,26 @@ public class ProductsTabFragment extends Fragment {
         return;
       }
 
+      if (imageController.isUploading()) {
+        Toast.makeText(getContext(), "Đang tải ảnh lên, vui lòng đợi", Toast.LENGTH_SHORT).show();
+        return;
+      }
+
       // Update product information
       product.setName(name);
       product.setPrice(price);
       product.setBrand(brand);
       product.setCategory(category);
       product.setDescription(description);
-      product.setImageUrl(imageUrl);
+
+      // Ảnh upload được ưu tiên; ô nhập URL chỉ còn là đường lùi cho dữ liệu cũ
+      List<String> pickedUrls = imageController.getImageUrls();
+      if (!pickedUrls.isEmpty()) {
+        product.setImageUrls(pickedUrls);
+      } else {
+        product.setImageUrl(imageUrl);
+      }
+
       product.setFeatured(checkFeatured.isChecked());
       product.setBestDeal(checkBestDeal.isChecked());
       // Always set hasVariants to true
@@ -240,14 +312,10 @@ public class ProductsTabFragment extends Fragment {
     startActivity(intent);
   }
 
-  private void generateProductIdAndSave(String name, String price, String brand, String category,
-      String description, String imageUrl, boolean isFeatured,
+  private void generateProductIdAndSave(String newId, String name, String price, String brand, String category,
+      String description, String imageUrl, List<String> imageUrls, boolean isFeatured,
       boolean isBestDeal, android.app.AlertDialog dialog) {
     FirebaseFirestore db = FirebaseFirestore.getInstance();
-
-    // Generate unique document ID using timestamp
-    long timestamp = System.currentTimeMillis();
-    String newId = "product-" + timestamp;
 
     // Create new product with generated ID
     Product newProduct = new Product();
@@ -257,7 +325,13 @@ public class ProductsTabFragment extends Fragment {
     newProduct.setBrand(brand);
     newProduct.setCategory(category);
     newProduct.setDescription(description);
-    newProduct.setImageUrl(imageUrl.isEmpty() ? null : imageUrl);
+    // Ảnh upload được ưu tiên; ô nhập URL chỉ còn là đường lùi cho dữ liệu cũ.
+    // setImageUrls() tự gán phần tử đầu làm ảnh đại diện.
+    if (imageUrls != null && !imageUrls.isEmpty()) {
+      newProduct.setImageUrls(imageUrls);
+    } else {
+      newProduct.setImageUrl(imageUrl.isEmpty() ? null : imageUrl);
+    }
     newProduct.setFeatured(isFeatured);
     newProduct.setBestDeal(isBestDeal);
     newProduct.setStockQuantity(0); // Stock managed by variants

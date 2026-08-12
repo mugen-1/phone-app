@@ -69,6 +69,18 @@
     <string name="checkout_processing">Đang xử lý…</string>
     <string name="checkout_error_unknown">Không nhận được phản hồi từ máy chủ. Vui lòng kiểm tra lại đơn hàng trong mục Đơn hàng của tôi.</string>
 
+    <!-- Ảnh sản phẩm (Admin) -->
+    <string name="image_section_title">Ảnh sản phẩm (tối đa 5, ảnh đầu là ảnh đại diện)</string>
+    <string name="image_pick_button">Chọn ảnh</string>
+    <string name="image_none_selected">Chưa chọn ảnh nào</string>
+    <string name="image_primary_badge">Đại diện</string>
+    <string name="image_preview_desc">Xem trước ảnh sản phẩm</string>
+    <string name="image_remove_desc">Xoá ảnh này</string>
+    <string name="image_uploading">Đang tải ảnh %1$d/%2$d…</string>
+    <string name="image_upload_done">Đã tải lên %1$d ảnh</string>
+    <string name="image_limit_reached">Chỉ được tối đa %1$d ảnh mỗi sản phẩm</string>
+    <string name="image_save_product_first">Vui lòng nhập tên sản phẩm trước khi chọn ảnh</string>
+
     <!-- Mã giảm giá -->
     <string name="voucher_apply">Áp dụng</string>
     <string name="voucher_checking">Đang kiểm tra…</string>

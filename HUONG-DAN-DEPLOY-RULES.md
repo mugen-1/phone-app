@@ -188,6 +188,18 @@ Index xây xong mất vài phút với dữ liệu nhỏ. Theo dõi ở Console 
 firebase deploy --only firestore
 ```
 
+### 3.6. Deploy Storage rules (phase 3.1)
+
+```powershell
+firebase deploy --only storage
+```
+
+`storage.rules` cho **đọc công khai** path `products/` (app phải hiện ảnh khi chưa đăng nhập) và **chỉ admin được ghi**, bắt buộc `contentType` là `image/*` và dung lượng tối đa 5MB.
+
+Storage rules xác định admin bằng `firestore.get()` đọc `/users/{uid}.role` — **dùng chung nguồn phân quyền với `firestore.rules`**, nên mục 0.1 ở đầu tài liệu (role phải là `admin` chữ thường) áp dụng luôn cho Storage.
+
+> ⚠️ Lần đầu dùng Storage phải **bật Cloud Storage** trong Firebase Console → Build → Storage → Get started. Chưa bật thì `firebase deploy --only storage` sẽ báo lỗi bucket không tồn tại.
+
 ---
 
 ## 4. Về file `firestore.indexes.json`
@@ -236,6 +248,9 @@ Bằng **tài khoản admin**:
 
 - [ ] Tab Admin hiện ra
 - [ ] Thêm / sửa / xoá sản phẩm
+- [ ] Chọn ảnh sản phẩm từ máy, thấy thanh tiến độ rồi ảnh hiện trong dải xem trước
+- [ ] Xoá một ảnh khỏi dải xem trước
+- [ ] Mở màn chi tiết sản phẩm, vuốt ngang xem nhiều ảnh, chấm chỉ báo đổi theo
 - [ ] Quản lý biến thể
 - [ ] Xem toàn bộ đơn hàng, đổi trạng thái đơn
 

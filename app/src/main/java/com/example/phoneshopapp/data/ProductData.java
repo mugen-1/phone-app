@@ -179,6 +179,21 @@ public class ProductData {
         product.setPriceVnd(priceVnd);
       }
 
+      // Danh sách ảnh (phase 3.1). Sản phẩm cũ chưa có field này thì bỏ qua,
+      // getDisplayImageUrls() sẽ tự lùi về imageUrl đơn.
+      Object imageUrlsObj = doc.get("imageUrls");
+      if (imageUrlsObj instanceof List) {
+        List<String> urls = new ArrayList<>();
+        for (Object item : (List<?>) imageUrlsObj) {
+          if (item instanceof String && !((String) item).trim().isEmpty()) {
+            urls.add((String) item);
+          }
+        }
+        if (!urls.isEmpty()) {
+          product.setImageUrls(urls);
+        }
+      }
+
       return product;
     } catch (Exception e) {
       Log.e(TAG, "Error converting document to Product: " + doc.getId(), e);

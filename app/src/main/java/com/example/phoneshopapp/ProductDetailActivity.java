@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -15,8 +14,10 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 import com.example.phoneshopapp.adapter.ReviewAdapter;
 import com.example.phoneshopapp.adapters.ColorVariantAdapter;
+import com.example.phoneshopapp.adapters.ProductImagesAdapter;
 import com.example.phoneshopapp.adapters.StorageVariantAdapter;
 import com.example.phoneshopapp.data.cart.CartManager;
 import com.example.phoneshopapp.data.variant.VariantRepository;
@@ -35,7 +36,9 @@ public class ProductDetailActivity extends AppCompatActivity {
   public static final String EXTRA_PRODUCT_ID = "product_id";
 
   private MaterialToolbar toolbar;
-  private ImageView imageProduct;
+  private ViewPager2 viewPagerProductImages;
+  private LinearLayout layoutImageIndicator;
+  private ProductImagesAdapter productImagesAdapter;
   private TextView textProductName, textProductPrice, textProductCategory, textProductDescription, textQuantity;
   private TextView textSpecScreen, textSpecProcessor, textSpecRam, textSpecStorage; // Spec TextViews
   private MaterialButton btnAddToCart, btnBuyNow, btnPlus, btnMinus, btnFavorite;
@@ -107,7 +110,9 @@ public class ProductDetailActivity extends AppCompatActivity {
 
   private void initViews() {
     toolbar = findViewById(R.id.toolbar);
-    imageProduct = findViewById(R.id.imageProduct);
+    viewPagerProductImages = findViewById(R.id.viewPagerProductImages);
+    layoutImageIndicator = findViewById(R.id.layoutImageIndicator);
+    setupProductImagesPager();
     textProductName = findViewById(R.id.textProductName);
     textProductPrice = findViewById(R.id.textProductPrice);
     textProductCategory = findViewById(R.id.textProductCategory);
@@ -238,18 +243,8 @@ public class ProductDetailActivity extends AppCompatActivity {
     textSpecRam.setText(product.getSpecRam() != null ? product.getSpecRam() : "N/A");
     textSpecStorage.setText(product.getSpecStorage() != null ? product.getSpecStorage() : "N/A");
 
-    // Set product image - handle both resource ID and URL
-    if (product.getImageUrl() != null && !product.getImageUrl().isEmpty()) {
-      // Load image from URL using Glide
-      com.bumptech.glide.Glide.with(this)
-          .load(product.getImageUrl())
-          .placeholder(R.drawable.ic_image_placeholder) // Skeleton placeholder
-          .error(R.drawable.ic_image_placeholder) // Error fallback to skeleton
-          .into(imageProduct);
-    } else {
-      // Sử dụng ảnh skeleton cho sản phẩm không có URL ảnh
-      imageProduct.setImageResource(R.drawable.ic_image_placeholder);
-    }
+    // Ảnh sản phẩm: getDisplayImageUrls() tự lùi về imageUrl đơn với dữ liệu cũ
+    displayProductImages(product.getDisplayImageUrls());
 
     // Update toolbar title
     if (getSupportActionBar() != null) {
@@ -584,6 +579,73 @@ public class ProductDetailActivity extends AppCompatActivity {
     // Alternative: show but disable
     // buttonWriteReview.setEnabled(false);
     // buttonWriteReview.setText("Mua hàng để đánh giá");
+  }
+
+  /** Gắn adapter và lắng nghe đổi trang để cập nhật chấm chỉ báo. */
+  private void setupProductImagesPager() {
+    productImagesAdapter = new ProductImagesAdapter();
+    viewPagerProductImages.setAdapter(productImagesAdapter);
+
+    viewPagerProductImages.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+      @Override
+      public void onPageSelected(int position) {
+        updateIndicatorSelection(position);
+      }
+    });
+  }
+
+  /**
+   * Đổ danh sách ảnh vào ViewPager và dựng lại dải chấm chỉ báo.
+   *
+   * @param urls danh sách ảnh, rỗng thì hiện ảnh giữ chỗ
+   */
+  private void displayProductImages(List<String> urls) {
+    productImagesAdapter.updateImages(urls);
+    buildImageIndicator(urls != null ? urls.size() : 0);
+  }
+
+  /**
+   * Dựng dải chấm chỉ báo.
+   *
+   * <p>
+   * Chỉ hiện khi có từ 2 ảnh trở lên — một chấm đơn độc không mang thông tin gì
+   * mà còn che mất ảnh.
+   * </p>
+   *
+   * @param count số ảnh thật
+   */
+  private void buildImageIndicator(int count) {
+    layoutImageIndicator.removeAllViews();
+
+    if (count < 2) {
+      layoutImageIndicator.setVisibility(android.view.View.GONE);
+      return;
+    }
+
+    layoutImageIndicator.setVisibility(android.view.View.VISIBLE);
+
+    int spacing = Math.round(4 * getResources().getDisplayMetrics().density);
+
+    for (int i = 0; i < count; i++) {
+      android.view.View dot = new android.view.View(this);
+      LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+          android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+          android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+      params.setMargins(spacing, 0, spacing, 0);
+
+      dot.setLayoutParams(params);
+      dot.setBackgroundResource(R.drawable.image_indicator_dot);
+      dot.setSelected(i == 0);
+
+      layoutImageIndicator.addView(dot);
+    }
+  }
+
+  /** Tô đậm chấm ứng với trang đang xem. */
+  private void updateIndicatorSelection(int position) {
+    for (int i = 0; i < layoutImageIndicator.getChildCount(); i++) {
+      layoutImageIndicator.getChildAt(i).setSelected(i == position);
+    }
   }
 
   private void setupReviewRecyclerView() {

@@ -48,14 +48,22 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <ImageView
-                    android:id="@+id/imageProduct"
+                <!-- Nhiều ảnh sản phẩm, vuốt ngang để xem (phase 3.1) -->
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/viewPagerProductImages"
                     android:layout_width="match_parent"
                     android:layout_height="260dp"
-                    android:scaleType="centerInside"
-                    android:adjustViewBounds="true"
-                    android:background="#F5F5F5"
-                    android:contentDescription="Product Image" />
+                    android:background="#F5F5F5" />
+
+                <!-- Chấm chỉ báo trang, chỉ hiện khi có từ 2 ảnh trở lên -->
+                <LinearLayout
+                    android:id="@+id/layoutImageIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal"
+                    android:visibility="gone" />
 
                 <!-- Category chip overlay -->
                 <TextView
