@@ -180,7 +180,7 @@ public class ProductData {
       }
 
       // Danh sách ảnh (phase 3.1). Sản phẩm cũ chưa có field này thì bỏ qua,
-      // getDisplayImageUrls() sẽ tự lùi về imageUrl đơn.
+      // getAllImageUrls() sẽ tự lùi về imageUrl đơn.
       Object imageUrlsObj = doc.get("imageUrls");
       if (imageUrlsObj instanceof List) {
         List<String> urls = new ArrayList<>();

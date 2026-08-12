@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Một ô xem trước ảnh sản phẩm trong dialog thêm/sửa của Admin.
-    Nhãn "Đại diện" chỉ hiện ở ảnh đầu tiên.
--->
+<!-- Một ô ảnh trong dải chỉnh sửa ảnh sản phẩm ở màn Admin -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="wrap_content"
@@ -10,45 +7,47 @@
     android:layout_marginEnd="8dp">
 
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="88dp"
-        android:layout_height="88dp"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_margin="6dp"
         app:cardCornerRadius="8dp"
         app:cardElevation="2dp">
 
         <ImageView
-            android:id="@+id/imagePreview"
+            android:id="@+id/imageThumb"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:contentDescription="@string/image_preview_desc" />
+            android:contentDescription="@string/image_thumb_desc"
+            android:scaleType="centerCrop" />
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Nhãn ảnh đại diện -->
+    <!-- Nhãn ảnh bìa, chỉ hiện ở ô đầu tiên -->
     <TextView
-        android:id="@+id/textPrimaryBadge"
+        android:id="@+id/textCoverBadge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|start"
-        android:layout_margin="4dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginBottom="10dp"
         android:background="@drawable/detail_chip_overlay_bg"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
         android:paddingTop="2dp"
         android:paddingBottom="2dp"
-        android:text="@string/image_primary_badge"
+        android:text="@string/image_cover_badge"
         android:textColor="@android:color/white"
         android:textSize="10sp"
         android:visibility="gone" />
 
-    <!-- Nút xoá ảnh -->
+    <!-- Nút gỡ ảnh khỏi sản phẩm -->
     <ImageView
         android:id="@+id/btnRemoveImage"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
         android:layout_gravity="top|end"
         android:background="@drawable/detail_chip_overlay_bg"
         android:contentDescription="@string/image_remove_desc"
-        android:padding="4dp"
+        android:padding="5dp"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
         app:tint="@android:color/white" />
 

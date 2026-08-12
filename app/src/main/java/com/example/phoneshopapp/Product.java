@@ -12,7 +12,7 @@ public class Product {
     private long priceVnd; // Giá dạng số nguyên VND, dùng cho mọi phép tính tiền
     private int imageResourceId; // Giữ lại cho compatibility
     private String imageUrl; // Ảnh đại diện, giữ nguyên để không vỡ màn hình cũ
-    private List<String> imageUrls; // Toàn bộ ảnh sản phẩm, phần tử đầu là ảnh đại diện
+    private List<String> imageUrls = new ArrayList<>(); // Danh sách ảnh, phần tử đầu là ảnh bìa
     private String description;
     private String category;
     private boolean isFeatured;
@@ -113,33 +113,62 @@ public class Product {
      * kiểm tra.
      */
     public List<String> getImageUrls() {
-        return imageUrls != null ? imageUrls : new ArrayList<>();
+        if (imageUrls == null) {
+            imageUrls = new ArrayList<>();
+        }
+        return imageUrls;
     }
 
     /**
-     * Ảnh để hiển thị, gộp cả dữ liệu cũ lẫn mới.
+     * Ảnh bìa, dùng cho danh sách sản phẩm, giỏ hàng, đơn hàng.
+     *
+     * @return ảnh đầu tiên trong {@code imageUrls}, lùi về {@code imageUrl} nếu
+     *         danh sách rỗng. Trả null khi sản phẩm chưa có ảnh nào.
+     */
+    public String getCoverImageUrl() {
+        if (imageUrls != null) {
+            for (String url : imageUrls) {
+                if (url != null && !url.trim().isEmpty()) {
+                    return url;
+                }
+            }
+        }
+        return imageUrl;
+    }
+
+    /**
+     * Toàn bộ ảnh để hiển thị ở màn chi tiết.
      *
      * <p>
-     * Sản phẩm tạo trước phase 3.1 chỉ có {@code imageUrl}; sản phẩm mới có
-     * {@code imageUrls}. Hàm này ưu tiên danh sách mới, thiếu thì lùi về ảnh đơn.
+     * Gộp {@code imageUrls} và {@code imageUrl}, loại trùng và loại giá trị
+     * rỗng. Nhờ vậy sản phẩm cũ chỉ có {@code imageUrl} vẫn hiển thị bình
+     * thường, còn sản phẩm mới không bị lặp ảnh bìa hai lần.
      * </p>
+     *
+     * @return danh sách ảnh đã lọc, có thể rỗng
      */
-    public List<String> getDisplayImageUrls() {
+    public List<String> getAllImageUrls() {
         List<String> result = new ArrayList<>();
 
         if (imageUrls != null) {
             for (String url : imageUrls) {
-                if (url != null && !url.trim().isEmpty()) {
-                    result.add(url);
-                }
+                addIfUsable(result, url);
             }
         }
-
-        if (result.isEmpty() && imageUrl != null && !imageUrl.trim().isEmpty()) {
-            result.add(imageUrl);
-        }
+        addIfUsable(result, imageUrl);
 
         return result;
+    }
+
+    /** Thêm url vào danh sách nếu không rỗng và chưa có sẵn. */
+    private static void addIfUsable(List<String> target, String url) {
+        if (url == null) {
+            return;
+        }
+        String trimmed = url.trim();
+        if (!trimmed.isEmpty() && !target.contains(trimmed)) {
+            target.add(trimmed);
+        }
     }
 
     public String getDescription() {
@@ -217,18 +246,19 @@ public class Product {
     }
 
     /**
-     * Đặt danh sách ảnh và tự đồng bộ ảnh đại diện.
+     * Đặt danh sách ảnh và tự đồng bộ ảnh bìa.
      *
      * <p>
      * {@code imageUrl} luôn được gán bằng phần tử đầu tiên để các màn hình cũ
-     * (danh sách, giỏ hàng, đơn hàng) vẫn hiển thị đúng mà không phải sửa gì.
+     * (HomeFragment, SearchActivity, ProductAdapter) vẫn hiển thị đúng mà không
+     * phải sửa gì.
      * </p>
      */
     public void setImageUrls(List<String> imageUrls) {
-        this.imageUrls = imageUrls;
+        this.imageUrls = imageUrls != null ? imageUrls : new ArrayList<>();
 
-        if (imageUrls != null && !imageUrls.isEmpty()) {
-            this.imageUrl = imageUrls.get(0);
+        if (!this.imageUrls.isEmpty()) {
+            this.imageUrl = this.imageUrls.get(0);
         }
     }
 

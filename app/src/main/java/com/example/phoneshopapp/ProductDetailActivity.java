@@ -243,8 +243,9 @@ public class ProductDetailActivity extends AppCompatActivity {
     textSpecRam.setText(product.getSpecRam() != null ? product.getSpecRam() : "N/A");
     textSpecStorage.setText(product.getSpecStorage() != null ? product.getSpecStorage() : "N/A");
 
-    // Ảnh sản phẩm: getDisplayImageUrls() tự lùi về imageUrl đơn với dữ liệu cũ
-    displayProductImages(product.getDisplayImageUrls());
+    // getAllImageUrls() gộp imageUrls và imageUrl, loại trùng nên sản phẩm cũ
+    // chỉ có một ảnh vẫn hiển thị bình thường
+    displayProductImages(product.getAllImageUrls());
 
     // Update toolbar title
     if (getSupportActionBar() != null) {
@@ -586,6 +587,8 @@ public class ProductDetailActivity extends AppCompatActivity {
     productImagesAdapter = new ProductImagesAdapter();
     viewPagerProductImages.setAdapter(productImagesAdapter);
 
+    productImagesAdapter.setOnImageClickListener(this::openFullscreenViewer);
+
     viewPagerProductImages.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
       @Override
       public void onPageSelected(int position) {
@@ -615,15 +618,38 @@ public class ProductDetailActivity extends AppCompatActivity {
    * @param count số ảnh thật
    */
   private void buildImageIndicator(int count) {
-    layoutImageIndicator.removeAllViews();
-
     if (count < 2) {
+      layoutImageIndicator.removeAllViews();
       layoutImageIndicator.setVisibility(android.view.View.GONE);
       return;
     }
 
     layoutImageIndicator.setVisibility(android.view.View.VISIBLE);
+    buildIndicatorDots(layoutImageIndicator, count, 0);
+  }
 
+  /**
+   * Dựng dải chấm chỉ báo vào một container.
+   *
+   * <p>
+   * Dùng chung cho ảnh ở màn chi tiết và ảnh toàn màn hình. Chấm đang chọn to và
+   * đậm hơn nhờ selector trong drawable/image_indicator_dot.xml.
+   * </p>
+   *
+   * @param container container chứa các chấm
+   * @param count     số ảnh
+   * @param selected  vị trí đang xem
+   */
+  private void buildIndicatorDots(LinearLayout container, int count, int selected) {
+    container.removeAllViews();
+
+    // Một chấm đơn độc không mang thông tin gì mà còn che mất ảnh
+    if (count < 2) {
+      container.setVisibility(android.view.View.GONE);
+      return;
+    }
+
+    container.setVisibility(android.view.View.VISIBLE);
     int spacing = Math.round(4 * getResources().getDisplayMetrics().density);
 
     for (int i = 0; i < count; i++) {
@@ -635,17 +661,68 @@ public class ProductDetailActivity extends AppCompatActivity {
 
       dot.setLayoutParams(params);
       dot.setBackgroundResource(R.drawable.image_indicator_dot);
-      dot.setSelected(i == 0);
+      dot.setSelected(i == selected);
 
-      layoutImageIndicator.addView(dot);
+      container.addView(dot);
     }
   }
 
-  /** Tô đậm chấm ứng với trang đang xem. */
+  /** Tô đậm chấm ứng với trang đang xem ở màn chi tiết. */
   private void updateIndicatorSelection(int position) {
-    for (int i = 0; i < layoutImageIndicator.getChildCount(); i++) {
-      layoutImageIndicator.getChildAt(i).setSelected(i == position);
+    updateDotSelection(layoutImageIndicator, position);
+  }
+
+  /** Tô đậm chấm ứng với trang đang xem trong một container bất kỳ. */
+  private void updateDotSelection(LinearLayout container, int position) {
+    for (int i = 0; i < container.getChildCount(); i++) {
+      container.getChildAt(i).setSelected(i == position);
     }
+  }
+
+  /**
+   * Mở chế độ xem ảnh toàn màn hình.
+   *
+   * <p>
+   * Dùng Dialog thay vì Activity riêng: nhẹ hơn, không phải khai báo trong
+   * manifest, và đóng lại là về đúng vị trí cũ.
+   * </p>
+   *
+   * @param startPosition ảnh đang xem ở màn chi tiết, mở đúng ảnh đó
+   */
+  private void openFullscreenViewer(int startPosition) {
+    List<String> urls = product != null ? product.getAllImageUrls() : new ArrayList<>();
+    if (urls.isEmpty()) {
+      return;
+    }
+
+    Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+    dialog.setContentView(R.layout.dialog_fullscreen_image);
+
+    ViewPager2 pager = dialog.findViewById(R.id.viewPagerFullscreen);
+    LinearLayout indicator = dialog.findViewById(R.id.layoutFullscreenIndicator);
+    android.view.View root = dialog.findViewById(R.id.rootFullscreen);
+    android.view.View btnClose = dialog.findViewById(R.id.btnCloseFullscreen);
+
+    ProductImagesAdapter adapter = new ProductImagesAdapter(
+        R.layout.item_product_image_fullscreen, R.id.imageFullscreen);
+    adapter.updateImages(urls);
+    pager.setAdapter(adapter);
+    pager.setCurrentItem(startPosition, false);
+
+    buildIndicatorDots(indicator, urls.size(), startPosition);
+    pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+      @Override
+      public void onPageSelected(int position) {
+        updateDotSelection(indicator, position);
+      }
+    });
+
+    // Nhấn nền hoặc nút X để đóng. Nhấn vào chính ảnh thì không đóng,
+    // tránh đóng nhầm khi người dùng chỉ muốn xem kỹ.
+    root.setOnClickListener(v -> dialog.dismiss());
+    btnClose.setOnClickListener(v -> dialog.dismiss());
+
+    dialog.show();
   }
 
   private void setupReviewRecyclerView() {

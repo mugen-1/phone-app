@@ -3,9 +3,6 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
-  "storage": {
-    "rules": "storage.rules"
-  },
   "functions": [
     {
       "source": "functions",
@@ -32,9 +29,6 @@
     },
     "auth": {
       "port": 9099
-    },
-    "storage": {
-      "port": 9199
     },
     "ui": {
       "enabled": true,

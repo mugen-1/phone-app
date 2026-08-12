@@ -1,83 +1,57 @@
 package com.example.phoneshopapp.ui.admin;
 
-import android.content.Context;
-import android.net.Uri;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
 import com.example.phoneshopapp.R;
-import com.example.phoneshopapp.utils.ImageUploader;
+import com.example.phoneshopapp.data.image.ProductImageSource;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Quản lý khu chọn ảnh trong dialog thêm/sửa sản phẩm của Admin.
  *
  * <p>
- * Cả hai dialog dùng chung bộ id nên chỉ cần một lớp này. Controller giữ danh
- * sách URL ảnh đã tải lên, vẽ lại dải xem trước mỗi khi danh sách đổi, và hiển
- * thị tiến độ trong lúc upload.
+ * Cả hai dialog dùng chung bộ id nên chỉ cần một lớp này. Controller nối dải
+ * ảnh (RecyclerView ngang) với nguồn ảnh, và cho phép kéo thả đổi thứ tự.
  * </p>
  *
  * <p>
- * Ảnh được upload NGAY khi chọn, không đợi bấm Lưu. Nhờ vậy admin thấy được ảnh
- * thật trước khi lưu, và nếu upload hỏng thì biết ngay thay vì mất cả form.
+ * Việc lấy ảnh đi qua {@link ProductImageSource}, không gọi thẳng cách lấy cụ
+ * thể. Sau này đổi sang tải ảnh từ máy lên Cloud Storage thì lớp này không phải
+ * sửa gì.
  * </p>
  */
-public class ProductImagePickerController {
+public class ProductImagePickerController implements ProductImagesEditAdapter.Listener {
 
-    /** Nơi phát yêu cầu mở Photo Picker — Fragment giữ launcher nên phải uỷ quyền ra ngoài. */
-    public interface PickRequest {
-        /**
-         * Mở trình chọn ảnh.
-         *
-         * @param remainingSlots số ảnh còn được phép chọn thêm
-         */
-        void requestPick(int remainingSlots);
-    }
+    private final Fragment host;
+    private final ProductImageSource imageSource;
+    private final ProductImagesEditAdapter adapter;
+    private final TextView textHint;
 
-    private final Context context;
-    private final String productId;
-    private final PickRequest pickRequest;
-
-    private final LinearLayout layoutPreviews;
-    private final TextView textNoImages;
-    private final Button btnPick;
-    private final ProgressBar progressUpload;
-    private final TextView textStatus;
-
-    /** URL ảnh đã tải lên. Phần tử đầu là ảnh đại diện. */
-    private final List<String> imageUrls = new ArrayList<>();
-
-    private boolean uploading = false;
-
-    public ProductImagePickerController(@NonNull Context context,
+    public ProductImagePickerController(@NonNull Fragment host,
                                         @NonNull View dialogView,
-                                        @NonNull String productId,
-                                        @NonNull PickRequest pickRequest) {
-        this.context = context;
-        this.productId = productId;
-        this.pickRequest = pickRequest;
+                                        @NonNull ProductImageSource imageSource) {
+        this.host = host;
+        this.imageSource = imageSource;
+        this.adapter = new ProductImagesEditAdapter(this);
+        this.textHint = dialogView.findViewById(R.id.textImagesHint);
 
-        this.layoutPreviews = dialogView.findViewById(R.id.layoutImagePreviews);
-        this.textNoImages = dialogView.findViewById(R.id.textNoImages);
-        this.btnPick = dialogView.findViewById(R.id.btnPickImages);
-        this.progressUpload = dialogView.findViewById(R.id.progressImageUpload);
-        this.textStatus = dialogView.findViewById(R.id.textUploadStatus);
+        RecyclerView recycler = dialogView.findViewById(R.id.recyclerProductImages);
+        recycler.setLayoutManager(
+                new LinearLayoutManager(host.requireContext(), RecyclerView.HORIZONTAL, false));
+        recycler.setAdapter(adapter);
 
-        btnPick.setOnClickListener(v -> onPickClicked());
-        renderPreviews();
+        attachDragToReorder(recycler);
+        updateHint();
     }
 
     /**
@@ -86,174 +60,132 @@ public class ProductImagePickerController {
      * @param urls danh sách URL hiện có
      */
     public void setInitialUrls(@Nullable List<String> urls) {
-        imageUrls.clear();
-        if (urls != null) {
-            for (String url : urls) {
-                if (url != null && !url.trim().isEmpty() && imageUrls.size() < ImageUploader.MAX_IMAGES_PER_PRODUCT) {
-                    imageUrls.add(url);
+        adapter.setImages(urls);
+        updateHint();
+    }
+
+    /** Danh sách URL theo đúng thứ tự để lưu vào Firestore. */
+    public List<String> getImageUrls() {
+        return adapter.getImages();
+    }
+
+    @Override
+    public void onAddImageClicked() {
+        if (adapter.getImages().size() >= ProductImagesEditAdapter.MAX_IMAGES) {
+            toast(host.getString(R.string.image_limit_reached, ProductImagesEditAdapter.MAX_IMAGES));
+            return;
+        }
+
+        imageSource.pickImage(host, new ProductImageSource.Callback() {
+            @Override
+            public void onSuccess(@NonNull String imageUrl) {
+                if (!host.isAdded()) {
+                    return;
+                }
+                if (!adapter.addImage(imageUrl)) {
+                    toast(host.getString(R.string.image_duplicate));
+                }
+                updateHint();
+            }
+
+            @Override
+            public void onError(@Nullable String message) {
+                // message null nghĩa là người dùng chủ động huỷ, không cần báo
+                if (host.isAdded() && message != null) {
+                    toast(message);
                 }
             }
-        }
-        renderPreviews();
-    }
-
-    /** Danh sách URL để lưu vào Firestore. */
-    public List<String> getImageUrls() {
-        return new ArrayList<>(imageUrls);
-    }
-
-    /** Đang có ảnh nào tải dở không — dùng để chặn bấm Lưu giữa chừng. */
-    public boolean isUploading() {
-        return uploading;
-    }
-
-    private void onPickClicked() {
-        int remaining = ImageUploader.MAX_IMAGES_PER_PRODUCT - imageUrls.size();
-
-        if (remaining <= 0) {
-            Toast.makeText(context,
-                    context.getString(R.string.image_limit_reached, ImageUploader.MAX_IMAGES_PER_PRODUCT),
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        pickRequest.requestPick(remaining);
-    }
-
-    /**
-     * Nhận danh sách ảnh người dùng vừa chọn và tải lần lượt lên Storage.
-     *
-     * <p>
-     * Upload tuần tự chứ không song song: dễ báo tiến độ "ảnh thứ n/N", và tránh
-     * mở nhiều kết nối cùng lúc trên mạng di động yếu.
-     * </p>
-     *
-     * @param uris danh sách Uri từ Photo Picker
-     */
-    public void onImagesPicked(@Nullable List<Uri> uris) {
-        if (uris == null || uris.isEmpty()) {
-            return;
-        }
-
-        // Cắt bớt nếu người dùng chọn quá số ô còn trống
-        int remaining = ImageUploader.MAX_IMAGES_PER_PRODUCT - imageUrls.size();
-        List<Uri> accepted = uris.size() > remaining ? uris.subList(0, remaining) : uris;
-
-        if (uris.size() > remaining) {
-            Toast.makeText(context,
-                    context.getString(R.string.image_limit_reached, ImageUploader.MAX_IMAGES_PER_PRODUCT),
-                    Toast.LENGTH_SHORT).show();
-        }
-
-        uploadSequentially(new ArrayList<>(accepted), 0);
-    }
-
-    /**
-     * Tải từng ảnh một, xong ảnh này mới sang ảnh kế.
-     *
-     * @param queue danh sách còn phải tải
-     * @param index vị trí ảnh đang tải
-     */
-    private void uploadSequentially(List<Uri> queue, int index) {
-        if (index >= queue.size()) {
-            uploading = false;
-            setUploadUiVisible(false);
-            btnPick.setEnabled(true);
-            Toast.makeText(context,
-                    context.getString(R.string.image_upload_done, queue.size()),
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        uploading = true;
-        btnPick.setEnabled(false);
-        setUploadUiVisible(true);
-        progressUpload.setProgress(0);
-        textStatus.setText(context.getString(R.string.image_uploading, index + 1, queue.size()));
-
-        ImageUploader.upload(context, productId, queue.get(index), new ImageUploader.UploadCallback() {
-            @Override
-            public void onSuccess(String downloadUrl) {
-                imageUrls.add(downloadUrl);
-                renderPreviews();
-                uploadSequentially(queue, index + 1);
-            }
-
-            @Override
-            public void onError(String message) {
-                uploading = false;
-                btnPick.setEnabled(true);
-                setUploadUiVisible(false);
-                Toast.makeText(context, message, Toast.LENGTH_LONG).show();
-                // Dừng hẳn hàng đợi: mạng hỏng thì các ảnh sau cũng hỏng theo
-            }
-
-            @Override
-            public void onProgress(int percent) {
-                progressUpload.setProgress(percent);
-            }
         });
     }
 
-    /** Vẽ lại dải ảnh xem trước theo danh sách hiện tại. */
-    private void renderPreviews() {
-        layoutPreviews.removeAllViews();
-        textNoImages.setVisibility(imageUrls.isEmpty() ? View.VISIBLE : View.GONE);
+    @Override
+    public void onImageRemoved(@NonNull String imageUrl) {
+        updateHint();
 
-        LayoutInflater inflater = LayoutInflater.from(context);
+        // Nguồn URL không quản lý file nên không có gì để dọn.
+        // Nguồn tự lưu trữ (Cloud Storage) sẽ xoá file ở đây để không tích rác.
+        if (imageSource.supportsDelete()) {
+            imageSource.delete(imageUrl, new ProductImageSource.Callback() {
+                @Override
+                public void onSuccess(@NonNull String url) {
+                    // Ảnh đã biến mất khỏi dải, không cần báo gì thêm
+                }
 
-        for (int i = 0; i < imageUrls.size(); i++) {
-            final String url = imageUrls.get(i);
-
-            View item = inflater.inflate(R.layout.item_image_preview, layoutPreviews, false);
-            ImageView image = item.findViewById(R.id.imagePreview);
-            TextView badge = item.findViewById(R.id.textPrimaryBadge);
-            View btnRemove = item.findViewById(R.id.btnRemoveImage);
-
-            Glide.with(context)
-                    .load(url)
-                    .placeholder(R.drawable.ic_image_placeholder)
-                    .error(R.drawable.ic_image_placeholder)
-                    .into(image);
-
-            // Ảnh đầu tiên là ảnh đại diện
-            badge.setVisibility(i == 0 ? View.VISIBLE : View.GONE);
-
-            btnRemove.setOnClickListener(v -> removeImage(url));
-
-            layoutPreviews.addView(item);
+                @Override
+                public void onError(@Nullable String message) {
+                    if (host.isAdded() && message != null) {
+                        toast(message);
+                    }
+                }
+            });
         }
     }
 
     /**
-     * Gỡ ảnh khỏi danh sách và xoá luôn file trên Storage.
+     * Cho phép kéo thả đổi thứ tự ảnh.
      *
      * <p>
-     * Xoá file ngay để không tích rác: ảnh đã gỡ khỏi sản phẩm thì không còn ai
-     * tham chiếu tới nữa. Nếu xoá trên máy chủ thất bại thì vẫn gỡ khỏi danh
-     * sách — quan trọng là sản phẩm không còn trỏ tới ảnh đó.
+     * Ô "Thêm ảnh" ở cuối không được phép kéo và cũng không nhận ảnh thả vào,
+     * nếu không thứ tự sẽ lệch so với danh sách thật.
      * </p>
      */
-    private void removeImage(String url) {
-        imageUrls.remove(url);
-        renderPreviews();
+    private void attachDragToReorder(RecyclerView recycler) {
+        ItemTouchHelper helper = new ItemTouchHelper(
+                new ItemTouchHelper.SimpleCallback(
+                        ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, 0) {
 
-        ImageUploader.deleteImage(url, new ImageUploader.DeleteCallback() {
-            @Override
-            public void onSuccess() {
-                // Không cần báo gì, ảnh đã biến mất khỏi dải xem trước
-            }
+                    @Override
+                    public int getMovementFlags(@NonNull RecyclerView rv,
+                                                @NonNull RecyclerView.ViewHolder holder) {
+                        // Khoá ô "Thêm ảnh" tại chỗ
+                        if (holder instanceof ProductImagesEditAdapter.AddViewHolder) {
+                            return makeMovementFlags(0, 0);
+                        }
+                        return super.getMovementFlags(rv, holder);
+                    }
 
-            @Override
-            public void onError(String message) {
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
-            }
-        });
+                    @Override
+                    public boolean onMove(@NonNull RecyclerView rv,
+                                          @NonNull RecyclerView.ViewHolder from,
+                                          @NonNull RecyclerView.ViewHolder target) {
+                        if (target instanceof ProductImagesEditAdapter.AddViewHolder) {
+                            return false;
+                        }
+                        return adapter.moveImage(
+                                from.getAdapterPosition(),
+                                target.getAdapterPosition());
+                    }
+
+                    @Override
+                    public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) {
+                        // Không dùng vuốt để xoá — đã có nút X, tránh xoá nhầm khi kéo
+                    }
+
+                    @Override
+                    public boolean isItemViewSwipeEnabled() {
+                        return false;
+                    }
+                });
+
+        helper.attachToRecyclerView(recycler);
     }
 
-    private void setUploadUiVisible(boolean visible) {
-        int visibility = visible ? View.VISIBLE : View.GONE;
-        progressUpload.setVisibility(visibility);
-        textStatus.setVisibility(visibility);
+    /** Cập nhật dòng gợi ý dưới dải ảnh theo số ảnh hiện có. */
+    private void updateHint() {
+        if (textHint == null) {
+            return;
+        }
+
+        int count = adapter.getImages().size();
+        if (count == 0) {
+            textHint.setText(R.string.image_none_selected);
+        } else {
+            textHint.setText(host.getString(R.string.image_count_hint, count,
+                    ProductImagesEditAdapter.MAX_IMAGES));
+        }
+    }
+
+    private void toast(String message) {
+        Toast.makeText(host.requireContext(), message, Toast.LENGTH_SHORT).show();
     }
 }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Xem ảnh sản phẩm toàn màn hình.
+    Vuốt trái phải để chuyển ảnh, nhấn nền để đóng.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootFullscreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F2000000">
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerFullscreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Chấm chỉ báo trang -->
+    <LinearLayout
+        android:id="@+id/layoutFullscreenIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="32dp"
+        android:orientation="horizontal" />
+
+    <ImageView
+        android:id="@+id/btnCloseFullscreen"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
+        android:background="@drawable/detail_chip_overlay_bg"
+        android:contentDescription="@string/image_fullscreen_close"
+        android:padding="8dp"
+        android:src="@android:drawable/ic_menu_close_clear_cancel"
+        android:tint="@android:color/white" />
+
+</FrameLayout>

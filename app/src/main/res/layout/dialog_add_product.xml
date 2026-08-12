@@ -94,7 +94,7 @@
             android:layout_height="wrap_content" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Ảnh sản phẩm (phase 3.1) -->
+    <!-- Ảnh sản phẩm: dán URL, tối đa 5 ảnh, kéo thả đổi thứ tự -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -103,52 +103,23 @@
         android:textSize="13sp"
         android:textStyle="bold" />
 
-    <HorizontalScrollView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerProductImages"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:id="@+id/layoutImagePreviews"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-    </HorizontalScrollView>
+        android:layout_marginTop="4dp"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:scrollbars="none" />
 
     <TextView
-        android:id="@+id/textNoImages"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/image_none_selected"
-        android:textSize="12sp"
-        android:textColor="@android:color/darker_gray" />
-
-    <Button
-        android:id="@+id/btnPickImages"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/image_pick_button"
-        style="@style/Widget.Material3.Button.OutlinedButton" />
-
-    <ProgressBar
-        android:id="@+id/progressImageUpload"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:max="100"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/textUploadStatus"
+        android:id="@+id/textImagesHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
-        android:textSize="12sp"
-        android:visibility="gone" />
+        android:text="@string/image_none_selected"
+        android:textColor="@android:color/darker_gray"
+        android:textSize="12sp" />
 
     <LinearLayout
         android:layout_width="match_parent"

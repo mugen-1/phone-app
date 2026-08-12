@@ -111,6 +111,32 @@ AppPhoneShop/
 3. Chạy trên emulator hoặc thiết bị thật
 4. Sử dụng Firebase console để quản lý dữ liệu
 
+## Nợ kỹ thuật đã biết
+
+### Ảnh sản phẩm nhập bằng URL, chưa upload từ máy
+
+Admin thêm ảnh sản phẩm bằng cách dán URL ảnh có sẵn trên mạng, không upload trực tiếp từ thiết bị.
+
+**Lý do:** project đang ở Firebase Spark plan. Từ 03/02/2026 Cloud Storage bắt buộc Blaze plan, Spark gọi vào sẽ nhận lỗi 402/403.
+
+**Đã chuẩn bị sẵn để nâng cấp:** toàn bộ giao diện chỉ gọi qua interface
+[`ProductImageSource`](app/src/main/java/com/example/phoneshopapp/data/image/ProductImageSource.java),
+không gọi thẳng cách lấy ảnh cụ thể. Khi nâng Blaze:
+
+1. Viết `FirebaseImageSource implements ProductImageSource` — tải ảnh từ máy lên Cloud Storage rồi trả về download URL
+2. Đổi một dòng trong `ProductsTabFragment`:
+   ```java
+   private final ProductImageSource imageSource = new UrlImageSource();
+   // đổi thành: new FirebaseImageSource()
+   ```
+3. Viết `storage.rules` và deploy
+
+Phần giao diện — dải ảnh, kéo thả đổi thứ tự, nhãn ảnh bìa, xem toàn màn hình — **không phải sửa gì**.
+
+### Cloud Functions chạy bằng emulator
+
+`FunctionsClient.USE_LOCAL_EMULATOR` đang đặt `true`, Functions chạy ở máy thay vì deploy lên cloud (cũng vì Blaze plan). Xem [CHAY-VA-DEPLOY.md](CHAY-VA-DEPLOY.md).
+
 ## Giấy phép
 
 Dự án này được phát triển cho mục đích học tập và không sử dụng cho mục đích thương mại.

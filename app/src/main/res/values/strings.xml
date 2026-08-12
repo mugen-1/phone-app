@@ -70,16 +70,31 @@
     <string name="checkout_error_unknown">Không nhận được phản hồi từ máy chủ. Vui lòng kiểm tra lại đơn hàng trong mục Đơn hàng của tôi.</string>
 
     <!-- Ảnh sản phẩm (Admin) -->
-    <string name="image_section_title">Ảnh sản phẩm (tối đa 5, ảnh đầu là ảnh đại diện)</string>
-    <string name="image_pick_button">Chọn ảnh</string>
-    <string name="image_none_selected">Chưa chọn ảnh nào</string>
-    <string name="image_primary_badge">Đại diện</string>
+    <string name="image_section_title">Ảnh sản phẩm (tối đa 5, kéo thả để đổi thứ tự)</string>
+    <string name="image_add_button">Thêm ảnh</string>
+    <string name="image_none_selected">Chưa có ảnh nào. Ảnh đầu tiên sẽ là ảnh bìa.</string>
+    <string name="image_count_hint">%1$d/%2$d ảnh · ảnh đầu tiên là ảnh bìa</string>
+    <string name="image_cover_badge">Ảnh bìa</string>
+    <string name="image_thumb_desc">Ảnh sản phẩm</string>
     <string name="image_preview_desc">Xem trước ảnh sản phẩm</string>
-    <string name="image_remove_desc">Xoá ảnh này</string>
-    <string name="image_uploading">Đang tải ảnh %1$d/%2$d…</string>
-    <string name="image_upload_done">Đã tải lên %1$d ảnh</string>
+    <string name="image_remove_desc">Gỡ ảnh này</string>
     <string name="image_limit_reached">Chỉ được tối đa %1$d ảnh mỗi sản phẩm</string>
-    <string name="image_save_product_first">Vui lòng nhập tên sản phẩm trước khi chọn ảnh</string>
+    <string name="image_duplicate">Ảnh này đã có trong danh sách</string>
+
+    <!-- Dialog dán URL ảnh -->
+    <string name="image_url_dialog_title">Thêm ảnh từ URL</string>
+    <string name="image_url_dialog_hint">Dán đường dẫn ảnh có sẵn trên mạng. Ảnh phải tải được thì mới thêm vào được.</string>
+    <string name="image_url_field_hint">https://…</string>
+    <string name="image_url_preview_empty">Dán URL để xem trước ảnh</string>
+    <string name="image_url_preview_desc">Xem trước ảnh từ URL</string>
+    <string name="image_url_invalid_scheme">URL phải bắt đầu bằng http:// hoặc https://</string>
+    <string name="image_url_load_failed">Không tải được ảnh từ URL này</string>
+    <string name="action_cancel">Huỷ</string>
+    <string name="action_add">Thêm</string>
+
+    <!-- Xem ảnh toàn màn hình -->
+    <string name="image_fullscreen_desc">Ảnh sản phẩm phóng to</string>
+    <string name="image_fullscreen_close">Đóng</string>
 
     <!-- Mã giảm giá -->
     <string name="voucher_apply">Áp dụng</string>

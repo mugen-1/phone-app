@@ -44,7 +44,6 @@ Một buổi demo dùng khoảng vài trăm lượt đọc. Bạn không chạm 
 | `firebase deploy --only firestore:rules` | 0đ | ✅ |
 | `firebase deploy --only firestore:indexes` | 0đ | ✅ |
 | Chạy script migrate, seed voucher | 0đ | ✅ |
-| Bật Cloud Storage | **Cần kiểm tra** — xem mục 4 | ⚠️ |
 | `firebase deploy --only functions` | **Cần Blaze** | ❌ **KHÔNG** |
 | Bấm Upgrade to Blaze | **Cần thẻ** | ❌ **KHÔNG** |
 
@@ -149,21 +148,22 @@ cd ..
 
 `npm test` phải in ra **63 passing**.
 
-### B5. Trỏ app về emulator
+### B5. Trỏ app về emulator — ĐÃ LÀM SẴN
 
-Mở [FunctionsClient.java](app/src/main/java/com/example/phoneshopapp/data/remote/FunctionsClient.java), thêm **một dòng** vào constructor:
+`FunctionsClient.java` đã có sẵn cờ, mặc định bật:
 
 ```java
-private FunctionsClient() {
-    this.functions = FirebaseFunctions.getInstance(REGION);
-    // CHỈ DÙNG KHI CHẠY EMULATOR - xem CHAY-VA-DEPLOY.md
-    this.functions.useEmulator("10.0.2.2", 5001);
-}
+private static final boolean USE_LOCAL_EMULATOR = true;
+private static final String EMULATOR_HOST = "10.0.2.2";
 ```
+
+Không phải sửa gì. Cờ được chặn thêm bởi `BuildConfig.DEBUG` nên **bản release không bao giờ trỏ về máy bạn**, kể cả khi quên đặt lại.
 
 **`10.0.2.2` là địa chỉ máy tính nhìn từ Android emulator.** Con số này cố định, không phụ thuộc WiFi — đây là lý do nên demo bằng máy ảo Android trên chính laptop.
 
-Nếu buộc phải test trên **điện thoại thật**: chạy `ipconfig`, lấy dòng IPv4 Address (ví dụ `192.168.1.15`), thay vào chỗ `10.0.2.2`. Điện thoại và laptop phải cùng WiFi.
+Nếu buộc phải test trên **điện thoại thật**: chạy `ipconfig`, lấy dòng IPv4 Address (ví dụ `192.168.1.15`), sửa `EMULATOR_HOST` thành số đó. Điện thoại và laptop phải cùng WiFi.
+
+Sau này deploy functions lên cloud thì đổi `USE_LOCAL_EMULATOR` về `false`.
 
 ### B6. Khởi động emulator
 
@@ -301,43 +301,27 @@ Bằng **tài khoản admin**:
 
 ---
 
-# 4. Ảnh sản phẩm — kiểm tra trước khi quyết
+# 4. Ảnh sản phẩm — nhập bằng URL
 
-Đây là chỗ **duy nhất** trong lộ trình có thể vướng phí, nên làm riêng.
+Project ở Spark plan nên **không dùng Cloud Storage**. Admin thêm ảnh bằng cách dán URL ảnh có sẵn trên mạng — hoàn toàn miễn phí, không giới hạn.
 
-### Kiểm tra 30 giây
+### Cách làm
 
-Firebase Console → **Build** → **Storage** → bấm **Get started**.
+1. Upload ảnh lên chỗ miễn phí bất kỳ — [imgur.com](https://imgur.com), [postimages.org](https://postimages.org), hoặc dùng luôn link ảnh từ trang bán hàng khác
+2. Copy link ảnh trực tiếp (đuôi `.jpg` / `.png` / `.webp`)
+3. Tab Admin → Thêm/Sửa sản phẩm → ô **Thêm ảnh** → dán URL
 
-**Trường hợp 1 — hiện màn hình chọn location:** miễn phí, project của bạn dùng Storage trên Spark được.
+App **tải thử ảnh ngay trong dialog**. Ảnh hiện lên thì nút Thêm mới bật; URL hỏng thì báo *"Không tải được ảnh từ URL này"* và không cho thêm — nhờ vậy sản phẩm không bao giờ hiện ô ảnh vỡ.
 
-1. Chọn location `asia-southeast1`
-2. Về PowerShell chạy:
+### Nhiều ảnh mỗi sản phẩm
 
-```powershell
-firebase deploy --only storage
-```
+Tối đa 5 ảnh. **Kéo thả** để đổi thứ tự — ảnh đầu tiên là **ảnh bìa**, dùng cho danh sách sản phẩm, giỏ hàng và đơn hàng.
 
-Xong. Admin chọn ảnh từ máy được, ảnh nén WEBP rồi upload, màn chi tiết vuốt xem nhiều ảnh.
+Màn chi tiết sản phẩm vuốt ngang xem hết ảnh, nhấn vào ảnh để xem toàn màn hình.
 
-Hạn mức Storage trên Spark: 5GB lưu trữ, 1GB tải xuống/ngày — thoải mái cho đồ án.
+### Sau này nếu muốn upload ảnh từ máy
 
-**Trường hợp 2 — hiện thông báo đòi nâng lên Blaze:**
-
-**Đóng lại, không nâng cấp.** Project tạo sau tháng 10/2024 bị Firebase đổi chính sách. Bucket của bạn tên `phoneshopapp-4b145.firebasestorage.app` (kiểu mới) nên khả năng cao rơi vào trường hợp này.
-
-### Đường lui khi không bật được Storage
-
-**Chức năng thêm ảnh vẫn dùng được bình thường** — tôi giữ nguyên ô nhập **"URL ảnh"** trong dialog thêm/sửa sản phẩm làm đường lui.
-
-Cách làm:
-1. Upload ảnh lên chỗ miễn phí bất kỳ — [imgur.com](https://imgur.com), [postimages.org](https://postimages.org), hoặc Google Drive đặt chế độ công khai
-2. Copy link ảnh trực tiếp (đuôi `.jpg` / `.png`)
-3. Dán vào ô **"URL ảnh"** trong dialog
-
-Sản phẩm hiển thị ảnh y hệt. Chỉ khác là mỗi sản phẩm một ảnh thay vì nhiều ảnh, và không có nút chọn ảnh từ máy.
-
-Khi nào cần nhiều ảnh thì nâng Blaze sau — code đã sẵn sàng, không phải sửa gì.
+Cần Cloud Storage, mà Storage cho project mới yêu cầu Blaze plan. Code đã tách sẵn interface `ProductImageSource` — chỉ cần viết thêm `FirebaseImageSource` và đổi một dòng khởi tạo trong `ProductsTabFragment`, giao diện không phải sửa gì.
 
 ---
 
