@@ -32,6 +32,9 @@ android {
     compileOptions.encoding = 'UTF-8'
     buildFeatures {
         viewBinding true
+        // Cần cho BuildConfig.DEBUG — dùng để chặn bản release trỏ về emulator.
+        // Từ AGP 8 phải bật tường minh, không còn sinh mặc định.
+        buildConfig true
     }
     
     lintOptions {

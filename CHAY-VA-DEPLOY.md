@@ -1,102 +1,110 @@
-# Chạy app và deploy — hướng dẫn từ đầu
+# Chạy app — lộ trình miễn phí hoàn toàn
 
-> Tài liệu này đi từ trạng thái hiện tại của repo đến lúc app chạy đầy đủ.
-> Đọc mục 0 trước để biết bạn đang ở đâu, rồi chọn **một trong ba đường** ở mục 1.
+> Tài liệu này đi từ trạng thái hiện tại của repo đến lúc app chạy đầy đủ để demo,
+> **không tốn một đồng nào, bây giờ và về sau.**
 
 ---
 
-## 0. Bạn đang ở đâu
+## 0. Cam kết chi phí — đọc kỹ mục này
 
-Code đã xong từ phase 0.1 đến 3.1. Nhưng **chưa có gì được deploy lên Firebase**:
+### Quy tắc vàng: KHÔNG BAO GIỜ bấm nút "Upgrade" / "Nâng cấp" trong Firebase Console
+
+Firebase có hai gói:
+
+| Gói | Thẻ tín dụng | Có thể bị tính tiền? |
+|---|---|---|
+| **Spark** (đang dùng) | Không cần | ❌ **Không bao giờ** |
+| Blaze | Bắt buộc | Có, nếu vượt free tier |
+
+**Vì sao Spark tuyệt đối an toàn:** không có thẻ gắn vào project thì Google **không có gì để tính tiền**. Khi bạn dùng vượt hạn mức miễn phí, Firebase **từ chối request** chứ không phát sinh hoá đơn. Đây là đảm bảo về mặt kỹ thuật, không phải lời hứa.
+
+Hạn mức Spark mỗi ngày — dư sức cho đồ án:
+
+| Dịch vụ | Hạn mức miễn phí |
+|---|---|
+| Firestore đọc | 50.000 lượt/ngày |
+| Firestore ghi | 20.000 lượt/ngày |
+| Firestore lưu trữ | 1 GB |
+| Authentication | Không giới hạn (email/mật khẩu) |
+
+Một buổi demo dùng khoảng vài trăm lượt đọc. Bạn không chạm nổi 1% hạn mức.
+
+### Thứ duy nhất tốn phí — và ta không đụng tới
+
+**Cloud Functions bắt buộc gói Blaze.** Đó là lý do lộ trình này chạy Functions bằng **emulator ở máy bạn** — hoàn toàn miễn phí, và mọi chức năng (đặt hàng, huỷ đơn, mã giảm giá) đều hoạt động thật.
+
+Điều này **không phải bản rút gọn**. Logic trừ tồn kho, kiểm tra voucher, transaction... chạy đúng y như khi deploy lên cloud. Khác biệt duy nhất là code chạy trên laptop của bạn thay vì server Google.
+
+### Bảng an toàn — dán vào đầu
+
+| Việc | Chi phí | Làm không? |
+|---|---|---|
+| Chạy app, build APK | 0đ | ✅ |
+| `firebase emulators:start` | 0đ | ✅ |
+| `firebase deploy --only firestore:rules` | 0đ | ✅ |
+| `firebase deploy --only firestore:indexes` | 0đ | ✅ |
+| Chạy script migrate, seed voucher | 0đ | ✅ |
+| Bật Cloud Storage | **Cần kiểm tra** — xem mục 4 | ⚠️ |
+| `firebase deploy --only functions` | **Cần Blaze** | ❌ **KHÔNG** |
+| Bấm Upgrade to Blaze | **Cần thẻ** | ❌ **KHÔNG** |
+
+---
+
+## 1. Bạn đang ở đâu
+
+Code đã xong từ phase 0.1 đến 3.1, build pass. Nhưng **chưa deploy gì**:
 
 | Thành phần | Trạng thái |
 |---|---|
 | Code Android | ✅ build pass |
-| Cloud Functions (`createOrder`, `cancelOrder`, `validateVoucher`, `healthCheck`) | ❌ chưa deploy |
+| Firebase CLI trên máy | ❌ chưa cài |
 | Firestore Rules | ❌ chưa deploy |
 | Firestore Indexes | ❌ chưa deploy |
-| Storage Rules | ❌ chưa deploy |
 | Migrate giá sang `priceVnd` | ❌ chưa chạy |
 | Seed 3 voucher mẫu | ❌ chưa chạy |
-| Firebase CLI trên máy | ❌ chưa cài |
+| Cloud Functions | ⏸ sẽ chạy bằng emulator |
 
-**Hệ quả quan trọng:** app hiện gọi Cloud Functions để đặt hàng. Functions chưa tồn tại nên nếu bạn chạy app ngay bây giờ và bấm **Đặt hàng**, sẽ nhận lỗi *"Không tìm thấy dữ liệu yêu cầu"* (mã `NOT_FOUND`).
-
-Đây là điều bình thường ở giai đoạn này, không phải bug.
+**Hệ quả:** chạy app ngay bây giờ mà bấm **Đặt hàng** sẽ lỗi, vì app gọi Cloud Function chưa tồn tại. Bình thường, không phải bug — bước B sẽ giải quyết.
 
 ---
 
-## 1. Chọn đường đi
+# BƯỚC A — Chạy app xem giao diện
 
-| Đường | Dùng khi | Cần thẻ tín dụng? | Thời gian |
-|---|---|---|---|
-| **A — Chỉ xem giao diện** | Muốn xem app chạy, chưa cần đặt hàng | Không | 5 phút |
-| **B — Emulator ở máy** | Muốn test đặt hàng, voucher mà chưa muốn deploy | Không | 20 phút |
-| **C — Deploy thật lên cloud** | Muốn app chạy hoàn chỉnh như thật | **Có** (Blaze) | 45 phút |
+Nhanh nhất, không cần cài gì thêm. **5 phút.**
 
-Làm được A rồi hãy sang B, xong B mới sang C. Mỗi đường sau đều dùng lại kết quả của đường trước.
+### A1. Chạy
 
----
-
-# Đường A — Chỉ xem giao diện
-
-Nhanh nhất, không cần cài thêm gì.
-
-### A1. Chạy app
-
-Mở PowerShell tại thư mục gốc project (`d:\nhomandroid`):
+Mở PowerShell tại `d:\nhomandroid`:
 
 ```powershell
 .\scripts\app.ps1
 ```
 
-Script tự làm hết: phát hiện emulator đã chạy chưa, khởi động nếu cần, build APK, cài và mở app.
+Script tự phát hiện emulator, khởi động nếu cần, build APK, cài và mở app.
 
-Nếu muốn ép chạy lại từ đầu:
+### A2. Chạy được gì
 
-```powershell
-.\scripts\run-app.ps1
-```
+**Bình thường:** đăng ký, đăng nhập, xem sản phẩm, chi tiết, chọn biến thể, giỏ hàng, yêu thích, địa chỉ, hồ sơ.
 
-### A2. Chạy được gì, chưa chạy được gì
+**Chưa được** (bước B sẽ mở): đặt hàng, huỷ đơn, áp mã giảm giá.
 
-**Chạy bình thường:**
-- Đăng ký, đăng nhập, quên mật khẩu
-- Xem danh sách sản phẩm, tìm kiếm, lọc
-- Xem chi tiết sản phẩm, chọn biến thể màu/dung lượng
-- Thêm vào giỏ, sửa số lượng, xoá khỏi giỏ
-- Yêu thích, quản lý địa chỉ, sửa hồ sơ
-- Xem đơn hàng cũ (nếu tài khoản đã từng có đơn)
+### A3. Nếu lỗi
 
-**Chưa chạy được** (cần Cloud Functions ở đường B hoặc C):
-- Đặt hàng
-- Huỷ đơn
-- Áp mã giảm giá
-- Upload ảnh sản phẩm ở tab Admin (cần Storage)
-
-### A3. Nếu script báo lỗi
-
-**`adb` không tìm thấy** — Android SDK có ở máy (`C:\Users\Admin\AppData\Local\Android\Sdk`) nhưng chưa nằm trong PATH. Thêm vào PATH của phiên hiện tại:
+**`adb` không tìm thấy** — thêm vào PATH của phiên hiện tại:
 
 ```powershell
 $env:Path += ";C:\Users\Admin\AppData\Local\Android\Sdk\platform-tools"
 ```
 
-Muốn thêm vĩnh viễn thì vào Windows Settings → System → About → Advanced system settings → Environment Variables.
+**Chưa có máy ảo** — Android Studio → Device Manager → Create Device, chọn API 31 trở lên (project đặt `minSdk 31`).
 
-**Không có emulator nào** — mở Android Studio → Device Manager → Create Device, chọn một máy ảo API 31 trở lên (project đặt `minSdk 31`).
-
-**Build fail** — chạy trực tiếp để xem lỗi đầy đủ:
-
-```powershell
-.\gradlew assembleDebug
-```
+**Build fail** — chạy trực tiếp để xem lỗi đầy đủ: `.\gradlew assembleDebug`
 
 ---
 
-# Đường B — Chạy đầy đủ bằng emulator ở máy
+# BƯỚC B — Emulator: mở khoá đặt hàng và voucher
 
-Test được đặt hàng, huỷ đơn, voucher mà **không cần nâng Blaze**, không tốn tiền.
+**20 phút, 0đ.**
 
 ### B1. Cài Firebase CLI
 
@@ -105,149 +113,127 @@ npm install -g firebase-tools
 firebase --version
 ```
 
-Lệnh thứ hai phải in ra số phiên bản. Nếu báo *"không nhận diện được lệnh"*, đóng PowerShell mở lại (npm vừa thêm đường dẫn vào PATH).
+Lệnh thứ hai phải in ra số phiên bản. Báo *"không nhận diện được lệnh"* thì đóng PowerShell mở lại.
 
 ### B2. Đăng nhập và gắn project
 
 ```powershell
 firebase login
-```
-
-Trình duyệt sẽ mở ra, đăng nhập bằng tài khoản Google đang sở hữu project Firebase.
-
-```powershell
 firebase use --add
 ```
 
-Chọn project `phoneshopapp-4b145`, đặt alias là `default`.
+Chọn project `phoneshopapp-4b145`, alias `default`.
 
-> File `.firebaserc` sinh ra ở bước này nằm trong `.gitignore`, không bị commit.
+> ⚠️ Trong lúc dùng CLI, nếu có dòng nào hỏi nâng cấp gói — **luôn từ chối**.
 
-### B3. Cài dependencies cho functions
+### B3. Lấy khoá service account
+
+Cần cho script migrate/seed, và giúp emulator kết nối Firestore ổn định.
+
+1. Firebase Console → ⚙️ → **Project settings** → tab **Service accounts**
+2. **Generate new private key** → **Generate key**
+3. Đổi tên file tải về thành `serviceAccountKey.json`, đặt vào thư mục `scripts/`
+
+> 🔒 File này là **chìa khoá toàn quyền** vào project. Đã nằm trong `.gitignore` nên không bị commit. Đừng gửi qua chat, đừng up lên đâu. Lỡ lộ thì vào Service accounts thu hồi ngay.
+>
+> Tạo khoá này **không tốn phí** và **không cần Blaze**.
+
+### B4. Cài dependencies cho functions
 
 ```powershell
 cd functions
 npm install
-cd ..
-```
-
-(Nếu `functions/node_modules` đã có sẵn thì bước này chạy rất nhanh.)
-
-Kiểm tra test chạy được:
-
-```powershell
-cd functions
 npm test
 cd ..
 ```
 
-Phải thấy **63 passing**.
+`npm test` phải in ra **63 passing**.
 
-### B4. Trỏ app về emulator
+### B5. Trỏ app về emulator
 
-Mở [FunctionsClient.java](app/src/main/java/com/example/phoneshopapp/data/remote/FunctionsClient.java), tìm constructor và thêm **một dòng tạm**:
+Mở [FunctionsClient.java](app/src/main/java/com/example/phoneshopapp/data/remote/FunctionsClient.java), thêm **một dòng** vào constructor:
 
 ```java
 private FunctionsClient() {
     this.functions = FirebaseFunctions.getInstance(REGION);
-    // TẠM THỜI - gỡ trước khi build release
+    // CHỈ DÙNG KHI CHẠY EMULATOR - xem CHAY-VA-DEPLOY.md
     this.functions.useEmulator("10.0.2.2", 5001);
 }
 ```
 
-`10.0.2.2` là địa chỉ máy tính nhìn từ Android emulator. Nếu test trên **điện thoại thật**, thay bằng IP LAN của máy tính (xem bằng `ipconfig`, lấy dòng IPv4 Address, ví dụ `192.168.1.15`).
+**`10.0.2.2` là địa chỉ máy tính nhìn từ Android emulator.** Con số này cố định, không phụ thuộc WiFi — đây là lý do nên demo bằng máy ảo Android trên chính laptop.
 
-> ⚠️ **Nhớ xoá dòng này** trước khi deploy thật hoặc build bản release, nếu không app sẽ tìm server ở máy bạn và luôn báo lỗi kết nối.
+Nếu buộc phải test trên **điện thoại thật**: chạy `ipconfig`, lấy dòng IPv4 Address (ví dụ `192.168.1.15`), thay vào chỗ `10.0.2.2`. Điện thoại và laptop phải cùng WiFi.
 
-### B5. Khởi động emulator
+### B6. Khởi động emulator
 
-Mở **một cửa sổ PowerShell riêng** và để chạy suốt:
+Mở **cửa sổ PowerShell riêng**, để chạy suốt buổi làm việc:
 
 ```powershell
+$env:GOOGLE_APPLICATION_CREDENTIALS = "d:\nhomandroid\scripts\serviceAccountKey.json"
 firebase emulators:start --only functions
 ```
 
-Đợi đến khi thấy dòng `✔ functions: Loaded functions definitions from source`.
+Đợi đến khi thấy `✔ functions: Loaded functions definitions from source`.
 
-Mở <http://localhost:4000> để xem giao diện emulator và log.
+Xem log tại <http://localhost:4000>.
 
-> **Lưu ý về dữ liệu:** chạy `--only functions` nghĩa là Functions vẫn đọc/ghi **Firestore thật trên cloud**. Đặt hàng thử sẽ tạo đơn thật và trừ tồn kho thật. Đây thường là điều bạn muốn khi test (có sẵn dữ liệu sản phẩm), nhưng cần biết rõ.
->
-> Muốn cách ly hoàn toàn, chạy `firebase emulators:start --only functions,firestore,auth` — nhưng Firestore emulator khởi động **rỗng**, bạn sẽ phải tự tạo sản phẩm và tài khoản trong đó.
+> **Dữ liệu ở đâu:** chạy `--only functions` nghĩa là Functions vẫn đọc/ghi **Firestore thật trên cloud** (miễn phí, trong hạn mức Spark). Nhờ vậy bạn có sẵn dữ liệu sản phẩm thật để test. Đặt hàng thử sẽ tạo đơn thật và trừ tồn kho thật — cần biết rõ điều này.
 
-### B6. Chạy app và kiểm tra đường dây
+### B7. Kiểm tra đường dây
 
-Ở cửa sổ PowerShell thứ hai:
+Chạy app ở cửa sổ PowerShell thứ hai:
 
 ```powershell
 .\scripts\app.ps1
 ```
 
-Kiểm tra nhanh Functions đã thông chưa: đăng nhập bằng **tài khoản admin** → vào tab **Admin** → **nhấn giữ** dòng chữ "Quản lý hệ thống".
+Đăng nhập bằng **tài khoản admin** → tab **Admin** → **nhấn giữ** dòng "Quản lý hệ thống".
 
-- Hiện Toast `Cloud Functions OK (ts=...)` → đường dây thông, làm tiếp được.
-- Hiện lỗi → xem mục **Xử lý sự cố** ở cuối tài liệu.
+- Hiện `Cloud Functions OK (ts=...)` → thông rồi, làm tiếp
+- Hiện lỗi → xem mục **Xử lý sự cố**
 
-### B7. Test đặt hàng
+### B8. Test đặt hàng
 
 Thêm sản phẩm vào giỏ → Thanh toán → chọn địa chỉ → Đặt hàng.
 
-Nhìn sang cửa sổ emulator, phải thấy log `createOrder thanh cong` kèm mã đơn dạng `DH000001`.
+Nhìn cửa sổ emulator, phải thấy `createOrder thanh cong` kèm mã đơn `DH000001`.
 
 ---
 
-# Đường C — Deploy thật lên cloud
+# BƯỚC C NHẸ — Khoá bảo mật và chuẩn hoá dữ liệu
 
-### C1. Nâng lên Blaze plan
+**15 phút, 0đ.** Đây là phần miễn phí của việc deploy — chỉ dùng lệnh không cần Blaze.
 
-Cloud Functions **bắt buộc** Blaze (trả theo dùng). Free tier khá rộng, nhưng vẫn phải gắn thẻ.
+### C1. Kiểm tra tài khoản admin — LÀM TRƯỚC, ĐỪNG BỎ QUA
 
-1. [Firebase Console](https://console.firebase.google.com/) → chọn project
-2. Góc dưới bên trái → **Upgrade** → chọn **Blaze**
-3. Gắn thẻ thanh toán
+Rules xác định admin bằng field `role`, so sánh **phân biệt hoa thường**.
 
-**Làm ngay sau đó — đặt cảnh báo ngân sách:**
+1. Firestore Console → collection `users`
+2. Tìm document có id đúng bằng UID tài khoản admin của bạn
+3. Xác nhận có field `role` (string) = `admin` — **chữ thường**, không thừa khoảng trắng
 
-1. [Google Cloud Console → Billing → Budgets & alerts](https://console.cloud.google.com/billing/budgets)
-2. **Create budget** → đặt mức ví dụ 200.000đ/tháng
-3. Bật cảnh báo email ở 50%, 90%, 100%
+Đang là `Admin` hay `ADMIN` thì sửa thành `admin`.
 
-Bước này quan trọng: không có nó, một vòng lặp vô tình trong function có thể phát sinh chi phí mà bạn không biết.
+> Không làm bước này, sau khi deploy rules ở C4 admin sẽ **mất toàn bộ quyền** quản lý sản phẩm và đơn hàng.
 
-### C2. Bật Cloud Storage
+### C2. Migrate giá sang `priceVnd`
 
-Firebase Console → **Build** → **Storage** → **Get started** → chọn location (nên chọn `asia-southeast1` cho gần Việt Nam).
+Sản phẩm cũ lưu giá dạng chuỗi (`"25.990.000₫"`). App từ phase 1.3 đọc field số `priceVnd`. Chưa migrate thì sản phẩm hiện giá `0 ₫`.
 
-Chưa bật bước này thì `firebase deploy --only storage` sẽ báo lỗi bucket không tồn tại.
-
-### C3. Lấy khoá service account
-
-Hai script `migrate-price-to-long.js` và `seed-vouchers.js` cần quyền admin để ghi Firestore.
-
-1. Firebase Console → biểu tượng ⚙️ → **Project settings**
-2. Tab **Service accounts** → **Generate new private key** → **Generate key**
-3. File JSON tải về, đổi tên thành `serviceAccountKey.json`
-4. Đặt vào thư mục `scripts/`
-
-> 🔒 File này là **chìa khoá toàn quyền** vào Firebase project. Nó đã nằm trong `.gitignore` nên không bị commit — nhưng đừng gửi qua chat, đừng up lên đâu cả. Lỡ lộ thì vào Service accounts thu hồi key ngay.
-
-Cài `firebase-admin` cho script (chạy ở thư mục gốc):
+Cài thư viện (chạy ở thư mục gốc):
 
 ```powershell
 npm install firebase-admin
 ```
 
-### C4. Migrate giá sang `priceVnd`
-
-Sản phẩm cũ lưu giá dạng chuỗi (`"25.990.000₫"`). App từ phase 1.3 đọc field số `priceVnd`.
-
-**Xem trước** (không ghi gì):
+**Xem trước** — không ghi gì:
 
 ```powershell
 node scripts/migrate-price-to-long.js
 ```
 
-Đọc kỹ bảng in ra. Cột bên trái là chuỗi giá gốc, bên phải là số sẽ ghi. Nếu có dòng nào ở mục **KHÔNG PARSE ĐƯỢC**, vào Firestore Console sửa tay giá đó rồi chạy lại.
+Đọc bảng in ra: cột trái là chuỗi giá gốc, cột phải là số sẽ ghi. Có dòng nào ở mục **KHÔNG PARSE ĐƯỢC** thì vào Firestore Console sửa tay giá đó rồi chạy lại.
 
 **Ghi thật:**
 
@@ -255,136 +241,177 @@ node scripts/migrate-price-to-long.js
 node scripts/migrate-price-to-long.js --apply
 ```
 
-> Script này chạy lại nhiều lần được — document đã có `priceVnd` sẽ bị bỏ qua.
+> An toàn: script chỉ **thêm** field `priceVnd`, giữ nguyên field `price` cũ. Chạy lại nhiều lần được — document đã có `priceVnd` sẽ bị bỏ qua.
 
-### C5. Seed voucher mẫu
-
-**Xem trước:**
+### C3. Seed voucher mẫu
 
 ```powershell
 node scripts/seed-vouchers.js
-```
-
-**Tạo thật:**
-
-```powershell
 node scripts/seed-vouchers.js --apply
 ```
 
-Tạo ra 3 mã:
+Tạo 3 mã:
 
 | Mã | Nội dung |
 |---|---|
 | `GIAM10` | Giảm 10%, tối đa 500.000đ, đơn từ 1 triệu |
-| `CHAOBAN50K` | Giảm 50.000đ, chỉ cho đơn đầu tiên, đơn từ 500.000đ |
-| `PHONE5` | Giảm 5%, chỉ áp cho ngành hàng "Điện thoại" |
+| `CHAOBAN50K` | Giảm 50.000đ, chỉ đơn đầu tiên, đơn từ 500.000đ |
+| `PHONE5` | Giảm 5%, chỉ ngành hàng "Điện thoại" |
 
-> Script **không ghi đè** mã đã tồn tại, để không mất `usedCount` và lịch sử sử dụng.
+> Script **không ghi đè** mã đã tồn tại, để không mất `usedCount` và lịch sử dùng.
 
-### C6. Kiểm tra tài khoản admin
-
-⚠️ **Bước dễ bị bỏ sót nhất.** Rules xác định admin bằng field `role` trong Firestore, so sánh **phân biệt hoa thường**.
-
-1. Firestore Console → collection `users`
-2. Tìm document có id đúng bằng UID tài khoản admin của bạn
-3. Xác nhận có field `role` (kiểu string) = `admin` — **chữ thường**, không thừa khoảng trắng
-
-Nếu đang là `Admin` hoặc `ADMIN`, sửa thành `admin`. Không sửa thì sau khi deploy rules, admin **mất toàn bộ quyền** quản lý sản phẩm, đơn hàng, và upload ảnh.
-
-### C7. Deploy — ĐÚNG THỨ TỰ NÀY
-
-> 🚨 **Không được đảo thứ tự.** Rules chặn client ghi vào `orders`. Deploy rules trước khi có functions = chức năng đặt hàng chết hoàn toàn.
-
-**Bước 1 — Functions trước:**
-
-```powershell
-firebase deploy --only functions
-```
-
-Lần đầu Firebase sẽ hỏi bật một số API của Google Cloud — chọn **Yes**. Bước này mất 2–5 phút.
-
-**Bước 2 — Gỡ dòng emulator (nếu đã thêm ở B4):**
-
-Mở `FunctionsClient.java`, **xoá dòng** `this.functions.useEmulator(...)`, rồi build lại:
-
-```powershell
-.\scripts\app.ps1
-```
-
-**Bước 3 — Test đặt thử một đơn trên app thật.** Phải thành công trước khi sang bước 4.
-
-**Bước 4 — Rules và indexes:**
+### C4. Deploy Rules và Indexes
 
 ```powershell
 firebase deploy --only firestore:rules
 firebase deploy --only firestore:indexes
 ```
 
-Index xây mất vài phút. Theo dõi ở Firestore Console → tab **Indexes**, chờ trạng thái chuyển từ *Building* sang *Enabled*.
+Cả hai lệnh này **miễn phí, không cần Blaze**.
 
-**Bước 5 — Storage rules:**
+Index xây mất vài phút. Theo dõi ở Firestore Console → tab **Indexes**, chờ *Building* → *Enabled*.
 
-```powershell
-firebase deploy --only storage
-```
+### C5. Vì sao đặt hàng vẫn chạy sau khi khoá rules
 
-### C8. Checklist test sau khi deploy
+Rules mới chặn hoàn toàn client ghi vào `orders`. Nhưng Functions chạy bằng **Admin SDK**, mà Admin SDK **bỏ qua rules hoàn toàn** — kể cả khi chạy trong emulator ở máy bạn.
+
+Nên: rules khoá chặt dữ liệu trước người ngoài, còn app của bạn vẫn đặt hàng bình thường qua emulator. Đây chính là lý do lộ trình này chạy được mà không tốn phí.
+
+### C6. Sau khi deploy — chạy lại checklist
 
 Bằng **tài khoản user thường**:
 
-- [ ] Mở app khi chưa đăng nhập, danh sách sản phẩm vẫn hiện
-- [ ] Giá sản phẩm hiển thị đúng (không phải `0 ₫`)
-- [ ] Thêm vào giỏ, sửa số lượng, xoá khỏi giỏ
-- [ ] Thêm/sửa/xoá địa chỉ, đặt địa chỉ mặc định
+- [ ] Giá sản phẩm hiển thị đúng, không phải `0 ₫`
+- [ ] Thêm/sửa/xoá sản phẩm trong giỏ
+- [ ] Thêm/sửa/xoá địa chỉ
 - [ ] Áp mã `GIAM10` với đơn trên 1 triệu → thấy dòng giảm giá
-- [ ] Áp mã bậy như `ABCXYZ` → báo *"Mã giảm giá không hợp lệ hoặc đã hết hạn"*
-- [ ] Đặt hàng COD thành công, thấy mã đơn dạng `DH000001`
+- [ ] Áp mã bậy `ABCXYZ` → báo *"Mã giảm giá không hợp lệ hoặc đã hết hạn"*
+- [ ] Đặt hàng COD thành công, thấy mã `DH000001`
 - [ ] Giỏ hàng tự trống sau khi đặt
-- [ ] Vào Firestore Console kiểm tra `product_variants` → `inventory.stockQuantity` đã bị trừ
-- [ ] Huỷ đơn vừa đặt → tồn kho được hoàn lại
+- [ ] Firestore Console → `product_variants` → `inventory.stockQuantity` đã bị trừ
+- [ ] Huỷ đơn → tồn kho được hoàn lại
 - [ ] Đánh giá sản phẩm đã mua
 
 Bằng **tài khoản admin**:
 
 - [ ] Tab Admin hiện ra
-- [ ] Thêm sản phẩm mới, chọn ảnh từ máy → thấy thanh tiến độ → ảnh hiện trong dải xem trước
-- [ ] Lưu sản phẩm, mở màn chi tiết, vuốt ngang xem nhiều ảnh, chấm chỉ báo đổi theo
-- [ ] Sửa sản phẩm, xoá bớt một ảnh
+- [ ] Thêm/sửa/xoá sản phẩm
 - [ ] Quản lý biến thể
 - [ ] Xem toàn bộ đơn hàng, đổi trạng thái đơn
 
 ---
 
-## Xử lý sự cố
+# 4. Ảnh sản phẩm — kiểm tra trước khi quyết
 
-### `NOT_FOUND` khi gọi function
+Đây là chỗ **duy nhất** trong lộ trình có thể vướng phí, nên làm riêng.
 
-Hay gặp nhất, và thông báo lỗi không nói rõ nguyên nhân. Ba khả năng:
+### Kiểm tra 30 giây
 
-1. **Chưa deploy functions** — chạy `firebase deploy --only functions`
-2. **Sai region** — server đặt ở `asia-southeast1`, client cũng phải vậy. Kiểm tra hằng số `REGION` trong `FunctionsClient.java` khớp với `setGlobalOptions` trong `functions/index.js`
-3. **Còn dòng `useEmulator` mà emulator không chạy** — gỡ dòng đó đi
+Firebase Console → **Build** → **Storage** → bấm **Get started**.
+
+**Trường hợp 1 — hiện màn hình chọn location:** miễn phí, project của bạn dùng Storage trên Spark được.
+
+1. Chọn location `asia-southeast1`
+2. Về PowerShell chạy:
+
+```powershell
+firebase deploy --only storage
+```
+
+Xong. Admin chọn ảnh từ máy được, ảnh nén WEBP rồi upload, màn chi tiết vuốt xem nhiều ảnh.
+
+Hạn mức Storage trên Spark: 5GB lưu trữ, 1GB tải xuống/ngày — thoải mái cho đồ án.
+
+**Trường hợp 2 — hiện thông báo đòi nâng lên Blaze:**
+
+**Đóng lại, không nâng cấp.** Project tạo sau tháng 10/2024 bị Firebase đổi chính sách. Bucket của bạn tên `phoneshopapp-4b145.firebasestorage.app` (kiểu mới) nên khả năng cao rơi vào trường hợp này.
+
+### Đường lui khi không bật được Storage
+
+**Chức năng thêm ảnh vẫn dùng được bình thường** — tôi giữ nguyên ô nhập **"URL ảnh"** trong dialog thêm/sửa sản phẩm làm đường lui.
+
+Cách làm:
+1. Upload ảnh lên chỗ miễn phí bất kỳ — [imgur.com](https://imgur.com), [postimages.org](https://postimages.org), hoặc Google Drive đặt chế độ công khai
+2. Copy link ảnh trực tiếp (đuôi `.jpg` / `.png`)
+3. Dán vào ô **"URL ảnh"** trong dialog
+
+Sản phẩm hiển thị ảnh y hệt. Chỉ khác là mỗi sản phẩm một ảnh thay vì nhiều ảnh, và không có nút chọn ảnh từ máy.
+
+Khi nào cần nhiều ảnh thì nâng Blaze sau — code đã sẵn sàng, không phải sửa gì.
+
+---
+
+# 5. Chuẩn bị cho buổi demo
+
+Lộ trình này cần laptop chạy emulator, nên buổi demo phải chuẩn bị. Đọc trước 1 ngày.
+
+### Cấu hình demo ổn định nhất
+
+**Dùng máy ảo Android trên chính laptop**, không dùng điện thoại thật. Lý do: địa chỉ `10.0.2.2` cố định, không phụ thuộc WiFi phòng học — thứ hay hỏng nhất khi demo.
+
+### Thứ tự khởi động
+
+Làm đúng thứ tự, mỗi bước đợi xong mới sang bước sau:
+
+1. **Cửa sổ PowerShell 1** — khởi động emulator, để nguyên không đóng:
+   ```powershell
+   $env:GOOGLE_APPLICATION_CREDENTIALS = "d:\nhomandroid\scripts\serviceAccountKey.json"
+   firebase emulators:start --only functions
+   ```
+   Đợi dòng `✔ functions: Loaded functions definitions from source`.
+
+2. **Cửa sổ PowerShell 2** — chạy app:
+   ```powershell
+   .\scripts\app.ps1
+   ```
+
+3. **Kiểm tra đường dây**: tab Admin → nhấn giữ "Quản lý hệ thống" → phải hiện `Cloud Functions OK`.
+
+4. **Đặt thử một đơn** cho chắc, rồi huỷ đơn đó đi.
+
+### Checklist trước khi lên demo
+
+- [ ] Chạy thử **toàn bộ** kịch bản demo trước ít nhất 30 phút
+- [ ] Laptop cắm sạc — emulator ngốn pin nhanh
+- [ ] Tắt cập nhật Windows tự động
+- [ ] Chuẩn bị sẵn 2 tài khoản: một user thường, một admin
+- [ ] Giỏ hàng có sẵn vài sản phẩm để khỏi mất thời gian thêm lúc demo
+- [ ] Biết trước một mã voucher chạy được (`GIAM10` với đơn trên 1 triệu)
+- [ ] Không cần WiFi phòng học cho phần Functions, **nhưng cần mạng** để đọc Firestore
+
+> ⚠️ **Quan trọng:** phần Functions chạy ở máy nên không cần mạng, nhưng Firestore vẫn ở cloud. **Mất mạng là app không tải được sản phẩm.** Chuẩn bị sẵn phát WiFi từ điện thoại làm phương án dự phòng.
+
+### Nếu emulator chết giữa buổi demo
+
+Mở PowerShell mới, chạy lại lệnh ở bước 1. App không cần khởi động lại — bấm lại nút là gọi được.
+
+---
+
+# 6. Xử lý sự cố
+
+### `NOT_FOUND` khi đặt hàng
+
+Ba khả năng, kiểm tra theo thứ tự:
+
+1. **Emulator chưa chạy** — mở cửa sổ PowerShell chạy `firebase emulators:start --only functions`
+2. **Quên thêm dòng `useEmulator`** trong `FunctionsClient.java` (bước B5)
+3. **Sai IP** — dùng máy ảo Android thì phải là `10.0.2.2`, dùng điện thoại thật thì phải là IP LAN của laptop
 
 ### `PERMISSION_DENIED` khi đặt hàng
 
-Rules đã deploy nhưng functions chưa. Deploy functions, hoặc tạm mở lại: sửa `ordersServerOnly()` trong `firestore.rules` về `return false;` rồi deploy lại rules.
+Rules đã deploy nhưng request không đi qua Functions. Kiểm tra emulator có đang chạy không, và app có thật sự gọi tới emulator không (xem log ở <http://localhost:4000>).
 
 ### Admin mất quyền sau khi deploy rules
 
-Field `role` trong `users/{uid}` không đúng chữ `admin` viết thường. Xem lại bước C6.
+Field `role` trong `users/{uid}` không phải chữ `admin` viết thường. Xem lại bước C1.
 
-### Sản phẩm hiển thị giá `0 ₫`
+Cần khôi phục gấp: Firebase Console → Firestore → Rules → **Version history** → chọn bản trước → khôi phục. Mất 30 giây.
 
-Chưa chạy migrate. Xem lại bước C4.
+### Sản phẩm hiện giá `0 ₫`
 
-### Không upload được ảnh
+Chưa chạy migrate. Xem bước C2.
 
-Ba thứ cần kiểm tra theo thứ tự:
-1. Đã bật Cloud Storage trong Console chưa (bước C2)
-2. Đã deploy `storage.rules` chưa (bước C7)
-3. Tài khoản đang đăng nhập có `role: "admin"` không (bước C6)
-
-### Emulator Functions không khởi động
+### Emulator không khởi động
 
 ```powershell
 cd functions
@@ -392,18 +419,21 @@ npm install
 npm run lint
 ```
 
-Lint có lỗi thì emulator không load được code. Sửa lỗi rồi chạy lại.
+Lint lỗi thì emulator không load được code. Sửa xong chạy lại.
 
-### Muốn xem log function trên cloud
+### Emulator báo thiếu credentials
+
+Chưa đặt biến môi trường. Chạy lại:
 
 ```powershell
-firebase functions:log
-firebase functions:log --only createOrder
+$env:GOOGLE_APPLICATION_CREDENTIALS = "d:\nhomandroid\scripts\serviceAccountKey.json"
 ```
+
+Biến này chỉ tồn tại trong cửa sổ PowerShell hiện tại — mở cửa sổ mới là phải đặt lại.
 
 ---
 
-## Tóm tắt lệnh hay dùng
+# 7. Tóm tắt lệnh
 
 ```powershell
 # Chạy app
@@ -415,22 +445,43 @@ firebase functions:log --only createOrder
 # Test functions
 cd functions ; npm test ; cd ..
 
-# Emulator
+# Emulator (cửa sổ riêng, để chạy suốt)
+$env:GOOGLE_APPLICATION_CREDENTIALS = "d:\nhomandroid\scripts\serviceAccountKey.json"
 firebase emulators:start --only functions
 
-# Deploy (đúng thứ tự)
-firebase deploy --only functions
+# Deploy phần miễn phí
 firebase deploy --only firestore:rules
 firebase deploy --only firestore:indexes
-firebase deploy --only storage
 
-# Xem log
-firebase functions:log
+# Dữ liệu
+node scripts/migrate-price-to-long.js --apply
+node scripts/seed-vouchers.js --apply
 ```
+
+**Lệnh KHÔNG được chạy** (tốn phí):
+
+```powershell
+firebase deploy --only functions   # cần Blaze
+firebase deploy                    # deploy tất cả, có cả functions
+```
+
+> Lưu ý `firebase deploy` không kèm `--only` sẽ deploy **mọi thứ**, gồm cả functions → đòi nâng Blaze. Luôn dùng `--only`.
+
+---
+
+# 8. Sau này nếu muốn bỏ emulator
+
+Chỉ đọc mục này khi bạn thực sự muốn app chạy độc lập, không cần laptop.
+
+Việc duy nhất phải làm thêm là nâng Blaze rồi `firebase deploy --only functions`, và gỡ dòng `useEmulator` trong `FunctionsClient.java`.
+
+Chi phí thực tế ở quy mô đồ án vẫn là 0đ (free tier của Blaze rộng hơn Spark), nhưng bắt buộc gắn thẻ. Nếu làm, **đặt budget alert ngay** ở [Google Cloud Console → Billing → Budgets](https://console.cloud.google.com/billing/budgets).
+
+Code không phải sửa gì ngoài một dòng đó.
 
 ---
 
 ## Xem thêm
 
-- [HUONG-DAN-DEPLOY-RULES.md](HUONG-DAN-DEPLOY-RULES.md) — chi tiết về Firestore Rules, đầy đủ 6 nhóm test ở Rules Playground
-- [functions/README.md](functions/README.md) — chi tiết về Cloud Functions, quy ước viết function mới
+- [HUONG-DAN-DEPLOY-RULES.md](HUONG-DAN-DEPLOY-RULES.md) — chi tiết Firestore Rules, 6 nhóm test ở Rules Playground
+- [functions/README.md](functions/README.md) — chi tiết Cloud Functions, quy ước viết function mới

@@ -1,5 +1,7 @@
 package com.example.phoneshopapp.data.remote;
 
+import com.example.phoneshopapp.BuildConfig;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -29,12 +31,42 @@ public final class FunctionsClient {
     /** Region phải khớp với setGlobalOptions trong functions/index.js. */
     private static final String REGION = "asia-southeast1";
 
+    /**
+     * Bật khi chạy Cloud Functions bằng emulator ở máy thay vì deploy lên cloud.
+     *
+     * <p>
+     * Đặt {@code true} cho lộ trình miễn phí: Functions chạy local, không cần
+     * Blaze plan. Đặt {@code false} sau khi đã deploy functions lên cloud.
+     * Xem CHAY-VA-DEPLOY.md.
+     * </p>
+     */
+    private static final boolean USE_LOCAL_EMULATOR = true;
+
+    /**
+     * Host của máy chạy emulator, nhìn từ thiết bị Android.
+     *
+     * <p>
+     * {@code 10.0.2.2} là địa chỉ cố định trỏ về máy tính khi chạy trên Android
+     * emulator — không phụ thuộc WiFi. Nếu test trên điện thoại thật, đổi thành
+     * IP LAN của máy tính (chạy {@code ipconfig} để xem).
+     * </p>
+     */
+    private static final String EMULATOR_HOST = "10.0.2.2";
+
+    private static final int EMULATOR_PORT = 5001;
+
     private static FunctionsClient instance;
 
     private final FirebaseFunctions functions;
 
     private FunctionsClient() {
         this.functions = FirebaseFunctions.getInstance(REGION);
+
+        // Chặn hai lớp: bản release không bao giờ trỏ về emulator, kể cả khi
+        // quên đặt lại cờ ở trên
+        if (USE_LOCAL_EMULATOR && BuildConfig.DEBUG) {
+            this.functions.useEmulator(EMULATOR_HOST, EMULATOR_PORT);
+        }
     }
 
     public static synchronized FunctionsClient getInstance() {
