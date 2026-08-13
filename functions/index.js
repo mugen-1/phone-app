@@ -58,3 +58,11 @@ exports.cancelOrder = orders.cancelOrder;
 const vouchers = require('./vouchers');
 
 exports.validateVoucher = vouchers.validateVoucher;
+
+// ---------------------------------------------------------------------------
+// Ton kho - phase 3.2
+// ---------------------------------------------------------------------------
+
+const stock = require('./stock');
+
+exports.adjustStock = stock.adjustStock;

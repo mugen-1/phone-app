@@ -95,6 +95,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Lịch sử điều chỉnh tồn kho, mở từ tab Kho của Admin -->
+        <activity
+            android:name=".ui.admin.StockHistoryActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity">
+        </activity>
     </application>
 
 </manifest>

@@ -96,6 +96,53 @@
     <string name="image_fullscreen_desc">Ảnh sản phẩm phóng to</string>
     <string name="image_fullscreen_close">Đóng</string>
 
+    <!-- Quản lý kho (Admin) -->
+    <string name="stock_tab_title">Kho</string>
+    <string name="stock_filter_all">Tất cả</string>
+    <string name="stock_filter_low">Sắp hết</string>
+    <string name="stock_filter_out">Hết hàng</string>
+    <string name="stock_quantity_label">Tồn: %1$d</string>
+    <string name="stock_empty">Không có sản phẩm nào trong nhóm này</string>
+    <string name="stock_loading_error">Không tải được danh sách kho: %1$s</string>
+    <string name="stock_history_title">Lịch sử điều chỉnh kho</string>
+    <string name="stock_history_empty">Chưa có lần điều chỉnh nào</string>
+    <string name="stock_history_button">Lịch sử</string>
+    <string name="stock_status_out">Hết hàng</string>
+    <string name="stock_status_low">Sắp hết</string>
+    <string name="stock_status_ok">Còn hàng</string>
+
+    <!-- Dialog điều chỉnh kho -->
+    <string name="stock_adjust_title">Điều chỉnh tồn kho</string>
+    <string name="stock_adjust_current">Tồn kho hiện tại: %1$d</string>
+    <string name="stock_adjust_quantity_hint">Số lượng</string>
+    <string name="stock_adjust_note_hint">Ghi chú (tuỳ chọn)</string>
+    <string name="stock_adjust_reason_label">Lý do điều chỉnh</string>
+    <string name="stock_adjust_mode_in">Nhập thêm</string>
+    <string name="stock_adjust_mode_out">Bớt đi</string>
+    <string name="stock_adjust_preview">Sau điều chỉnh: %1$d</string>
+    <string name="stock_adjust_confirm">Xác nhận</string>
+    <string name="stock_adjust_processing">Đang cập nhật kho…</string>
+    <string name="stock_adjust_success">Đã cập nhật tồn kho: %1$d → %2$d</string>
+    <string name="stock_adjust_invalid_quantity">Vui lòng nhập số lượng lớn hơn 0</string>
+    <string name="stock_adjust_would_be_negative">Không thể bớt quá số tồn hiện có (%1$d)</string>
+
+    <!-- Lý do điều chỉnh kho, thứ tự khớp mảng stock_reason_codes -->
+    <string-array name="stock_reason_labels">
+        <item>Nhập hàng mới</item>
+        <item>Kiểm kê định kỳ</item>
+        <item>Hàng lỗi, huỷ bỏ</item>
+        <item>Khách trả hàng</item>
+        <item>Điều chỉnh thủ công</item>
+    </string-array>
+
+    <string-array name="stock_reason_codes">
+        <item>NHAP_HANG</item>
+        <item>KIEM_KE</item>
+        <item>HANG_LOI</item>
+        <item>TRA_HANG</item>
+        <item>DIEU_CHINH</item>
+    </string-array>
+
     <!-- Mã giảm giá -->
     <string name="voucher_apply">Áp dụng</string>
     <string name="voucher_checking">Đang kiểm tra…</string>

@@ -9,7 +9,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 import com.example.phoneshopapp.R;
@@ -25,6 +24,9 @@ import java.util.Map;
 public class AdminFragment extends Fragment {
   private static final String TAG = "AdminFragment";
 
+  /** Vị trí tab Kho trong ViewPager, dùng để gắn badge. */
+  private static final int STOCK_TAB_INDEX = 2;
+
   private TabLayout tabLayout;
   private ViewPager2 viewPager;
 
@@ -36,7 +38,10 @@ public class AdminFragment extends Fragment {
     viewPager = root.findViewById(R.id.viewPager);
 
     // Setup ViewPager2 with adapter
-    AdminPagerAdapter pagerAdapter = new AdminPagerAdapter(getActivity());
+    // Truyền chính fragment này chứ không phải Activity, để các tab là fragment
+    // con của AdminFragment — nhờ vậy StockTabFragment gọi được getParentFragment()
+    // và vòng đời tab gắn đúng với vòng đời tab Admin.
+    AdminPagerAdapter pagerAdapter = new AdminPagerAdapter(this);
     viewPager.setAdapter(pagerAdapter);
 
     // Link TabLayout with ViewPager2
@@ -48,6 +53,9 @@ public class AdminFragment extends Fragment {
               break;
             case 1:
               tab.setText("Đơn hàng");
+              break;
+            case 2:
+              tab.setText(getString(R.string.stock_tab_title));
               break;
           }
         }).attach();
@@ -105,11 +113,38 @@ public class AdminFragment extends Fragment {
   }
 
   /**
-   * Adapter for ViewPager2 to manage Products and Orders tabs
+   * Hiển thị số mặt hàng sắp hết ngay trên tiêu đề tab Kho.
+   *
+   * <p>
+   * StockTabFragment gọi lên đây sau mỗi lần tải hoặc điều chỉnh kho, để admin
+   * thấy ngay có bao nhiêu mặt hàng cần nhập thêm mà không phải mở tab.
+   * </p>
+   *
+   * @param count số mặt hàng có tồn kho từ ngưỡng cảnh báo trở xuống
+   */
+  public void updateStockBadge(int count) {
+    if (tabLayout == null || tabLayout.getTabCount() <= STOCK_TAB_INDEX) {
+      return;
+    }
+
+    com.google.android.material.tabs.TabLayout.Tab tab = tabLayout.getTabAt(STOCK_TAB_INDEX);
+    if (tab == null) {
+      return;
+    }
+
+    if (count > 0) {
+      tab.getOrCreateBadge().setNumber(count);
+    } else {
+      tab.removeBadge();
+    }
+  }
+
+  /**
+   * Adapter for ViewPager2 to manage Products, Orders and Stock tabs
    */
   private static class AdminPagerAdapter extends FragmentStateAdapter {
-    public AdminPagerAdapter(FragmentActivity fragmentActivity) {
-      super(fragmentActivity);
+    public AdminPagerAdapter(Fragment hostFragment) {
+      super(hostFragment);
     }
 
     @NonNull
@@ -120,6 +155,8 @@ public class AdminFragment extends Fragment {
           return new ProductsTabFragment();
         case 1:
           return new OrdersTabFragment();
+        case 2:
+          return new StockTabFragment();
         default:
           return new ProductsTabFragment();
       }
@@ -127,7 +164,7 @@ public class AdminFragment extends Fragment {
 
     @Override
     public int getItemCount() {
-      return 2; // Products and Orders
+      return 3; // Sản phẩm, Đơn hàng, Kho
     }
   }
 }

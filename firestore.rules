@@ -163,6 +163,17 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
+    // stock_logs — LỊCH SỬ ĐIỀU CHỈNH TỒN KHO
+    // -------------------------------------------------------------------------
+    // Đọc: chỉ admin, để tra cứu vì sao tồn kho thay đổi.
+    // Ghi: deny toàn bộ client. Bản ghi chỉ được tạo bởi Cloud Function
+    // adjustStock — nếu cho client ghi thì lịch sử mất giá trị đối chứng.
+    match /stock_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
     // rate_limits — BỘ ĐẾM CHỐNG DÒ MÃ
     // -------------------------------------------------------------------------
     // Deny toàn bộ client. Cho client ghi là tự xoá được bộ đếm của mình.

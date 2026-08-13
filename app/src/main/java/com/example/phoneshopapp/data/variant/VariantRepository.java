@@ -80,6 +80,45 @@ public class VariantRepository {
   }
 
   /**
+   * Nạp toàn bộ biến thể của mọi sản phẩm.
+   *
+   * <p>
+   * Dùng cho tab Kho của Admin — nơi cần nhìn tồn kho toàn cửa hàng chứ không
+   * theo từng sản phẩm. Số biến thể ở quy mô cửa hàng nhỏ nên đọc một lần chấp
+   * nhận được; khi danh mục lớn lên thì chuyển sang phân trang.
+   * </p>
+   *
+   * @param listener nơi nhận kết quả
+   */
+  public void loadAllVariants(OnVariantsLoadedListener listener) {
+    Log.d(TAG, "Loading all variants for stock management");
+
+    firestore.collection(COLLECTION_VARIANTS)
+        .get()
+        .addOnSuccessListener(queryDocumentSnapshots -> {
+          List<ProductVariant> variants = new ArrayList<>();
+
+          for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
+            try {
+              ProductVariant variant = documentToVariant(document);
+              if (variant != null) {
+                variants.add(variant);
+              }
+            } catch (Exception e) {
+              Log.e(TAG, "Error parsing variant document: " + document.getId(), e);
+            }
+          }
+
+          Log.d(TAG, "Loaded " + variants.size() + " variants total");
+          listener.onSuccess(variants);
+        })
+        .addOnFailureListener(e -> {
+          Log.e(TAG, "Failed to load all variants", e);
+          listener.onFailure(e);
+        });
+  }
+
+  /**
    * Convert Firestore document to ProductVariant object
    * Handles nested structure: attributes, display, inventory
    */
