@@ -96,6 +96,23 @@
     <string name="image_fullscreen_desc">Ảnh sản phẩm phóng to</string>
     <string name="image_fullscreen_close">Đóng</string>
 
+    <!-- Dashboard doanh thu (Admin) -->
+    <string name="dashboard_tab_title">Tổng quan</string>
+    <string name="dashboard_range_7">7 ngày</string>
+    <string name="dashboard_range_30">30 ngày</string>
+    <string name="dashboard_kpi_revenue">Doanh thu</string>
+    <string name="dashboard_kpi_orders">Số đơn</string>
+    <string name="dashboard_kpi_average">Đơn trung bình</string>
+    <string name="dashboard_kpi_cancel_rate">Tỷ lệ huỷ</string>
+    <string name="dashboard_chart_revenue">Doanh thu theo ngày</string>
+    <string name="dashboard_chart_status">Tỷ lệ trạng thái đơn</string>
+    <string name="dashboard_top_products">Top 5 sản phẩm bán chạy</string>
+    <string name="dashboard_top_item">%1$d. %2$s</string>
+    <string name="dashboard_top_qty">%1$d đã bán</string>
+    <string name="dashboard_empty">Chưa có dữ liệu thống kê. Chạy scripts/backfill-daily-stats.js để gộp số liệu.</string>
+    <string name="dashboard_legend_completed">Hoàn tất</string>
+    <string name="dashboard_legend_cancelled">Đã huỷ</string>
+
     <!-- Quản lý kho (Admin) -->
     <string name="stock_tab_title">Kho</string>
     <string name="stock_filter_all">Tất cả</string>

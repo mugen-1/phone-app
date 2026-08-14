@@ -25,7 +25,7 @@ public class AdminFragment extends Fragment {
   private static final String TAG = "AdminFragment";
 
   /** Vị trí tab Kho trong ViewPager, dùng để gắn badge. */
-  private static final int STOCK_TAB_INDEX = 2;
+  private static final int STOCK_TAB_INDEX = 3;
 
   private TabLayout tabLayout;
   private ViewPager2 viewPager;
@@ -35,6 +35,8 @@ public class AdminFragment extends Fragment {
     View root = inflater.inflate(R.layout.fragment_admin, container, false);
 
     tabLayout = root.findViewById(R.id.tabLayout);
+    // 4 tab không đủ chỗ trên màn hẹp, cho cuộn ngang thay vì bóp chữ
+    tabLayout.setTabMode(TabLayout.MODE_SCROLLABLE);
     viewPager = root.findViewById(R.id.viewPager);
 
     // Setup ViewPager2 with adapter
@@ -49,12 +51,15 @@ public class AdminFragment extends Fragment {
         (tab, position) -> {
           switch (position) {
             case 0:
-              tab.setText("Sản phẩm");
+              tab.setText(getString(R.string.dashboard_tab_title));
               break;
             case 1:
-              tab.setText("Đơn hàng");
+              tab.setText("Sản phẩm");
               break;
             case 2:
+              tab.setText("Đơn hàng");
+              break;
+            case 3:
               tab.setText(getString(R.string.stock_tab_title));
               break;
           }
@@ -152,19 +157,21 @@ public class AdminFragment extends Fragment {
     public Fragment createFragment(int position) {
       switch (position) {
         case 0:
-          return new ProductsTabFragment();
+          return new DashboardTabFragment();
         case 1:
-          return new OrdersTabFragment();
+          return new ProductsTabFragment();
         case 2:
+          return new OrdersTabFragment();
+        case 3:
           return new StockTabFragment();
         default:
-          return new ProductsTabFragment();
+          return new DashboardTabFragment();
       }
     }
 
     @Override
     public int getItemCount() {
-      return 3; // Sản phẩm, Đơn hàng, Kho
+      return 4; // Tổng quan, Sản phẩm, Đơn hàng, Kho
     }
   }
 }

@@ -66,3 +66,12 @@ exports.validateVoucher = vouchers.validateVoucher;
 const stock = require('./stock');
 
 exports.adjustStock = stock.adjustStock;
+
+// ---------------------------------------------------------------------------
+// Thong ke doanh thu - phase 3.3
+// ---------------------------------------------------------------------------
+
+const stats = require('./stats');
+
+exports.aggregateDailyStats = stats.aggregateDailyStats;
+exports.getDashboardStats = stats.getDashboardStats;

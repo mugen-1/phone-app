@@ -16,6 +16,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // MPAndroidChart (biểu đồ dashboard Admin) chỉ phát hành qua JitPack
+        maven { url 'https://jitpack.io' }
     }
 }
 

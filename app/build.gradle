@@ -78,6 +78,9 @@ dependencies {
     
     // Gson cho JSON serialization (localStorage functionality)
     implementation 'com.google.code.gson:gson:2.11.0'
+
+    // MPAndroidChart cho biểu đồ dashboard Admin
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
     
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
