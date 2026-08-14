@@ -2,7 +2,7 @@
 
 > **Cập nhật:** 14/08/2026 (bản 2.1 — đã đối chiếu với code thật trong repo)
 > **Ràng buộc:** đồ án cá nhân, không vận hành thương mại → **không dùng bất kỳ dịch vụ nào cần Blaze plan, bây giờ và về sau**
-> **Đã commit:** Phase 0.1 → 3.2 · **Đã làm nhưng chưa commit:** Phase 3.3
+> **Đã commit:** Phase 0.1 → 3.3 (đầy đủ, kể cả Dashboard doanh thu ở commit ea27a6b)
 
 ---
 
@@ -30,29 +30,29 @@
 
 Xác nhận từ `git log`: 12 commit theo đúng phase, mỗi phase một commit, message tiếng Việt. Phase 3.1 có 2 commit vì bản đầu dùng Firebase Storage đã được thay bằng bản URL — code Storage đã dọn sạch, `grep FirebaseStorage` trả về 0 kết quả.
 
-### B2. Phase 3.3 đã làm nhưng CHƯA COMMIT
+### B2. Phase 3.3 — đã commit đầy đủ
 
-7 file untracked:
-```
-app/src/main/java/com/example/phoneshopapp/ui/admin/DashboardTabFragment.java
-app/src/main/res/layout/fragment_dashboard_tab.xml
-app/src/main/res/layout/item_kpi_card.xml
-functions/stats.js
-functions/lib/statsCore.js
-functions/test/dashboardStats.test.js
-scripts/backfill-daily-stats.js
-```
+Đã xác nhận qua `git log`: commit `ea27a6b "Phase 3.3: Dashboard doanh thu cho Admin"`.
+`git status` trống. 7 file từng untracked (`DashboardTabFragment.java`,
+`fragment_dashboard_tab.xml`, `item_kpi_card.xml`, `functions/stats.js`,
+`functions/lib/statsCore.js`, `functions/test/dashboardStats.test.js`,
+`scripts/backfill-daily-stats.js`) đều đã tracked. Không còn việc gì phải làm cho
+mục này — 4 trong 7 file trên sẽ bị xoá lại ở Phase 3.9 (Việc 3), không phải vì
+chưa commit mà vì phụ thuộc Cloud Scheduler cần Blaze.
 
-### B3. ⚠️ Toàn bộ repo đang bị nhiễu CRLF — xử lý trước tiên
+### B3. Đã verify: KHÔNG có nhiễu CRLF
 
-```
-git diff --shortstat          → 275 files changed, 31.136 insertions(+), 31.087 deletions(-)
-git diff --ignore-all-space   → 6 files changed, 56 insertions(+), 7 deletions(-)
-```
+Số liệu ban đầu (275 files) lấy từ việc giải nén zip trên máy Linux không có
+`core.autocrlf` — không phản ánh đúng hành vi git thật trên máy Windows của bạn.
 
-Working tree đã chuyển sang CRLF, git index lưu LF, project không có `.gitattributes`. Thay đổi thật chỉ **6 file**; 269 file còn lại là nhiễu.
+Verify lại trực tiếp trên máy: `core.autocrlf = true` đã bật sẵn, `git diff
+--shortstat` và `git diff --ignore-all-space` ra cùng kết quả (rỗng khi repo sạch,
+hoặc cùng số file khi có thay đổi thật). Dòng cảnh báo `LF will be replaced by
+CRLF` chỉ là thông báo, không phải lỗi.
 
-Không xử lý thì mọi commit từ giờ hiện "275 files changed", không review được, `git blame` và `git log -p` mất tác dụng. Đây là việc phải làm trước Phase 4.0 → **Phase 3.9**.
+Vẫn nên thêm `.gitattributes` — không phải để dọn nhiễu (không có), mà để cố định
+hành vi khi clone trên máy khác và bảo vệ `scripts/*.ps1` (cần CRLF mới chạy đúng).
+Việc 5 phút, đã đưa vào Phase 3.9 Việc 1, không phải việc chặn đường.
 
 ### B4. Đã có sẵn `USE_LOCAL_EMULATOR` — nhưng chỉ chạy trên AVD
 
@@ -93,7 +93,7 @@ Cộng thêm `firestore.rules` đang để `ordersServerOnly() = true`, nên n�
 
 | GĐ | Phase | Nội dung | Thay cho | Ước tính |
 |---|---|---|---|---|
-| **3** | 3.9 | Dọn CRLF + commit Phase 3.3 + bổ sung hằng số collection | *(mới, làm trước tiên)* | 45' |
+| **3** | 3.9 | .gitattributes + bổ sung hằng số + gỡ aggregation, dashboard query trực tiếp | *(mới, làm trước tiên)* | 30' |
 | **4** | 4.0 | Chế độ chạy độc lập (client-side transaction) | *(mới)* | 4h |
 | | 4.1 | FCM client + notification channel | 4.1 cũ | 2h |
 | | 4.2 | WorkManager theo dõi đơn → local notification | 4.2 cũ (Functions trigger) | 3h |
@@ -118,19 +118,18 @@ Cộng thêm `firestore.rules` đang để `ordersServerOnly() = true`, nên n�
 
 # GIAI ĐOẠN 3 (bổ sung) — DỌN DẸP TRƯỚC KHI ĐI TIẾP
 
-## PROMPT 3.9 — Dọn CRLF, commit Phase 3.3, bổ sung hằng số
+## PROMPT 3.9 — Bổ sung hằng số, gỡ scheduled function, dashboard query trực tiếp
 
 ```
-PHASE 3.9 — Dọn nhiễu line ending, commit Phase 3.3 còn dở, bổ sung hằng số
-collection. CHỈ LÀM PHASE NÀY. Làm trước Phase 4.0.
+PHASE 3.9 — Bổ sung hằng số collection, gỡ aggregateDailyStats, chuyển dashboard
+sang query trực tiếp orders. CHỈ LÀM PHASE NÀY. Làm trước Phase 4.0.
 
-VẤN ĐỀ 1 — Nhiễu CRLF (xử lý đầu tiên):
-git diff --shortstat        → 275 files changed, 31.136 insertions, 31.087 deletions
-git diff --ignore-all-space → 6 files changed, 56 insertions, 7 deletions
-Working tree là CRLF, git index là LF, project không có .gitattributes.
-Thay đổi thật chỉ 6 file, 269 file còn lại là nhiễu thuần tuý.
+Ghi chú: verify thực tế trên máy cho thấy KHÔNG có nhiễu CRLF — core.autocrlf=true
+đã tự chuẩn hoá, git diff --shortstat và --ignore-all-space đều ra cùng 6 file.
+Không cần renormalize. Chỉ thêm .gitattributes để cố định hành vi khi clone máy
+khác và bảo vệ scripts/*.ps1 (cần CRLF mới chạy đúng).
 
-Việc cần làm:
+VIỆC 1 — .gitattributes (5 phút, không phải việc chặn đường):
 1. Tạo .gitattributes ở project root:
        * text=auto eol=lf
        *.bat text eol=crlf
@@ -141,39 +140,61 @@ Việc cần làm:
        *.webp binary
        *.keystore binary
        *.jks binary
-   Lý do tách .bat/.ps1: script Windows cần CRLF mới chạy đúng, trong scripts/
-   đang có app.ps1, run-app.ps1, build-and-reload.ps1.
+2. Commit riêng: "Them .gitattributes co dinh line ending"
 
-2. Chuẩn hoá lại toàn bộ file đang tracked:
-       git add --renormalize .
-   Xác nhận sau khi chạy: git diff --cached --shortstat phải ra con số gần với
-   6 file thay đổi thật, KHÔNG còn 275. Nếu vẫn 275 thì BÁO, đừng commit.
+VIỆC 2 — Bổ sung hằng số còn thiếu:
+Đã xác nhận qua grep: chỉ có ĐÚNG 1 chỗ hardcode thật trong code Android —
+StockHistoryActivity.COLLECTION_STOCK_LOGS = "stock_logs" (tự khai ở phase 3.2).
+functions/ dùng object COL riêng, đó là runtime Node.js khác, KHÔNG phải cùng vấn
+đề, không đụng vào.
 
-3. Commit riêng việc chuẩn hoá này, tách khỏi mọi thay đổi code:
-       "Chuan hoa line ending sang LF va them .gitattributes"
+3. Thêm vào data/FirestoreCollections.java hằng số còn thiếu: STOCK_LOGS, VOUCHERS,
+   RATE_LIMITS, CONFIG. KHÔNG thêm STATS_DAILY — xem việc 3 bên dưới, bảng này sẽ
+   bị gỡ trong chính phase này.
+4. Sửa StockHistoryActivity dùng FirestoreCollections.STOCK_LOGS thay vì hằng số
+   tự khai riêng.
+5. Grep lại toàn bộ code Android xác nhận không còn chuỗi collection nào hardcode
+   ngoài FirestoreCollections.
+6. Commit riêng: "Bo sung hang so collection con thieu"
 
-VẤN ĐỀ 2 — Phase 3.3 chưa commit:
-7 file untracked: ui/admin/DashboardTabFragment.java, res/layout/fragment_dashboard_tab.xml,
-res/layout/item_kpi_card.xml, functions/stats.js, functions/lib/statsCore.js,
-functions/test/dashboardStats.test.js, scripts/backfill-daily-stats.js
-Cộng 6 file có sửa thật.
+VIỆC 3 — Gỡ aggregateDailyStats, chuyển dashboard sang query trực tiếp orders:
+aggregateDailyStats là scheduled function (Cloud Scheduler) → bắt buộc Blaze →
+nằm trong danh sách cấm vừa chốt ở CLAUDE.md, sẽ không bao giờ chạy được.
 
-4. Chạy lại test functions và ./gradlew assembleDebug xác nhận vẫn pass.
-5. Commit Phase 3.3 thành commit riêng:
-       "Phase 3.3: Dashboard doanh thu cho Admin"
+QUYẾT ĐỊNH: không giữ lại tầng aggregation (bảng stats_daily) dù chỉ đọc qua
+callable, vì nó tạo phụ thuộc "phải nhớ chạy backfill-daily-stats.js trước mỗi
+lần demo" — với quy mô đồ án cá nhân, số lượng đơn hàng không bao giờ đủ lớn để
+query trực tiếp trên orders bị chậm hay tốn quota (Spark cho 50k đọc/ngày), nên
+tầng tối ưu này chỉ thêm một điểm dễ hỏng mà không cần thiết.
 
-VẤN ĐỀ 3 — FirestoreCollections thiếu collection mới:
-data/FirestoreCollections.java hiện có 9 hằng số, nhưng phase 2.3 và 3.2 đã tạo
-thêm collection mới mà chưa khai vào đây.
+7. Xoá functions/stats.js, functions/lib/statsCore.js, functions/test/dashboardStats.test.js,
+   scripts/backfill-daily-stats.js. Grep xác nhận 0 file nào còn import các module này
+   trước khi xoá.
+8. Đọc lại ui/admin/DashboardTabFragment.java hiện đang gọi callable getDashboardStats
+   kiểu gì (đọc file thật, không đoán) — sau đó viết lại tầng dữ liệu cho dashboard
+   theo đúng OrderService/OrderServiceProvider đã có/sẽ có ở phase 4.0:
+   nếu phase 4.0 CHƯA làm thì tạm thời viết một hàm client-side query trực tiếp
+   Firestore, đặt trong data/order/ hoặc chỗ hợp lý tương ứng với cấu trúc hiện tại.
+   Query orders theo khoảng ngày (from, to) người dùng chọn trên dashboard, where
+   orderStatus != CANCELLED, tính tổng doanh thu/số đơn/giá trị đơn trung bình/
+   tỷ lệ huỷ và top 5 sản phẩm bán chạy TRÊN THIẾT BỊ (client-side aggregation),
+   không cần server.
+9. Với khoảng ngày dài (vd 30 ngày) mà số đơn nhiều, cân nhắc giới hạn query bằng
+   limit hợp lý và cảnh báo trong code nếu vượt quá — nhưng KHÔNG cần tối ưu quá
+   mức ở quy mô đồ án, ưu tiên chức năng chạy đúng trước.
+10. Cập nhật DashboardTabFragment.java để hiển thị KPI card + biểu đồ từ nguồn dữ
+    liệu mới, giữ nguyên giao diện đã làm ở phase 3.3, chỉ đổi tầng dữ liệu phía sau.
+11. Cập nhật README.md: xoá mọi nhắc tới stats_daily/backfill script, ghi rõ dashboard
+    giờ query trực tiếp, đúng ràng buộc "chức năng và giao diện > tối ưu hạ tầng"
+    vừa thêm vào CLAUDE.md.
+12. Chạy lại test functions còn lại (không còn dashboardStats.test.js) và
+    ./gradlew assembleDebug, xác nhận pass.
+13. Test tay: mở tab Dashboard, xác nhận số liệu đúng với đơn hàng thật đang có
+    trong Firestore (không phải số liệu cũ từ stats_daily).
+14. Commit riêng: "Bo tang aggregation stats_daily, dashboard query truc tiep orders"
 
-6. Bổ sung hằng số còn thiếu — grep toàn bộ code Android và functions/ để liệt kê
-   ĐÚNG các collection đang dùng thật, tối thiểu gồm:
-   vouchers, stock_logs, stats_daily, rate_limits, config
-   Nếu tìm thấy collection nào khác chưa khai, thêm nốt và báo trong report.
-7. Thay mọi chuỗi collection hardcode phát sinh từ phase 2.3/3.2/3.3 bằng hằng số.
-8. Commit riêng: "Bo sung hang so collection con thieu"
-
-Kết quả mong đợi: 3 commit sạch, git status trống, git diff không còn nhiễu.
+Kết quả mong đợi: 3 commit sạch (gitattributes, hằng số, dashboard), git status
+trống, dashboard không còn phụ thuộc backfill script hay scheduled function nào.
 
 Sau đó DỪNG chờ review.
 ```
@@ -836,7 +857,7 @@ Sau đó DỪNG chờ review.
 ## D. THỨ TỰ THỰC HIỆN
 
 **Bắt buộc:**
-0. **Phase 3.9 trước tất cả** — chưa dọn CRLF thì mọi commit sau hiện 275 file, không review được.
+0. **Phase 3.9 trước tất cả** — dọn nợ Phase 3.3 và gỡ phụ thuộc Cloud Scheduler trước khi làm gì thêm.
 1. **Phase 4.0 ngay sau đó** — chưa làm thì app chỉ chạy được trên AVD kèm laptop bật emulator.
 2. Phase 4.1 trước 4.2 (WorkManager dùng lại `NotificationHelper`).
 3. Phase 5.1 trước 5.2, 5.3, 5.4.
