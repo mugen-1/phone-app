@@ -11,7 +11,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.phoneshopapp.adapters.OrderItemsAdapter;
-import com.example.phoneshopapp.data.remote.FunctionsClient;
+import com.example.phoneshopapp.data.order.OrderErrors;
+import com.example.phoneshopapp.data.order.OrderServiceProvider;
 import com.example.phoneshopapp.managers.OrderManager;
 import com.example.phoneshopapp.models.*;
 import com.example.phoneshopapp.repositories.callbacks.OrderCallback;
@@ -26,10 +27,8 @@ import com.google.android.gms.tasks.TaskCompletionSource;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 public class OrderDetailActivity extends AppCompatActivity {
 
@@ -268,12 +267,12 @@ public class OrderDetailActivity extends AppCompatActivity {
     }
 
     /**
-     * Huỷ đơn qua Cloud Function cancelOrder.
+     * Huỷ đơn qua tầng {@link com.example.phoneshopapp.data.order.OrderService}.
      *
      * <p>
      * Việc hoàn lại tồn kho phải làm nguyên tử cùng với đổi trạng thái đơn nên
-     * bắt buộc chạy ở server. Client chỉ gửi mã đơn; server tự kiểm tra quyền sở
-     * hữu và trạng thái đơn có cho huỷ hay không.
+     * cả hai nằm trong một transaction. Màn hình chỉ gửi mã đơn; tầng dưới tự
+     * kiểm tra quyền sở hữu và trạng thái đơn có cho huỷ hay không.
      * </p>
      */
     private void cancelOrder() {
@@ -283,11 +282,8 @@ public class OrderDetailActivity extends AppCompatActivity {
         showProgressBar();
         Toast.makeText(this, R.string.cancel_order_processing, Toast.LENGTH_SHORT).show();
 
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("orderId", orderId);
-
-        FunctionsClient.getInstance()
-                .call("cancelOrder", payload)
+        OrderServiceProvider.get(this)
+                .cancelOrder(orderId)
                 .addOnSuccessListener(result -> runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) {
                         return;
@@ -308,7 +304,7 @@ public class OrderDetailActivity extends AppCompatActivity {
                     // Ghi mã lỗi gốc ra log, chỉ hiện thông báo tiếng Việt cho người dùng
                     Log.e("OrderDetailActivity", "cancelOrder that bai", e);
                     Toast.makeText(OrderDetailActivity.this,
-                            FunctionsClient.toVietnameseMessage(e),
+                            OrderErrors.toUserMessage(e),
                             Toast.LENGTH_LONG).show();
                 }));
     }

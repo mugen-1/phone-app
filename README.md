@@ -111,6 +111,49 @@ AppPhoneShop/
 3. Chạy trên emulator hoặc thiết bị thật
 4. Sử dụng Firebase console để quản lý dữ liệu
 
+## Kiến trúc và đánh đổi
+
+### Hai bản cài đặt cho tầng đặt hàng
+
+Việc đặt đơn, huỷ đơn và kiểm tra mã giảm giá đi qua interface
+[`OrderService`](app/src/main/java/com/example/phoneshopapp/data/order/OrderService.java), có hai bản cài đặt:
+
+| Bản | Chạy ở đâu | Dùng được khi |
+|---|---|---|
+| [`LocalOrderService`](app/src/main/java/com/example/phoneshopapp/data/order/LocalOrderService.java) | Firestore client SDK, ngay trên máy | **Luôn luôn** — không cần server nào bật |
+| [`FunctionsOrderService`](app/src/main/java/com/example/phoneshopapp/data/order/FunctionsOrderService.java) | Cloud Functions | Đã nâng Blaze + deploy, hoặc đang chạy emulator ở máy |
+
+Chọn bản nào do cờ `USE_CLOUD_FUNCTIONS` trong `app/build.gradle` quyết định, lấy qua
+[`OrderServiceProvider`](app/src/main/java/com/example/phoneshopapp/data/order/OrderServiceProvider.java). Mặc định `false`.
+
+Màn hình chỉ gọi qua provider nên đổi qua lại không phải sửa gì ở phần giao diện.
+
+**Vì sao mặc định là bản client-side:** Cloud Functions bắt buộc Blaze plan. Ở gói Spark, functions chỉ chạy được trên emulator tại máy, mà địa chỉ `10.0.2.2` là loopback riêng của Android Emulator — trên điện thoại thật không tồn tại. Để mặc định là `FunctionsOrderService` thì app không đặt hàng được ngoài AVD kèm laptop.
+
+**Toàn bộ code Functions vẫn giữ nguyên trong repo.** Đó là phần thể hiện kiến trúc đúng, và là đường nâng cấp có sẵn.
+
+### Đánh đổi khi chạy client-side
+
+Bản `LocalOrderService` port nguyên logic từ `functions/lib/orderCore.js` và `functions/lib/voucherCore.js`, **giữ nguyên nguyên tắc quan trọng nhất: giá luôn được đọc từ Firestore ngay bên trong transaction, không bao giờ lấy từ giỏ hàng phía client.** Con số trên màn thanh toán chỉ là ước tính.
+
+Nhưng vì client tự trừ kho và tự cộng lượt voucher, những chỗ sau **yếu hơn** bản server, đây là nợ kỹ thuật có chủ ý:
+
+- **Tồn kho:** rules chỉ cho user thường ghi đúng nhóm `inventory` và bắt giữ nguyên cờ `isAvailable`, nhưng không kiểm được số lượng trừ có đúng không. Người dùng có kiến thức vẫn tự đặt lại `stockQuantity` được.
+- **Voucher:** client phải đọc được document mã để kiểm tra. Rules chỉ cho `get` theo đúng mã đã biết, **không cho `list`** — không lấy được danh sách mã, nhưng vẫn dò được từng mã một.
+- **Chống dò mã:** bộ đếm `rate_limits/{uid}` phía server được thay bằng đếm trong `PreferencesManager` (10 lần/10 phút). Xoá dữ liệu app là reset được.
+- **Transaction hẹp hơn:** client SDK không chạy được query bên trong transaction, nên giỏ hàng và số đơn đã đặt phải đọc TRƯỚC khi mở transaction — hai dữ liệu đó không nằm trong phạm vi nguyên tử.
+
+Phần **chặn oversell vẫn chắc**: client SDK có transaction thật, hai người đặt cùng lúc thì một người bị `ABORTED` và phải thử lại.
+
+### Cách bật lại Cloud Functions
+
+1. Nâng project lên Blaze plan.
+2. `firebase deploy --only functions`
+3. Đổi `buildConfigField "boolean", "USE_CLOUD_FUNCTIONS", "true"` trong `app/build.gradle`.
+4. Đổi `ordersServerOnly()` về `true` trong `firestore.rules`, rồi deploy rules.
+
+Làm đúng thứ tự này — deploy rules trước khi functions sống là làm chết chức năng đặt hàng.
+
 ## Nợ kỹ thuật đã biết
 
 ### Ảnh sản phẩm nhập bằng URL, chưa upload từ máy

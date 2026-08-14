@@ -53,6 +53,23 @@ public final class FunctionsClient {
      */
     private static final String EMULATOR_HOST = "10.0.2.2";
 
+    /**
+     * IP LAN của máy chạy emulator, dùng khi test trên ĐIỆN THOẠI THẬT.
+     *
+     * <p>
+     * {@code 10.0.2.2} ở trên là loopback riêng của Android Emulator — trên máy
+     * thật địa chỉ đó không tồn tại nên mọi lời gọi sẽ treo rồi timeout. Muốn
+     * test bằng điện thoại thật thì chạy {@code ipconfig} lấy IP LAN của laptop
+     * (dạng {@code 192.168.1.x}) và điền vào đây, đồng thời cho emulator lắng
+     * nghe mọi interface: {@code firebase emulators:start --host 0.0.0.0}.
+     * </p>
+     *
+     * <p>
+     * Để trống thì dùng {@link #EMULATOR_HOST}. Chỉ có tác dụng ở bản debug.
+     * </p>
+     */
+    private static final String EMULATOR_HOST_LAN = "";
+
     private static final int EMULATOR_PORT = 5001;
 
     private static FunctionsClient instance;
@@ -65,7 +82,10 @@ public final class FunctionsClient {
         // Chặn hai lớp: bản release không bao giờ trỏ về emulator, kể cả khi
         // quên đặt lại cờ ở trên
         if (USE_LOCAL_EMULATOR && BuildConfig.DEBUG) {
-            this.functions.useEmulator(EMULATOR_HOST, EMULATOR_PORT);
+            // Điền EMULATOR_HOST_LAN thì ưu tiên dùng nó (điện thoại thật),
+            // để trống thì dùng loopback của AVD
+            String host = EMULATOR_HOST_LAN.isEmpty() ? EMULATOR_HOST : EMULATOR_HOST_LAN;
+            this.functions.useEmulator(host, EMULATOR_PORT);
         }
     }
 

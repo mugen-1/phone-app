@@ -16,6 +16,12 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Chọn tầng đặt hàng — xem data/order/OrderServiceProvider.java
+        //   false = LocalOrderService, chạy bằng Firestore client SDK, không cần server
+        //   true  = FunctionsOrderService, cần Blaze plan + deploy functions
+        // Để false vì project đang ở Spark plan, Cloud Functions không deploy được.
+        buildConfigField "boolean", "USE_CLOUD_FUNCTIONS", "false"
     }
 
     buildTypes {

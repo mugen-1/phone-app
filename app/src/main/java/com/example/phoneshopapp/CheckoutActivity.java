@@ -16,7 +16,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.phoneshopapp.adapters.CheckoutItemsAdapter;
 import com.example.phoneshopapp.data.cart.CartManager;
-import com.example.phoneshopapp.data.remote.FunctionsClient;
+import com.example.phoneshopapp.data.order.CreateOrderRequest;
+import com.example.phoneshopapp.data.order.CreateOrderResult;
+import com.example.phoneshopapp.data.order.OrderErrors;
+import com.example.phoneshopapp.data.order.OrderServiceProvider;
+import com.example.phoneshopapp.data.order.VoucherResult;
 import com.example.phoneshopapp.dialogs.AddAddressDialog;
 import com.example.phoneshopapp.managers.AddressManager;
 import com.example.phoneshopapp.models.*;
@@ -26,9 +30,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textview.MaterialTextView;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class CheckoutActivity extends AppCompatActivity {
 
@@ -154,17 +156,17 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     /**
-     * Áp mã giảm giá qua Cloud Function validateVoucher.
+     * Áp mã giảm giá qua tầng {@link com.example.phoneshopapp.data.order.OrderService}.
      *
      * <p>
-     * Toàn bộ việc kiểm tra mã nằm ở server: còn hạn không, còn lượt không, đơn
-     * đã đạt giá trị tối thiểu chưa, có đúng ngành hàng không. Client chỉ gửi mã
-     * và danh sách sản phẩm, rồi nhận về số tiền được giảm.
+     * Toàn bộ việc kiểm tra mã nằm ở tầng dưới: còn hạn không, còn lượt không,
+     * đơn đã đạt giá trị tối thiểu chưa, có đúng ngành hàng không. Màn hình chỉ
+     * gửi mã và danh sách sản phẩm, rồi nhận về số tiền được giảm.
      * </p>
      *
      * <p>
-     * {@code discountAmount} chỉ được gán từ phản hồi của server — không có
-     * đường nào để client tự đặt số tiền giảm.
+     * Đây chỉ là bước XEM TRƯỚC. Mã sẽ được kiểm tra lại khi đặt đơn vì lượt
+     * dùng và hạn sử dụng có thể đã đổi.
      * </p>
      */
     private void applyVoucher() {
@@ -184,49 +186,27 @@ public class CheckoutActivity extends AppCompatActivity {
         btnApplyDiscount.setEnabled(false);
         btnApplyDiscount.setText(getString(R.string.voucher_checking));
 
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("code", code);
-        payload.put("items", buildVoucherItemsPayload());
-
-        FunctionsClient.getInstance()
-                .call("validateVoucher", payload)
+        OrderServiceProvider.get(this)
+                .validateVoucher(code, cartItems)
                 .addOnSuccessListener(this::onValidateVoucherSuccess)
                 .addOnFailureListener(this::onValidateVoucherFailure);
     }
 
-    /** Danh sách sản phẩm gửi lên để server tự tra giá. Không kèm giá. */
-    private List<Map<String, Object>> buildVoucherItemsPayload() {
-        List<Map<String, Object>> items = new ArrayList<>();
-        for (CartItem item : cartItems) {
-            Map<String, Object> line = new HashMap<>();
-            line.put("productId", item.getProductId());
-            line.put("variantId", item.getVariantId());
-            line.put("quantity", item.getQuantity());
-            items.add(line);
-        }
-        return items;
-    }
-
-    private void onValidateVoucherSuccess(Object result) {
+    private void onValidateVoucherSuccess(VoucherResult result) {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
             resetApplyDiscountButton();
 
-            Map<?, ?> data = (result instanceof Map) ? (Map<?, ?>) result : null;
-            if (data == null) {
+            if (result == null) {
                 Toast.makeText(this, R.string.checkout_error_unknown, Toast.LENGTH_LONG).show();
                 return;
             }
 
-            boolean valid = Boolean.TRUE.equals(data.get("valid"));
-            String message = data.get("message") != null ? String.valueOf(data.get("message")) : "";
-
-            if (valid) {
-                // Số tiền giảm CHỈ lấy từ server
-                discountAmount = data.get("discountVnd") instanceof Number
-                        ? ((Number) data.get("discountVnd")).longValue() : 0L;
+            if (result.isValid()) {
+                // Số tiền giảm CHỈ lấy từ tầng đặt hàng, không tự tính ở màn hình
+                discountAmount = result.getDiscountVnd();
                 appliedVoucherCode = editTextDiscountCode.getText().toString().trim().toUpperCase();
             } else {
                 discountAmount = 0;
@@ -234,7 +214,7 @@ public class CheckoutActivity extends AppCompatActivity {
             }
 
             updatePricingSummary();
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
         });
     }
 
@@ -249,7 +229,7 @@ public class CheckoutActivity extends AppCompatActivity {
             discountAmount = 0;
             appliedVoucherCode = null;
             updatePricingSummary();
-            Toast.makeText(this, FunctionsClient.toVietnameseMessage(e), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, OrderErrors.toUserMessage(e), Toast.LENGTH_LONG).show();
         });
     }
 
@@ -423,12 +403,12 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     /**
-     * Đặt hàng qua Cloud Function createOrder.
+     * Đặt hàng qua tầng {@link com.example.phoneshopapp.data.order.OrderService}.
      *
      * <p>
-     * Client chỉ gửi lên mã sản phẩm, mã biến thể và số lượng. Giá, phí ship và
-     * tổng tiền đều do server tự tra và tự tính — con số hiển thị ở màn này chỉ
-     * là ước tính, số cuối cùng lấy từ phản hồi của server.
+     * Màn hình chỉ gửi mã sản phẩm, mã biến thể và số lượng. Giá, phí ship và
+     * tổng tiền đều do tầng dưới tra lại từ Firestore và tự tính — con số hiển
+     * thị ở màn này chỉ là ước tính, số cuối cùng lấy từ kết quả trả về.
      * </p>
      */
     private void processOrder() {
@@ -440,66 +420,52 @@ public class CheckoutActivity extends AppCompatActivity {
         btnPlaceOrder.setEnabled(false);
         btnPlaceOrder.setText(getString(R.string.checkout_processing));
 
-        FunctionsClient.getInstance()
-                .call("createOrder", buildCreateOrderPayload())
+        OrderServiceProvider.get(this)
+                .createOrder(buildCreateOrderRequest())
                 .addOnSuccessListener(this::onCreateOrderSuccess)
                 .addOnFailureListener(this::onCreateOrderFailure);
     }
 
     /**
-     * Dựng payload gửi lên server. KHÔNG kèm giá hay tổng tiền.
+     * Dựng dữ liệu đơn. KHÔNG kèm giá hay tổng tiền.
      */
-    private Map<String, Object> buildCreateOrderPayload() {
-        List<Map<String, Object>> items = new ArrayList<>();
+    private CreateOrderRequest buildCreateOrderRequest() {
+        List<CreateOrderRequest.Line> items = new ArrayList<>();
         for (CartItem item : cartItems) {
-            Map<String, Object> line = new HashMap<>();
-            line.put("productId", item.getProductId());
-            line.put("variantId", item.getVariantId());
-            line.put("quantity", item.getQuantity());
-            items.add(line);
+            items.add(new CreateOrderRequest.Line(
+                    item.getProductId(), item.getVariantId(), item.getQuantity()));
         }
 
-        Map<String, Object> customer = new HashMap<>();
-        customer.put("fullName", editTextFullName.getText().toString().trim());
-        customer.put("phone", editTextPhone.getText().toString().trim());
-        customer.put("email", editTextEmail.getText().toString().trim());
-        customer.put("note", editTextNote.getText() != null
-                ? editTextNote.getText().toString().trim() : "");
+        CreateOrderRequest.Customer customer = new CreateOrderRequest.Customer(
+                editTextFullName.getText().toString().trim(),
+                editTextPhone.getText().toString().trim(),
+                editTextEmail.getText().toString().trim(),
+                editTextNote.getText() != null ? editTextNote.getText().toString().trim() : "");
 
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("items", items);
-        payload.put("addressId", selectedAddress.getAddressId());
-        payload.put("paymentMethod", selectedPaymentMethod.name());
-        // Server validate LẠI mã này trong transaction, không tin kết quả xem trước
-        payload.put("voucherCode", appliedVoucherCode);
-        payload.put("customer", customer);
-        return payload;
+        // Mã giảm giá được kiểm tra LẠI trong transaction, không tin kết quả xem trước
+        return new CreateOrderRequest(items, selectedAddress.getAddressId(),
+                selectedPaymentMethod.name(), appliedVoucherCode, customer);
     }
 
-    private void onCreateOrderSuccess(Object result) {
+    private void onCreateOrderSuccess(CreateOrderResult result) {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
 
-            Map<?, ?> data = (result instanceof Map) ? (Map<?, ?>) result : null;
-            if (data == null || data.get("orderId") == null) {
+            if (result == null || result.getOrderId() == null) {
                 resetPlaceOrderButton();
                 Toast.makeText(this, R.string.checkout_error_unknown, Toast.LENGTH_LONG).show();
                 return;
             }
 
-            String orderId = String.valueOf(data.get("orderId"));
-            // Tổng tiền lấy từ server, không dùng số client tự tính
-            long total = data.get("total") instanceof Number
-                    ? ((Number) data.get("total")).longValue() : 0L;
+            android.util.Log.d(TAG, "createOrder OK: " + result.getOrderId()
+                    + " total=" + result.getTotalVnd());
 
-            android.util.Log.d(TAG, "createOrder OK: " + orderId + " total=" + total);
-
-            // Giỏ hàng đã được server xoá, làm mới lại phía client cho khớp
+            // Giỏ hàng đã bị xoá cùng transaction, làm mới lại phía client cho khớp
             cartManager.refreshCart();
 
-            navigateToOrderSuccess(orderId, total);
+            navigateToOrderSuccess(result.getOrderId(), result.getTotalVnd());
         });
     }
 
@@ -511,7 +477,7 @@ public class CheckoutActivity extends AppCompatActivity {
             // Ghi mã lỗi gốc ra log, chỉ hiện thông báo tiếng Việt cho người dùng
             android.util.Log.e(TAG, "createOrder that bai", e);
             resetPlaceOrderButton();
-            Toast.makeText(this, FunctionsClient.toVietnameseMessage(e), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, OrderErrors.toUserMessage(e), Toast.LENGTH_LONG).show();
         });
     }
 

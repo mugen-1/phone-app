@@ -37,6 +37,10 @@ public class PreferencesManager {
   private static final String KEY_TUTORIAL_COMPLETED = "tutorial_completed";
   private static final String KEY_APP_VERSION = "app_version";
 
+  // Bộ đếm chống dò mã giảm giá, dùng khi chạy không có server
+  private static final String KEY_VOUCHER_ATTEMPT_COUNT = "voucher_attempt_count";
+  private static final String KEY_VOUCHER_WINDOW_START = "voucher_window_start";
+
   private SharedPreferences prefs;
 
   private PreferencesManager(Context context) {
@@ -325,6 +329,35 @@ public class PreferencesManager {
 
     editor.apply();
     Log.d(TAG, "User logged out, session cleared");
+  }
+
+  // === CHỐNG DÒ MÃ GIẢM GIÁ (chỉ dùng khi chạy client-side) ===
+
+  /**
+   * Số lần thử mã trong cửa sổ hiện tại.
+   *
+   * <p>
+   * BIỆN PHÁP YẾU HƠN bản server: bộ đếm nằm trên máy người dùng nên xoá dữ liệu
+   * app là reset được. Chấp nhận vì phiên bản chạy không có server không còn chỗ
+   * nào đáng tin để đếm. Bật lại {@code USE_CLOUD_FUNCTIONS} thì bộ đếm
+   * {@code rate_limits/{uid}} phía server sẽ có tác dụng trở lại.
+   * </p>
+   */
+  public int getVoucherAttemptCount() {
+    return prefs.getInt(KEY_VOUCHER_ATTEMPT_COUNT, 0);
+  }
+
+  /** Mốc bắt đầu cửa sổ đếm hiện tại, đơn vị milli giây. */
+  public long getVoucherWindowStartMs() {
+    return prefs.getLong(KEY_VOUCHER_WINDOW_START, 0L);
+  }
+
+  /** Ghi lại trạng thái bộ đếm sau mỗi lần thử mã. */
+  public void saveVoucherAttempt(int count, long windowStartMs) {
+    prefs.edit()
+        .putInt(KEY_VOUCHER_ATTEMPT_COUNT, count)
+        .putLong(KEY_VOUCHER_WINDOW_START, windowStartMs)
+        .apply();
   }
 
   /**

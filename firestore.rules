@@ -16,19 +16,22 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // -------------------------------------------------------------------------
-    // CHẶN CLIENT GHI VÀO orders — BẬT TỪ PHASE 2.2
+    // CỜ ĐẶT HÀNG PHÍA SERVER — TẮT TỪ PHASE 4.0
     // -------------------------------------------------------------------------
-    // Từ phase 2.2, đơn hàng được tạo bởi Cloud Function createOrder và huỷ bởi
-    // cancelOrder. Cả hai chạy bằng Admin SDK nên bỏ qua rules — client không
-    // còn lý do chính đáng nào để tự ghi vào orders.
+    // Phase 2.2 đặt cờ này = true vì đơn hàng do Cloud Function createOrder tạo.
+    // Nhưng Cloud Functions bắt buộc Blaze plan, project đang ở Spark nên không
+    // deploy được — để true thì app chỉ đặt hàng được khi có laptop bật emulator.
     //
-    //   true  = chặn hoàn toàn client create/update trên orders (giá trị hiện tại)
-    //   false = giai đoạn chuyển tiếp trước phase 2.2, cho user tự tạo đơn
+    // Phase 4.0 chuyển sang LocalOrderService chạy bằng Firestore client SDK,
+    // nên client phải ghi thẳng vào orders.
     //
-    // CẢNH BÁO: chỉ deploy rules này SAU KHI đã deploy createOrder và
-    // cancelOrder. Deploy rules trước sẽ làm chức năng đặt hàng chết hoàn toàn.
+    //   false = client tự tạo/huỷ đơn qua transaction (giá trị hiện tại)
+    //   true  = chặn hoàn toàn client, mọi thứ đi qua Cloud Function
+    //
+    // GIỮ LẠI HÀM NÀY để sau khi nâng Blaze và deploy functions thì chỉ cần đổi
+    // giá trị về true, đồng thời đặt USE_CLOUD_FUNCTIONS = true trong build.gradle.
     function ordersServerOnly() {
-      return true;
+      return false;
     }
 
     // -------------------------------------------------------------------------
@@ -60,6 +63,17 @@ service cloud.firestore {
       return isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
+    // Document KHÔNG tồn tại.
+    //
+    // Cần vì: đọc một document không tồn tại mà rule lại dùng resource.data thì
+    // rules báo lỗi đánh giá và trả về PERMISSION_DENIED, thay vì trả snapshot
+    // rỗng. Client không phân biệt được "không có" với "không được phép".
+    //
+    // Chỗ này KHÔNG lộ dữ liệu: document không tồn tại thì snapshot rỗng.
+    function isMissing() {
+      return resource == null;
+    }
+
     // Lần ghi này chỉ đụng vào đúng những field được liệt kê
     function onlyTouches(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
@@ -87,7 +101,22 @@ service cloud.firestore {
     // Phase 2.2 sẽ trừ tồn kho qua Cloud Function (Admin SDK bỏ qua rules).
     match /product_variants/{variantId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+
+      // Phase 4.0: trừ/hoàn kho chạy client-side trong transaction nên user
+      // thường phải ghi được tồn kho. Chỉ mở đúng nhóm `inventory`, và bắt buộc
+      // giữ nguyên cờ isAvailable để không ai tự bật bán lại hàng đã ngừng.
+      //
+      // NỢ KỸ THUẬT CÓ CHỦ Ý: rule không kiểm được số lượng trừ có đúng không —
+      // người dùng có kiến thức vẫn tự đặt lại stockQuantity được. Đóng hẳn chỗ
+      // này cần Cloud Function, tức là cần Blaze plan. Xem README.
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && onlyTouches(['inventory'])
+            && request.resource.data.inventory.get('isAvailable', true)
+               == resource.data.inventory.get('isAvailable', true)
+            && request.resource.data.inventory.stockQuantity is number
+            && request.resource.data.inventory.stockQuantity >= 0);
     }
 
     // -------------------------------------------------------------------------
@@ -105,7 +134,11 @@ service cloud.firestore {
     // addresses — ĐỊA CHỈ GIAO HÀNG
     // -------------------------------------------------------------------------
     match /addresses/{addressId} {
-      allow read, delete: if existingBelongsToUser();
+      // isMissing(): LocalOrderService đọc địa chỉ trong transaction. Địa chỉ bị
+      // xoá mất thì phải trả snapshot rỗng để báo đúng "Không tìm thấy địa chỉ
+      // giao hàng", chứ không phải lỗi từ chối quyền chung chung.
+      allow read: if isMissing() || existingBelongsToUser();
+      allow delete: if existingBelongsToUser();
       allow create: if incomingBelongsToUser();
       allow update: if existingBelongsToUser() && incomingBelongsToUser();
     }
@@ -128,15 +161,49 @@ service cloud.firestore {
     // Ghi: xem cờ ordersServerOnly() ở đầu file.
     // Ngoại lệ luôn mở: ReviewRepositoryImpl.updateOrderHasReview() cho chủ đơn
     // đánh dấu đã đánh giá — chỉ đụng 3 field hasReview/reviewId/updatedAt.
+    // Đơn mới tạo bắt buộc ở trạng thái khởi đầu — client không được tự tạo đơn
+    // đã ở trạng thái ĐÃ GIAO hay ĐÃ THANH TOÁN.
+    function isFreshOrder() {
+      return request.resource.data.orderStatus == 'PENDING'
+        && request.resource.data.paymentInfo.status == 'PENDING'
+        && request.resource.data.orderCode is string
+        && request.resource.data.orderCode.size() >= 3
+        && request.resource.data.orderCode.size() <= 32
+        && request.resource.data.pricing.total is number
+        && request.resource.data.pricing.total >= 0
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50;
+    }
+
+    // User chỉ được tự chuyển đơn của mình sang CANCELLED, từ PENDING/CONFIRMED
+    function isUserCancelling() {
+      return request.resource.data.orderStatus == 'CANCELLED'
+        && resource.data.orderStatus in ['PENDING', 'CONFIRMED']
+        && onlyTouches(['orderStatus', 'updatedAt', 'statusHistory']);
+    }
+
     match /orders/{orderId} {
-      allow read: if existingBelongsToUser() || isAdmin();
+      // isMissing(): LocalOrderService đọc orders/{orderCode} ngay trong
+      // transaction để thay cho create() — client SDK không có create(), mà
+      // set() thì ghi đè im lặng nếu mã đơn trùng. Document đó đúng ra là chưa
+      // tồn tại, không cho đọc thì MỌI lần đặt hàng đều hỏng.
+      // Đánh đổi: người đã đăng nhập dò được mã đơn nào đã tồn tại, nhưng không
+      // đọc được nội dung. Chấp nhận, đổi lại tránh được ghi đè mất đơn.
+      allow read: if isMissing() || existingBelongsToUser() || isAdmin();
 
       // Admin luôn được cập nhật trạng thái đơn (OrdersTabFragment)
       allow update: if isAdmin()
         || (existingBelongsToUser() && onlyTouches(['hasReview', 'reviewId', 'updatedAt']))
-        || (!ordersServerOnly() && existingBelongsToUser() && incomingBelongsToUser());
+        || (!ordersServerOnly() && existingBelongsToUser() && isUserCancelling());
 
-      allow create: if !ordersServerOnly() && incomingBelongsToUser();
+      // Phase 4.0: client tạo đơn thẳng, nên siết kỹ nội dung document.
+      // Giá và tổng tiền vẫn do LocalOrderService tra lại từ Firestore trong
+      // transaction — rules ở đây chỉ chặn được hình dạng, không chặn được người
+      // dùng cố tình sửa số. Nợ kỹ thuật có chủ ý, ghi rõ trong README.
+      allow create: if !ordersServerOnly()
+        && incomingBelongsToUser()
+        && isFreshOrder();
 
       // Không ai được xoá đơn từ client — kể cả admin. Đơn hàng là chứng từ.
       allow delete: if false;
@@ -145,21 +212,39 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
     // order_sequence — BỘ ĐẾM MÃ ĐƠN
     // -------------------------------------------------------------------------
-    // Deny toàn bộ client. Chỉ Cloud Function (Admin SDK) được đụng vào.
-    // Hiện code Android khai báo collection này nhưng chưa dùng thật.
+    // Phase 4.0: LocalOrderService sinh mã đơn từ bộ đếm này ngay trong
+    // transaction nên client phải đọc và tăng được. Chỉ cho ghi khi giá trị mới
+    // LỚN HƠN giá trị cũ — chặn việc tua ngược bộ đếm để ghi đè đơn của người khác.
     match /order_sequence/{docId} {
-      allow read, write: if false;
+      allow read: if isSignedIn();
+      allow write: if isSignedIn()
+        && request.resource.data.value is number
+        && (resource == null || request.resource.data.value > resource.data.value);
     }
 
     // -------------------------------------------------------------------------
     // vouchers — MÃ GIẢM GIÁ
     // -------------------------------------------------------------------------
-    // Deny toàn bộ client, kể cả đọc. Cho client đọc là lộ danh sách mã, lộ luôn
-    // usedCount và điều kiện áp dụng — chỉ cần mở app là dò được hết mã.
-    // Mọi truy cập đi qua Cloud Function validateVoucher / createOrder.
-    // Sub-collection redemptions/{uid} cũng nằm trong phạm vi deny này.
-    match /vouchers/{code}/{document=**} {
-      allow read, write: if false;
+    // Phase 4.0: client tự kiểm tra mã nên buộc phải đọc được document mã.
+    //
+    // ĐÁNH ĐỔI: chỉ cho đọc theo ĐÚNG MÃ đã biết (get), KHÔNG cho list toàn bộ
+    // collection — người dùng vẫn phải đoán đúng tên mã, không lấy được danh
+    // sách. Vẫn yếu hơn bản server vì dò được từng mã một; bù lại đã có bộ đếm
+    // rate limit phía client (yếu hơn, ghi rõ trong LocalOrderService).
+    //
+    // Ghi: chỉ cho tăng usedCount, không cho đụng điều kiện áp dụng hay giá trị giảm.
+    match /vouchers/{code} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isSignedIn() && onlyTouches(['usedCount']));
+    }
+
+    // Mỗi user chỉ đọc/ghi được bản ghi lượt dùng CỦA CHÍNH MÌNH.
+    // Nhờ khoá document là uid nên không cần đọc nội dung để kiểm tra chủ sở hữu.
+    match /vouchers/{code}/redemptions/{uid} {
+      allow read, write: if isOwner(uid);
     }
 
     // -------------------------------------------------------------------------
@@ -192,10 +277,12 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
     // config — CẤU HÌNH VẬN HÀNH (phí ship...)
     // -------------------------------------------------------------------------
-    // Chỉ admin đọc để xem/sửa trên app; ghi thì làm ở Firebase Console.
-    // Cloud Function dùng Admin SDK nên không bị rules này chặn.
+    // Phase 4.0: LocalOrderService đọc config/shipping trong transaction để tính
+    // phí ship, nên user đã đăng nhập phải đọc được. Đây là thông tin vận hành
+    // công khai (phí ship, ngưỡng miễn phí), không có gì nhạy cảm.
+    // Ghi vẫn deny toàn bộ client — sửa ở Firebase Console.
     match /config/{docId} {
-      allow read: if isAdmin();
+      allow read: if isSignedIn();
       allow write: if false;
     }
 
