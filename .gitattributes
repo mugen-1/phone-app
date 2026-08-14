@@ -1,0 +1,15 @@
+# Cố định line ending cho mọi máy clone project, không phụ thuộc core.autocrlf
+# của từng người. Mặc định: LF trong git index và trong working tree.
+* text=auto eol=lf
+
+# Script Windows phải giữ CRLF mới chạy đúng
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# File nhị phân — không đụng vào nội dung
+*.jar binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.keystore binary
+*.jks binary
