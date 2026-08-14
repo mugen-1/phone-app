@@ -163,15 +163,12 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // stats_daily — SỐ LIỆU DOANH THU GỘP THEO NGÀY
+    // stats_daily — ĐÃ GỠ Ở PHASE 3.9
     // -------------------------------------------------------------------------
-    // Đọc: chỉ admin. Đây là số liệu kinh doanh, không phải dữ liệu công khai.
-    // Ghi: deny toàn bộ client. Chỉ Cloud Function aggregateDailyStats và script
-    // backfill (chạy bằng Admin SDK) mới tạo được.
-    match /stats_daily/{dateKey} {
-      allow read: if isAdmin();
-      allow write: if false;
-    }
+    // Bảng gộp số liệu theo ngày cần scheduled function đổ dữ liệu, mà scheduled
+    // function bắt buộc Blaze plan. Dashboard giờ đọc thẳng orders và gộp trên
+    // thiết bị, không còn collection này nữa nên không cần rule.
+    // Không khai rule = deny mặc định, đúng ý muốn.
 
     // -------------------------------------------------------------------------
     // stock_logs — LỊCH SỬ ĐIỀU CHỈNH TỒN KHO

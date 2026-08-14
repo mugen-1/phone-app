@@ -109,7 +109,9 @@
     <string name="dashboard_top_products">Top 5 sản phẩm bán chạy</string>
     <string name="dashboard_top_item">%1$d. %2$s</string>
     <string name="dashboard_top_qty">%1$d đã bán</string>
-    <string name="dashboard_empty">Chưa có dữ liệu thống kê. Chạy scripts/backfill-daily-stats.js để gộp số liệu.</string>
+    <string name="dashboard_empty">Chưa có đơn hàng nào trong khoảng thời gian này.</string>
+    <string name="dashboard_load_error">Không đọc được số liệu thống kê. Kiểm tra kết nối mạng rồi thử lại.</string>
+    <string name="dashboard_truncated">Khoảng thời gian này có hơn %1$d đơn, số liệu hiển thị đã bị cắt bớt.</string>
     <string name="dashboard_legend_completed">Hoàn tất</string>
     <string name="dashboard_legend_cancelled">Đã huỷ</string>
 

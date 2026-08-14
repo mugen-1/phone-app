@@ -68,10 +68,10 @@ const stock = require('./stock');
 exports.adjustStock = stock.adjustStock;
 
 // ---------------------------------------------------------------------------
-// Thong ke doanh thu - phase 3.3
+// Thong ke doanh thu - phase 3.3, da go o phase 3.9
 // ---------------------------------------------------------------------------
-
-const stats = require('./stats');
-
-exports.aggregateDailyStats = stats.aggregateDailyStats;
-exports.getDashboardStats = stats.getDashboardStats;
+//
+// aggregateDailyStats la scheduled function, can Cloud Scheduler -> bat buoc
+// Blaze plan nen khong bao gio deploy duoc o do an nay. Bo luon ca tang gop san
+// stats_daily di kem, dashboard gio doc thang orders va gop tren thiet bi:
+// xem app/.../data/stats/DashboardStatsRepository.java

@@ -137,6 +137,16 @@ Phần giao diện — dải ảnh, kéo thả đổi thứ tự, nhãn ảnh b�
 
 `FunctionsClient.USE_LOCAL_EMULATOR` đang đặt `true`, Functions chạy ở máy thay vì deploy lên cloud (cũng vì Blaze plan). Xem [CHAY-VA-DEPLOY.md](CHAY-VA-DEPLOY.md).
 
+### Dashboard doanh thu gộp số liệu ngay trên thiết bị
+
+Tab **Tổng quan** trong màn Quản trị đọc thẳng collection `orders` theo khoảng ngày đang chọn rồi tính doanh thu, số đơn, tỷ lệ huỷ và top 5 bán chạy ngay trên máy — xem
+[`DashboardStatsRepository`](app/src/main/java/com/example/phoneshopapp/data/stats/DashboardStatsRepository.java).
+Không cần Cloud Function, không cần chạy script gì trước khi mở.
+
+**Vì sao bỏ tầng gộp sẵn:** bản đầu gộp số liệu mỗi ngày vào bảng `stats_daily` bằng scheduled function. Scheduled function cần Cloud Scheduler, mà Cloud Scheduler bắt buộc Blaze plan — nghĩa là bảng đó không bao giờ có dữ liệu, dashboard sẽ luôn trắng trừ khi nhớ chạy script backfill bằng tay trước mỗi lần demo.
+
+**Đánh đổi có chủ ý:** đọc thẳng `orders` tốn nhiều lượt đọc hơn khi số đơn lớn, và tầng này chặn ở `MAX_ORDERS = 1000` đơn mỗi lần xem (vượt thì báo cho admin biết số liệu đã bị cắt). Ở quy mô đồ án, con số đó không bao giờ chạm tới, còn Spark plan cho 50.000 lượt đọc mỗi ngày. Đúng thứ tự ưu tiên đã chốt trong [CLAUDE.md](CLAUDE.md): **chức năng và giao diện > tối ưu hạ tầng**.
+
 ## Giấy phép
 
 Dự án này được phát triển cho mục đích học tập và không sử dụng cho mục đích thương mại.

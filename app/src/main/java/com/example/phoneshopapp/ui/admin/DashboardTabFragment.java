@@ -12,11 +12,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.phoneshopapp.R;
-import com.example.phoneshopapp.data.remote.FunctionsClient;
+import com.example.phoneshopapp.data.stats.DashboardStats;
+import com.example.phoneshopapp.data.stats.DashboardStatsRepository;
 import com.example.phoneshopapp.utils.CurrencyUtils;
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.charts.PieChart;
@@ -32,20 +32,17 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Tab Tổng quan trong màn Quản trị.
  *
  * <p>
- * Đọc số liệu đã gộp sẵn theo ngày qua Cloud Function {@code getDashboardStats}
- * thay vì quét toàn bộ đơn hàng — số đơn tăng dần theo thời gian nên đọc trực
- * tiếp sẽ ngày càng chậm và tốn read quota.
+ * Số liệu tính thẳng từ collection {@code orders} qua
+ * {@link DashboardStatsRepository}, không qua Cloud Function và không phụ thuộc
+ * bảng gộp sẵn nào — xem giải thích ở lớp đó.
  * </p>
  */
 public class DashboardTabFragment extends Fragment {
@@ -60,6 +57,8 @@ public class DashboardTabFragment extends Fragment {
             new SimpleDateFormat("yyyy-MM-dd", Locale.US);
     private final SimpleDateFormat labelFormat =
             new SimpleDateFormat("dd/MM", Locale.getDefault());
+
+    private final DashboardStatsRepository statsRepository = new DashboardStatsRepository();
 
     private View scrollContent;
     private TextView textEmpty;
@@ -146,84 +145,66 @@ public class DashboardTabFragment extends Fragment {
         chartStatus.setUsePercentValues(true);
     }
 
-    /** Gọi Cloud Function lấy số liệu trong khoảng ngày đang chọn. */
+    /** Đọc đơn hàng trong khoảng ngày đang chọn rồi gộp ngay trên máy. */
     private void loadStats() {
         setLoading(true);
 
-        Calendar cal = Calendar.getInstance();
-        String to = keyFormat.format(cal.getTime());
-        // Khoảng gồm cả ngày hôm nay, nên lùi rangeDays - 1
-        cal.add(Calendar.DAY_OF_MONTH, -(rangeDays - 1));
-        String from = keyFormat.format(cal.getTime());
-
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("from", from);
-        payload.put("to", to);
-
-        FunctionsClient.getInstance()
-                .call("getDashboardStats", payload)
+        statsRepository.load(rangeDays)
                 .addOnSuccessListener(this::onStatsLoaded)
                 .addOnFailureListener(e -> {
                     if (!isAdded()) {
                         return;
                     }
                     setLoading(false);
-                    // Ghi mã lỗi gốc ra log, chỉ hiện thông báo tiếng Việt cho người dùng
-                    Log.e(TAG, "getDashboardStats that bai", e);
+                    // Ghi lỗi gốc ra log, chỉ hiện thông báo tiếng Việt cho người dùng
+                    Log.e(TAG, "Doc so lieu dashboard that bai", e);
                     showEmpty(true);
-                    Toast.makeText(getContext(), FunctionsClient.toVietnameseMessage(e),
+                    Toast.makeText(getContext(), R.string.dashboard_load_error,
                             Toast.LENGTH_LONG).show();
                 });
     }
 
-    @SuppressWarnings("unchecked")
-    private void onStatsLoaded(Object result) {
+    private void onStatsLoaded(DashboardStats stats) {
         if (!isAdded()) {
             return;
         }
         setLoading(false);
 
-        Map<?, ?> data = (result instanceof Map) ? (Map<?, ?>) result : null;
-        if (data == null) {
-            showEmpty(true);
-            return;
-        }
-
-        List<Map<String, Object>> daily = (List<Map<String, Object>>) data.get("daily");
-        Map<String, Object> summary = (Map<String, Object>) data.get("summary");
-
-        if (daily == null || summary == null) {
+        if (stats == null || stats.isEmpty()) {
             showEmpty(true);
             return;
         }
 
         showEmpty(false);
-        bindSummary(summary);
-        bindRevenueChart(daily);
-        bindStatusChart(summary);
-        bindTopProducts(summary);
+        bindSummary(stats);
+        bindRevenueChart(stats.getDaily());
+        bindStatusChart(stats);
+        bindTopProducts(stats.getTopProducts());
+
+        // Khoảng ngày quá nhiều đơn thì số liệu bị cắt, phải nói rõ thay vì hiện số sai
+        if (stats.isTruncated()) {
+            Toast.makeText(getContext(),
+                    getString(R.string.dashboard_truncated, DashboardStatsRepository.MAX_ORDERS),
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
-    private void bindSummary(Map<String, Object> summary) {
-        long revenue = readLong(summary, "revenueVnd");
-        long orders = readLong(summary, "orderCount");
-        long average = readLong(summary, "averageOrderVnd");
-        double cancelRate = readDouble(summary, "cancelRate");
-
-        kpiRevenueValue.setText(CurrencyUtils.formatVnd(revenue));
-        kpiOrdersValue.setText(String.valueOf(orders));
-        kpiAverageValue.setText(CurrencyUtils.formatVnd(average));
-        kpiCancelValue.setText(String.format(Locale.getDefault(), "%.1f%%", cancelRate * 100));
+    private void bindSummary(DashboardStats stats) {
+        kpiRevenueValue.setText(CurrencyUtils.formatVnd(stats.getRevenueVnd()));
+        kpiOrdersValue.setText(String.valueOf(stats.getOrderCount()));
+        kpiAverageValue.setText(CurrencyUtils.formatVnd(stats.getAverageOrderVnd()));
+        kpiCancelValue.setText(String.format(Locale.getDefault(), "%.1f%%",
+                stats.getCancelRate() * 100));
     }
 
-    private void bindRevenueChart(List<Map<String, Object>> daily) {
+    private void bindRevenueChart(List<DashboardStats.DailyStat> daily) {
         List<BarEntry> entries = new ArrayList<>();
         List<String> labels = new ArrayList<>();
 
         for (int i = 0; i < daily.size(); i++) {
-            Map<String, Object> day = daily.get(i);
-            entries.add(new BarEntry(i, readLong(day, "revenueVnd")));
-            labels.add(shortLabel(String.valueOf(day.get("date"))));
+            DashboardStats.DailyStat day = daily.get(i);
+            entries.add(new BarEntry(i, day.getRevenueVnd()));
+            labels.add(shortLabel(day.getDate()));
         }
 
         BarDataSet dataSet = new BarDataSet(entries, "");
@@ -259,9 +240,9 @@ public class DashboardTabFragment extends Fragment {
         chartRevenue.invalidate();
     }
 
-    private void bindStatusChart(Map<String, Object> summary) {
-        long completed = readLong(summary, "orderCount");
-        long cancelled = readLong(summary, "cancelledCount");
+    private void bindStatusChart(DashboardStats stats) {
+        long completed = stats.getOrderCount();
+        long cancelled = stats.getCancelledCount();
 
         List<PieEntry> entries = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -292,19 +273,17 @@ public class DashboardTabFragment extends Fragment {
         chartStatus.invalidate();
     }
 
-    @SuppressWarnings("unchecked")
-    private void bindTopProducts(Map<String, Object> summary) {
+    private void bindTopProducts(List<DashboardStats.TopProduct> tops) {
         layoutTopProducts.removeAllViews();
 
-        List<Map<String, Object>> tops = (List<Map<String, Object>>) summary.get("topProducts");
-        if (tops == null || tops.isEmpty()) {
+        if (tops.isEmpty()) {
             return;
         }
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
 
         for (int i = 0; i < tops.size(); i++) {
-            Map<String, Object> product = tops.get(i);
+            DashboardStats.TopProduct product = tops.get(i);
 
             View row = inflater.inflate(android.R.layout.simple_list_item_2,
                     layoutTopProducts, false);
@@ -313,13 +292,11 @@ public class DashboardTabFragment extends Fragment {
             TextView subtitle = row.findViewById(android.R.id.text2);
 
             title.setText(getString(R.string.dashboard_top_item, i + 1,
-                    String.valueOf(product.get("productName"))));
+                    product.getProductName()));
             title.setTextSize(14f);
 
-            long qty = readLong(product, "quantity");
-            long revenue = readLong(product, "revenueVnd");
-            subtitle.setText(getString(R.string.dashboard_top_qty, qty)
-                    + " · " + CurrencyUtils.formatVnd(revenue));
+            subtitle.setText(getString(R.string.dashboard_top_qty, product.getQuantity())
+                    + " · " + CurrencyUtils.formatVnd(product.getRevenueVnd()));
             subtitle.setTextSize(12f);
 
             layoutTopProducts.addView(row);
@@ -334,22 +311,6 @@ public class DashboardTabFragment extends Fragment {
         } catch (Exception e) {
             return dateKey;
         }
-    }
-
-    private long readLong(@Nullable Map<?, ?> map, String key) {
-        if (map == null) {
-            return 0L;
-        }
-        Object value = map.get(key);
-        return value instanceof Number ? ((Number) value).longValue() : 0L;
-    }
-
-    private double readDouble(@Nullable Map<?, ?> map, String key) {
-        if (map == null) {
-            return 0d;
-        }
-        Object value = map.get(key);
-        return value instanceof Number ? ((Number) value).doubleValue() : 0d;
     }
 
     private void setLoading(boolean loading) {
