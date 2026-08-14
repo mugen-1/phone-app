@@ -1,5 +1,16 @@
 # QUY TẮC LÀM VIỆC — AppPhoneShop
 
+## Ràng buộc chi phí — ƯU TIÊN CAO NHẤT
+- Đây là đồ án demo, **không vận hành thương mại**. Mục tiêu: đủ chức năng và giao diện như một app thông thường.
+- **KHÔNG dùng bất kỳ dịch vụ nào cần Blaze plan**, bây giờ và về sau. Giữ nguyên Firebase Spark.
+- Cấm: nâng Blaze · `firebase deploy --only functions` · `firebase deploy` trần · Cloud Storage · Cloud Scheduler (scheduled function).
+- Dùng được (free): Firestore + rules + indexes · Auth · FCM · Crashlytics · Analytics · Hosting · script Node chạy tay bằng Admin SDK · toàn bộ code Android.
+- Khi một phase đòi dịch vụ trả phí → **BÁO TRƯỚC và đề xuất phương án miễn phí tương đương**, không tự làm rồi để đó không chạy được.
+- Roadmap đang theo: [ROADMAP-V2-KHONG-TON-PHI.md](ROADMAP-V2-KHONG-TON-PHI.md)
+
+## Ưu tiên khi cân nhắc đánh đổi
+Chức năng và giao diện > tối ưu hạ tầng. Chạy được, nhìn được, demo được là đạt.
+
 ## Atomic phase-gate
 - Mỗi lần chỉ thực hiện ĐÚNG MỘT phase. Không gộp phase.
 - Kết thúc mỗi phase: DỪNG LẠI, in ra danh sách file đã đổi + tóm tắt 3 dòng, chờ tôi review.
