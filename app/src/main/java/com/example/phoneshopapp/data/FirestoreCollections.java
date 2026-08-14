@@ -43,6 +43,18 @@ public final class FirestoreCollections {
     /** Hồ sơ người dùng, chứa field role dùng cho phân quyền. */
     public static final String USERS = "users";
 
+    /** Mã giảm giá. Client chỉ đọc, mọi thao tác ghi đi qua tầng kiểm tra riêng. */
+    public static final String VOUCHERS = "vouchers";
+
+    /** Nhật ký điều chỉnh tồn kho. Chỉ admin đọc, client không ghi được. */
+    public static final String STOCK_LOGS = "stock_logs";
+
+    /** Bộ đếm chống spam thao tác, ghi bởi tầng server. */
+    public static final String RATE_LIMITS = "rate_limits";
+
+    /** Cấu hình chung của shop: phí ship, tài khoản nhận tiền... */
+    public static final String CONFIG = "config";
+
     private FirestoreCollections() {
         // Lớp hằng số, không cho khởi tạo
     }

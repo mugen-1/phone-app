@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.phoneshopapp.R;
+import com.example.phoneshopapp.data.FirestoreCollections;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -47,7 +48,7 @@ public class StockHistoryActivity extends AppCompatActivity {
     public static final String EXTRA_VARIANT_ID = "variant_id";
 
     private static final String TAG = "StockHistoryActivity";
-    private static final String COLLECTION_STOCK_LOGS = "stock_logs";
+    private static final String COLLECTION_STOCK_LOGS = FirestoreCollections.STOCK_LOGS;
 
     /** Số bản ghi tải về mỗi lần, đủ dùng cho việc tra cứu gần đây. */
     private static final int PAGE_SIZE = 100;
