@@ -11,6 +11,12 @@
 ## Ưu tiên khi cân nhắc đánh đổi
 Chức năng và giao diện > tối ưu hạ tầng. Chạy được, nhìn được, demo được là đạt.
 
+## Skill thiết kế giao diện
+Khi làm frontend web (BREEZE/HOG hoặc trang tài liệu HTML), đọc
+[.claude/skills/taste-skill/skills/taste-skill/SKILL.md](.claude/skills/taste-skill/skills/taste-skill/SKILL.md).
+Đây là submodule, còn 12 skill khác trong cùng thư mục `skills/`.
+Lưu ý: bộ skill này viết cho web (Tailwind/CSS), **không áp cho layout Android XML** của app này.
+
 ## Atomic phase-gate
 - Mỗi lần chỉ thực hiện ĐÚNG MỘT phase. Không gộp phase.
 - Kết thúc mỗi phase: DỪNG LẠI, in ra danh sách file đã đổi + tóm tắt 3 dòng, chờ tôi review.
