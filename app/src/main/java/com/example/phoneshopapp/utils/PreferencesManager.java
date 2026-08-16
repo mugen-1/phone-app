@@ -29,7 +29,11 @@ public class PreferencesManager {
   private static final String KEY_THEME_MODE = "theme_mode"; // light, dark, auto
   private static final String KEY_LANGUAGE = "language"; // vi, en
   private static final String KEY_NOTIFICATIONS_ENABLED = "notifications_enabled";
+  private static final String KEY_NOTIFICATION_ASK_COUNT = "notification_ask_count";
   private static final String KEY_PUSH_NOTIFICATIONS = "push_notifications";
+
+  // Số lần đã hỏi quyền POST_NOTIFICATIONS. Android chỉ cho hỏi 2 lần rồi khoá,
+  // nên đếm lại để lần sau chuyển sang gợi ý mở Cài đặt thay vì hỏi vô ích.
   private static final String KEY_EMAIL_NOTIFICATIONS = "email_notifications";
 
   // First Launch & Tutorial
@@ -224,6 +228,16 @@ public class PreferencesManager {
    */
   public void setNotificationsEnabled(boolean enabled) {
     prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled).apply();
+  }
+
+  /** Số lần đã hỏi quyền hiện thông báo. */
+  public int getNotificationAskCount() {
+    return prefs.getInt(KEY_NOTIFICATION_ASK_COUNT, 0);
+  }
+
+  /** Ghi lại số lần đã hỏi quyền hiện thông báo. */
+  public void setNotificationAskCount(int count) {
+    prefs.edit().putInt(KEY_NOTIFICATION_ASK_COUNT, count).apply();
   }
 
   /**

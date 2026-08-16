@@ -23,6 +23,7 @@ import com.example.phoneshopapp.UserManager;
 import com.example.phoneshopapp.R;
 import com.example.phoneshopapp.databinding.FragmentProfileBinding;
 import com.example.phoneshopapp.data.auth.AuthRepository;
+import com.example.phoneshopapp.data.notification.FcmTokenRepository;
 import com.example.phoneshopapp.utils.PreferencesManager;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -197,6 +198,11 @@ public class ProfileFragment extends Fragment {
             preferencesManager.setEmailNotifications(switchEmailNotifications.isChecked());
           }
 
+          // Bật lại thì đồng bộ token ngay để nhận được thông báo từ lúc này
+          if (switchNotifications != null && switchNotifications.isChecked()) {
+            FcmTokenRepository.syncCurrentToken();
+          }
+
           Toast.makeText(getContext(), "Đã lưu cài đặt thông báo", Toast.LENGTH_SHORT).show();
         })
         .setNegativeButton("Hủy", null)
@@ -224,18 +230,26 @@ public class ProfileFragment extends Fragment {
 
     Log.d(TAG, "User logging out: " + userManager.getUserInfoDebug());
 
-    // Sign out from Firebase + clear local
-    new AuthRepository().logout();
-    userManager.logout();
+    // Gỡ token TRƯỚC khi đăng xuất: sau khi đăng xuất thì rules không cho ghi vào
+    // hồ sơ đó nữa, và người đăng nhập sau trên cùng máy sẽ nhận nhầm thông báo
+    FcmTokenRepository.removeCurrentToken(() -> {
+      if (!isAdded()) {
+        return;
+      }
 
-    // Navigate back to login screen
-    Intent intent = new Intent(getActivity(), LoginActivity.class);
-    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-    startActivity(intent);
+      // Sign out from Firebase + clear local
+      new AuthRepository().logout();
+      userManager.logout();
 
-    if (getActivity() != null) {
-      getActivity().finish();
-    }
+      // Navigate back to login screen
+      Intent intent = new Intent(getActivity(), LoginActivity.class);
+      intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+      startActivity(intent);
+
+      if (getActivity() != null) {
+        getActivity().finish();
+      }
+    });
   }
 
   private void showEditProfileDialog() {

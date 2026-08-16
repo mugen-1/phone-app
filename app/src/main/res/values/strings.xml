@@ -96,6 +96,23 @@
     <string name="image_fullscreen_desc">Ảnh sản phẩm phóng to</string>
     <string name="image_fullscreen_close">Đóng</string>
 
+    <!-- Kênh thông báo -->
+    <string name="channel_orders_name">Trạng thái đơn hàng</string>
+    <string name="channel_orders_desc">Báo khi đơn được xác nhận, đang giao hoặc đã giao</string>
+    <string name="channel_promotions_name">Khuyến mãi</string>
+    <string name="channel_promotions_desc">Mã giảm giá và chương trình ưu đãi</string>
+    <string name="channel_system_name">Hệ thống</string>
+    <string name="channel_system_desc">Thông báo chung của ứng dụng</string>
+
+    <!-- Xin quyền thông báo -->
+    <string name="notif_permission_title">Bật thông báo đơn hàng?</string>
+    <string name="notif_permission_message">Cho phép gửi thông báo để bạn biết ngay khi đơn được xác nhận và đang giao.</string>
+    <string name="notif_permission_allow">Bật thông báo</string>
+    <string name="notif_permission_later">Để sau</string>
+    <string name="notif_permission_settings_title">Thông báo đang bị tắt</string>
+    <string name="notif_permission_settings_message">Bạn đã từ chối quyền thông báo. Mở Cài đặt để bật lại nếu muốn nhận tin về đơn hàng.</string>
+    <string name="notif_permission_open_settings">Mở Cài đặt</string>
+
     <!-- Dashboard doanh thu (Admin) -->
     <string name="dashboard_tab_title">Tổng quan</string>
     <string name="dashboard_range_7">7 ngày</string>

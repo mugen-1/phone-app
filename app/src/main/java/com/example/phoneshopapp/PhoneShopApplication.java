@@ -2,6 +2,7 @@ package com.example.phoneshopapp;
 
 import android.app.Application;
 import android.util.Log;
+import com.example.phoneshopapp.utils.NotificationHelper;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
@@ -31,6 +32,10 @@ public class PhoneShopApplication extends Application {
             firestore.setFirestoreSettings(settings);
             
             Log.d(TAG, "Firestore configured successfully");
+
+            // Tạo sẵn kênh thông báo, phải có trước khi bắn notification đầu tiên
+            NotificationHelper.createChannels(this);
+            Log.d(TAG, "Notification channels created");
             
         } catch (Exception e) {
             Log.e(TAG, "Failed to initialize Firebase", e);

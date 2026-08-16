@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.textfield.TextInputEditText;
 import com.example.phoneshopapp.data.auth.AuthRepository;
+import com.example.phoneshopapp.data.notification.FcmTokenRepository;
 import com.google.firebase.auth.FirebaseUser;
 
 public class LoginActivity extends AppCompatActivity {
@@ -263,6 +264,10 @@ public class LoginActivity extends AppCompatActivity {
     Toast.makeText(this, "Đăng nhập thành công", Toast.LENGTH_SHORT).show();
 
     Log.d(TAG, "Login successful: " + userManager.getUserInfoDebug());
+
+    // onNewToken() chỉ chạy khi Firebase cấp token mới, nên đăng nhập trên thiết bị
+    // cũ sẽ không ghi được token nào. Đồng bộ tay ở đây cho chắc.
+    FcmTokenRepository.syncCurrentToken();
 
     startActivity(new Intent(LoginActivity.this, MainActivity.class));
     finish();

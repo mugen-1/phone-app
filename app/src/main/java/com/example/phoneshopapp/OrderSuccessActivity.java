@@ -4,7 +4,11 @@ import com.example.phoneshopapp.utils.CurrencyUtils;
 
 import android.content.Intent;
 import android.os.Bundle;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import com.example.phoneshopapp.data.notification.FcmTokenRepository;
+import com.example.phoneshopapp.utils.NotificationPermissionHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textview.MaterialTextView;
 
@@ -19,15 +23,29 @@ public class OrderSuccessActivity extends AppCompatActivity {
     private String orderId;
     private long totalAmount;
 
+    /** Đăng ký sẵn trước khi Activity STARTED, không đăng ký được lúc bấm nút. */
+    private ActivityResultLauncher<String> notificationPermissionLauncher;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_order_success);
 
+        notificationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                granted -> NotificationPermissionHelper.onPermissionResult(
+                        this, granted,
+                        // Được đồng ý thì lưu token ngay để nhận thông báo từ lần này
+                        FcmTokenRepository::syncCurrentToken));
+
         initViews();
         getIntentData();
         setupClickListeners();
         displayOrderInfo();
+
+        // Hỏi quyền đúng lúc: vừa đặt hàng xong nên giá trị của thông báo đã rõ,
+        // tỷ lệ đồng ý cao hơn nhiều so với hỏi ngay khi mở app
+        NotificationPermissionHelper.requestIfNeeded(this, notificationPermissionLauncher);
     }
 
     private void initViews() {

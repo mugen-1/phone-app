@@ -330,6 +330,16 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
+    // users/{uid}/fcmTokens — TOKEN THIẾT BỊ NHẬN THÔNG BÁO
+    // -------------------------------------------------------------------------
+    // match /users/{uid} ở trên KHÔNG phủ sub-collection, phải khai riêng nếu
+    // không sẽ bị quy tắc chặn mặc định ở cuối file từ chối.
+    // Chỉ chính chủ đọc/ghi token của mình. Mỗi thiết bị một document.
+    match /users/{uid}/fcmTokens/{token} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // -------------------------------------------------------------------------
     // CHẶN MẶC ĐỊNH — mọi collection không khai báo ở trên đều bị từ chối.
     // Bao gồm cả collection rác "test" đã gỡ tham chiếu khỏi code.
     // -------------------------------------------------------------------------
