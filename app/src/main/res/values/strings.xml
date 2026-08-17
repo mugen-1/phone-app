@@ -113,6 +113,20 @@
     <string name="notif_permission_settings_message">Bạn đã từ chối quyền thông báo. Mở Cài đặt để bật lại nếu muốn nhận tin về đơn hàng.</string>
     <string name="notif_permission_open_settings">Mở Cài đặt</string>
 
+    <!-- Thông báo đổi trạng thái đơn -->
+    <string name="notif_order_title">Cập nhật đơn hàng</string>
+    <string name="notif_order_confirmed">Đơn #%1$s đã được xác nhận</string>
+    <string name="notif_order_shipping">Đơn #%1$s đang được giao</string>
+    <string name="notif_order_delivered">Đơn #%1$s đã giao thành công. Đánh giá sản phẩm nhé!</string>
+    <string name="notif_order_cancelled">Đơn #%1$s đã bị huỷ</string>
+
+    <!-- Hướng dẫn gửi thông báo khuyến mãi (Admin) -->
+    <string name="admin_promo_title">Gửi thông báo khuyến mãi</string>
+    <string name="admin_promo_message">App không gửi khuyến mãi hàng loạt tự động, vì việc đó cần Cloud Functions (phải nâng Blaze, tốn phí).\n\nThay vào đó hãy gửi tay qua Firebase Console → Messaging → Notification composer. Cách này miễn phí và không giới hạn số lượt gửi.</string>
+    <string name="admin_promo_open_console">Mở Firebase Console</string>
+    <string name="admin_promo_close">Đóng</string>
+    <string name="admin_promo_no_browser">Không tìm thấy trình duyệt để mở Firebase Console</string>
+
     <!-- Dashboard doanh thu (Admin) -->
     <string name="dashboard_tab_title">Tổng quan</string>
     <string name="dashboard_range_7">7 ngày</string>

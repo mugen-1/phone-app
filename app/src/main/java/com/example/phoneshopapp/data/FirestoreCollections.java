@@ -55,6 +55,16 @@ public final class FirestoreCollections {
     /** Cấu hình chung của shop: phí ship, tài khoản nhận tiền... */
     public static final String CONFIG = "config";
 
+    /**
+     * Bản sao các thông báo đã bắn, để dựng trung tâm thông báo in-app.
+     *
+     * <p>
+     * Client tự ghi vào đây (xem {@code OrderStatusNotifier}) vì project không
+     * dùng Cloud Functions — không có tầng server nào ghi hộ.
+     * </p>
+     */
+    public static final String NOTIFICATIONS = "notifications";
+
     private FirestoreCollections() {
         // Lớp hằng số, không cho khởi tạo
     }

@@ -24,6 +24,7 @@ import com.example.phoneshopapp.R;
 import com.example.phoneshopapp.databinding.FragmentProfileBinding;
 import com.example.phoneshopapp.data.auth.AuthRepository;
 import com.example.phoneshopapp.data.notification.FcmTokenRepository;
+import com.example.phoneshopapp.data.notification.OrderStatusNotifier;
 import com.example.phoneshopapp.utils.PreferencesManager;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -240,6 +241,9 @@ public class ProfileFragment extends Fragment {
       // Sign out from Firebase + clear local
       new AuthRepository().logout();
       userManager.logout();
+
+      // Dọn trạng thái đơn đã ghi nhận, tránh file prefs phình theo từng lần đăng nhập
+      OrderStatusNotifier.clear(requireContext());
 
       // Navigate back to login screen
       Intent intent = new Intent(getActivity(), LoginActivity.class);

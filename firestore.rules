@@ -340,6 +340,25 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
+    // notifications — BẢN SAO THÔNG BÁO ĐÃ BẮN
+    // -------------------------------------------------------------------------
+    // Client TỰ ghi vào đây (OrderStatusNotifier), vì không có Cloud Function nào
+    // ghi hộ. Người dùng chỉ đọc/ghi bản ghi mang userId của chính mình.
+    //
+    // Chấp nhận rủi ro: user tự tạo được thông báo giả cho chính mình. Vô hại vì
+    // dữ liệu chỉ hiển thị lại cho đúng người đó, không tác động đơn hàng hay kho.
+    // Muốn chặn hẳn thì phải có tầng server, tức Blaze plan.
+    match /notifications/{notificationId} {
+      allow read, delete: if existingBelongsToUser();
+      allow create: if incomingBelongsToUser();
+
+      // Sửa thì chỉ cho đổi cờ đã đọc, không cho viết lại nội dung thông báo cũ
+      allow update: if existingBelongsToUser()
+        && incomingBelongsToUser()
+        && onlyTouches(['isRead']);
+    }
+
+    // -------------------------------------------------------------------------
     // CHẶN MẶC ĐỊNH — mọi collection không khai báo ở trên đều bị từ chối.
     // Bao gồm cả collection rác "test" đã gỡ tham chiếu khỏi code.
     // -------------------------------------------------------------------------

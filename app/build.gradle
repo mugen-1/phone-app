@@ -57,7 +57,10 @@ dependencies {
     implementation libs.lifecycle.viewmodel.ktx
     implementation libs.navigation.fragment
     implementation libs.navigation.ui
-    
+
+    // WorkManager: chạy định kỳ tại máy để theo dõi đơn, thay cho Firestore trigger
+    implementation libs.work.runtime
+
     // SwipeRefreshLayout for pull-to-refresh functionality
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     

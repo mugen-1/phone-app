@@ -3,6 +3,7 @@ package com.example.phoneshopapp;
 import android.app.Application;
 import android.util.Log;
 import com.example.phoneshopapp.utils.NotificationHelper;
+import com.example.phoneshopapp.workers.OrderStatusWorker;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
@@ -36,7 +37,11 @@ public class PhoneShopApplication extends Application {
             // Tạo sẵn kênh thông báo, phải có trước khi bắn notification đầu tiên
             NotificationHelper.createChannels(this);
             Log.d(TAG, "Notification channels created");
-            
+
+            // Theo dõi đơn hàng chạy nền, thay cho Firestore trigger (cần Blaze)
+            OrderStatusWorker.schedule(this);
+            Log.d(TAG, "Order status worker scheduled");
+
         } catch (Exception e) {
             Log.e(TAG, "Failed to initialize Firebase", e);
         }

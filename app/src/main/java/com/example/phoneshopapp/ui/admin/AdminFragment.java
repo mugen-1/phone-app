@@ -1,5 +1,8 @@
 package com.example.phoneshopapp.ui.admin;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -8,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
@@ -26,6 +30,17 @@ public class AdminFragment extends Fragment {
 
   /** Vị trí tab Kho trong ViewPager, dùng để gắn badge. */
   private static final int STOCK_TAB_INDEX = 3;
+
+  /**
+   * Notification composer trên Firebase Console.
+   *
+   * <p>
+   * Dùng {@code _} thay cho mã project để không phải nhúng mã đó vào source —
+   * Console tự chuyển hướng sang project đang đăng nhập.
+   * </p>
+   */
+  private static final String FIREBASE_CONSOLE_MESSAGING_URL =
+      "https://console.firebase.google.com/project/_/notification";
 
   private TabLayout tabLayout;
   private ViewPager2 viewPager;
@@ -66,8 +81,44 @@ public class AdminFragment extends Fragment {
         }).attach();
 
     setupHealthCheckTrigger(root);
+    setupPromoGuide(root);
 
     return root;
+  }
+
+  /**
+   * Hướng dẫn admin tự gửi thông báo khuyến mãi qua Firebase Console.
+   *
+   * <p>
+   * Gửi hàng loạt tới nhiều thiết bị bắt buộc phải có tầng server gọi FCM Admin
+   * SDK, tức Cloud Functions, tức Blaze plan. Project giữ Spark nên không viết
+   * chức năng gửi trong app; đổi lại Notification composer trên Console gửi tay
+   * được miễn phí và không giới hạn.
+   * </p>
+   */
+  private void setupPromoGuide(View root) {
+    View button = root.findViewById(R.id.btnPromoGuide);
+    if (button == null) {
+      return;
+    }
+
+    button.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+        .setTitle(R.string.admin_promo_title)
+        .setMessage(R.string.admin_promo_message)
+        .setPositiveButton(R.string.admin_promo_open_console, (d, w) -> openConsole())
+        .setNegativeButton(R.string.admin_promo_close, null)
+        .show());
+  }
+
+  /** Mở Notification composer trên trình duyệt ngoài. */
+  private void openConsole() {
+    try {
+      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(FIREBASE_CONSOLE_MESSAGING_URL)));
+    } catch (ActivityNotFoundException e) {
+      // Máy ảo dựng tối giản có thể không cài trình duyệt nào
+      Log.w(TAG, "Khong mo duoc Firebase Console", e);
+      Toast.makeText(getContext(), R.string.admin_promo_no_browser, Toast.LENGTH_LONG).show();
+    }
   }
 
   /**

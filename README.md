@@ -145,6 +145,30 @@ Nhưng vì client tự trừ kho và tự cộng lượt voucher, những chỗ 
 
 Phần **chặn oversell vẫn chắc**: client SDK có transaction thật, hai người đặt cùng lúc thì một người bị `ABORTED` và phải thử lại.
 
+### Thông báo đơn hàng chạy bằng WorkManager, không dùng Firestore trigger
+
+Cách làm thông thường là một Cloud Function `onDocumentUpdated` bám vào `orders`: admin đổi trạng thái, function bắn FCM tới thiết bị của khách. Trigger là Cloud Function nên bắt buộc Blaze plan — project giữ Spark nên không dùng được.
+
+Thay bằng hai đường, cả hai đều chạy trên chính thiết bị và đều đi qua `OrderStatusNotifier`:
+
+| Đường | Khi nào | Độ trễ |
+|---|---|---|
+| `OrderStatusWatcher` — snapshot listener gắn trong `MainActivity` | App đang mở | Tức thì |
+| `OrderStatusWorker` — `PeriodicWorkRequest` | App đóng hoặc chạy nền | Tối đa ~15 phút |
+
+Thiết bị định kỳ đọc 20 đơn gần nhất của mình, so với trạng thái đã ghi trong SharedPreferences `order_status_seen`, khác thì bắn local notification. Người dùng nhìn thấy y hệt push thật.
+
+**Hạn chế, chấp nhận có chủ ý:**
+
+- **Trễ tới 15 phút khi app đóng.** 15 phút là chu kỳ ngắn nhất Android cho phép với `PeriodicWorkRequest`, và hệ thống còn được hoãn thêm nếu máy đang tiết kiệm pin hoặc ở Doze. Đây là đánh đổi để không tốn phí hạ tầng.
+- **Máy tắt nguồn thì không có thông báo nào.** Không có server đẩy xuống, không chạy thì không biết.
+- **Tốn thêm lượt đọc Firestore.** Mỗi lần quét là tối đa 20 lượt đọc cho mỗi thiết bị đang đăng nhập. Với quy mô đồ án thì còn rất xa hạn mức 50k lượt đọc/ngày của Spark.
+- **`notifications` do client tự ghi**, nên user tự tạo được thông báo giả cho chính mình. Vô hại vì dữ liệu chỉ hiển thị lại cho đúng người đó.
+
+Lần chạy đầu tiên của mỗi user chỉ ghi nhận hiện trạng mà **không** bắn gì — nếu không, người vừa cài lại app sẽ ăn một loạt thông báo cho các đơn họ đã biết từ lâu.
+
+**Thông báo khuyến mãi hàng loạt** không viết trong app, vì gửi tới nhiều thiết bị cần server gọi FCM Admin SDK. Admin gửi tay qua Firebase Console → Messaging → Notification composer (miễn phí, không giới hạn); nút mở thẳng Console nằm ở góc phải tiêu đề màn Admin.
+
 ### Cách bật lại Cloud Functions
 
 1. Nâng project lên Blaze plan.

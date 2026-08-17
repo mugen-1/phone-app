@@ -11,9 +11,11 @@ import androidx.navigation.Navigation;
 import androidx.navigation.ui.NavigationUI;
 
 import com.example.phoneshopapp.data.cart.CartManager;
+import com.example.phoneshopapp.data.notification.OrderStatusWatcher;
 import com.example.phoneshopapp.databinding.ActivityMainBinding;
 import com.example.phoneshopapp.utils.AuthDebugHelper;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.List;
 
@@ -23,6 +25,9 @@ public class MainActivity extends AppCompatActivity implements CartManager.CartU
     private ActivityMainBinding binding;
     private ProductManager productManager;
     private CartManager cartManager;
+
+    /** Lắng nghe đơn đổi trạng thái khi app đang mở. Phải gỡ trong onDestroy. */
+    private ListenerRegistration orderStatusListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +59,9 @@ public class MainActivity extends AppCompatActivity implements CartManager.CartU
 
         // Initialize cart badge
         updateCartBadge();
+
+        // Đường nhanh báo đổi trạng thái đơn, không phải đợi worker 15 phút
+        orderStatusListener = OrderStatusWatcher.start(this);
     }
 
     private void setupCartNavigation(NavController navController) {
@@ -90,6 +98,12 @@ public class MainActivity extends AppCompatActivity implements CartManager.CartU
         super.onDestroy();
         if (cartManager != null) {
             cartManager.removeCartUpdateListener(this);
+        }
+
+        // Không gỡ thì Firestore giữ tham chiếu tới Activity và rò rỉ bộ nhớ
+        if (orderStatusListener != null) {
+            orderStatusListener.remove();
+            orderStatusListener = null;
         }
     }
 
