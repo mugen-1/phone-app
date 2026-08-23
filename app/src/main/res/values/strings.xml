@@ -120,6 +120,20 @@
     <string name="notif_order_delivered">Đơn #%1$s đã giao thành công. Đánh giá sản phẩm nhé!</string>
     <string name="notif_order_cancelled">Đơn #%1$s đã bị huỷ</string>
 
+    <!-- Trung tâm thông báo -->
+    <string name="notification_center_title">Thông báo</string>
+    <string name="notification_mark_all_read">Đánh dấu tất cả đã đọc</string>
+    <string name="notification_empty_title">Chưa có thông báo nào</string>
+    <string name="notification_empty_message">Thông báo về đơn hàng của bạn sẽ xuất hiện ở đây.</string>
+    <string name="notification_load_error">Không tải được thông báo. Kiểm tra kết nối mạng rồi thử lại.</string>
+    <string name="notification_mark_all_error">Không đánh dấu được, vui lòng thử lại</string>
+    <string name="notification_deleted">Đã xoá thông báo</string>
+    <string name="notification_undo">Hoàn tác</string>
+
+    <!-- Timeline trạng thái đơn -->
+    <string name="order_timeline_title">Hành trình đơn hàng</string>
+    <string name="order_deeplink_label">Chi tiết đơn hàng</string>
+
     <!-- Hướng dẫn gửi thông báo khuyến mãi (Admin) -->
     <string name="admin_promo_title">Gửi thông báo khuyến mãi</string>
     <string name="admin_promo_message">App không gửi khuyến mãi hàng loạt tự động, vì việc đó cần Cloud Functions (phải nâng Blaze, tốn phí).\n\nThay vào đó hãy gửi tay qua Firebase Console → Messaging → Notification composer. Cách này miễn phí và không giới hạn số lượt gửi.</string>

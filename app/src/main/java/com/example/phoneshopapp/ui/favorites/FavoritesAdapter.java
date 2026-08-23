@@ -23,7 +23,8 @@ import java.util.List;
  * Adapter for displaying favorite items in RecyclerView
  * Supports click to view details and remove from favorites
  */
-public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.ViewHolder> {
+public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.ViewHolder>
+        implements SwipeToDeleteCallback.SwipeableAdapter {
 
     private List<FavoriteItem> items;
     private Context context;

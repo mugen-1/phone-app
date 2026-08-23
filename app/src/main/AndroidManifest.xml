@@ -50,10 +50,29 @@
             android:exported="false"
             android:parentActivityName=".MainActivity">
         </activity>
+        <!-- exported="true" là bắt buộc để intent-filter deep link nhận được
+             intent từ ngoài. Rủi ro nhỏ và có kiểm soát: app khác mở được màn này
+             với mã đơn bất kỳ, nhưng dữ liệu vẫn do Firestore rules canh — không
+             phải chủ đơn thì chỉ nhận về màn báo lỗi, không đọc được gì. -->
         <activity
             android:name=".OrderDetailActivity"
-            android:exported="false"
+            android:exported="true"
             android:parentActivityName=".MyOrdersActivity">
+            <intent-filter android:label="@string/order_deeplink_label">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- phoneshop://order/<orderId> -->
+                <data
+                    android:scheme="phoneshop"
+                    android:host="order" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.notification.NotificationCenterActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity">
         </activity>
         <activity
             android:name=".ManageAddressesActivity"

@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.app.TaskStackBuilder;
 import androidx.core.content.ContextCompat;
 
 import com.example.phoneshopapp.OrderDetailActivity;
@@ -106,13 +107,15 @@ public final class NotificationHelper {
         if (orderId != null && !orderId.trim().isEmpty()) {
             Intent intent = new Intent(context, OrderDetailActivity.class);
             intent.putExtra("order_id", orderId);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
-            contentIntent = PendingIntent.getActivity(
-                    context,
-                    orderId.hashCode(),
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            // Dựng sẵn ngăn xếp cha (khai bằng parentActivityName trong manifest)
+            // thay vì mở một task trống: bấm Back từ thông báo sẽ lùi về danh sách
+            // đơn trong app, chứ không thoát thẳng ra ngoài màn hình chính.
+            contentIntent = TaskStackBuilder.create(context)
+                    .addNextIntentWithParentStack(intent)
+                    .getPendingIntent(
+                            orderId.hashCode(),
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         }
 
         // Mỗi đơn một id riêng để thông báo của đơn này không đè lên đơn khác

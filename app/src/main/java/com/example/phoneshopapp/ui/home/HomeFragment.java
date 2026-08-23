@@ -31,8 +31,11 @@ import android.content.Intent;
 import android.widget.ImageView;
 import android.graphics.PorterDuff;
 
+import com.example.phoneshopapp.data.notification.NotificationRepository;
 import com.example.phoneshopapp.databinding.FragmentHomeBinding;
 import com.example.phoneshopapp.models.Banner;
+import com.example.phoneshopapp.ui.notification.NotificationCenterActivity;
+import com.google.firebase.firestore.ListenerRegistration;
 import androidx.navigation.Navigation;
 
 import java.util.ArrayList;
@@ -55,6 +58,15 @@ public class HomeFragment extends Fragment {
     private Runnable bannerRunnable;
     private int currentBannerPosition = 0;
 
+    /** Quá số này thì badge hiện "99+" thay vì tràn ra ngoài icon. */
+    private static final int MAX_BADGE_COUNT = 99;
+    private static final String MAX_BADGE_LABEL = "99+";
+
+    private final NotificationRepository notificationRepository = new NotificationRepository();
+
+    /** Theo dõi số thông báo chưa đọc. Phải gỡ trong onDestroyView. */
+    private ListenerRegistration unreadCountListener;
+
     public View onCreateView(@NonNull LayoutInflater inflater,
             ViewGroup container, Bundle savedInstanceState) {
 
@@ -74,7 +86,8 @@ public class HomeFragment extends Fragment {
     private void setupUI() {
         View root = binding.getRoot();
         setupBannerSlider(root);
-        
+        setupNotificationBell();
+
         binding.homeSearchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
@@ -251,7 +264,44 @@ public class HomeFragment extends Fragment {
         super.onDestroyView();
         Log.d(TAG, "🗑️ Fragment destroyed");
         stopAutoScroll();
+
+        // Không gỡ thì Firestore giữ tham chiếu tới binding đã huỷ và gây rò rỉ
+        if (unreadCountListener != null) {
+            unreadCountListener.remove();
+            unreadCountListener = null;
+        }
+
         binding = null;
+    }
+
+    /**
+     * Chuông thông báo kèm số chưa đọc, cập nhật theo thời gian thực.
+     *
+     * <p>
+     * Số chưa đọc phải đổi ngay khi người dùng đọc thông báo ở màn khác hoặc khi
+     * có đơn đổi trạng thái, nên dùng snapshot listener chứ không đọc một lần
+     * trong {@code onResume()}.
+     * </p>
+     */
+    private void setupNotificationBell() {
+        binding.btnNotifications.setOnClickListener(v ->
+                startActivity(new Intent(getActivity(), NotificationCenterActivity.class)));
+
+        unreadCountListener = notificationRepository.listenUnreadCount(count -> {
+            // Listener vẫn có thể bắn về sau khi view đã huỷ
+            if (binding == null) {
+                return;
+            }
+
+            if (count <= 0) {
+                binding.textNotificationBadge.setVisibility(View.GONE);
+                return;
+            }
+
+            binding.textNotificationBadge.setVisibility(View.VISIBLE);
+            binding.textNotificationBadge.setText(
+                    count > MAX_BADGE_COUNT ? MAX_BADGE_LABEL : String.valueOf(count));
+        });
     }
 
     // Method để refresh data

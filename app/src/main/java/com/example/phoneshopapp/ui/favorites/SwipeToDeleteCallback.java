@@ -16,14 +16,26 @@ import com.example.phoneshopapp.R;
 /**
  * Swipe-to-delete callback for favorites RecyclerView
  * Allows users to swipe left to remove items from favorites
+ *
+ * <p>
+ * Trung tâm thông báo (phase 4.3) dùng lại y nguyên hiệu ứng vuốt này, nên chỗ
+ * gọi ngược về adapter đi qua {@link SwipeableAdapter} thay vì gọi thẳng
+ * {@code FavoritesAdapter}. Lớp vẫn nằm nguyên trong package favorites để khỏi
+ * đụng vào các chỗ đang import.
+ * </p>
  */
 public class SwipeToDeleteCallback extends ItemTouchHelper.SimpleCallback {
 
-    private FavoritesAdapter adapter;
+    /** Adapter nào xoá được item theo vị trí thì gắn được hiệu ứng vuốt này. */
+    public interface SwipeableAdapter {
+        void removeItem(int position);
+    }
+
+    private final SwipeableAdapter adapter;
     private Drawable deleteIcon;
     private final ColorDrawable background;
 
-    public SwipeToDeleteCallback(FavoritesAdapter adapter) {
+    public SwipeToDeleteCallback(SwipeableAdapter adapter) {
         super(0, ItemTouchHelper.LEFT);
         this.adapter = adapter;
         this.background = new ColorDrawable(Color.parseColor("#F44336")); // error_color

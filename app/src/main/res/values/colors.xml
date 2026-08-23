@@ -49,6 +49,10 @@
     <color name="status_cancelled">#F44336</color>
     <color name="status_cancelled_bg">#FFEBEE</color>
     
+    <!-- Nền dòng thông báo chưa đọc. Xanh rất nhạt, đủ để phân biệt với nền
+         trắng của dòng đã đọc mà không làm chữ khó đọc. -->
+    <color name="notification_unread_bg">#EFF6EF</color>
+
     <!-- Success/Error Colors -->
     <color name="success_color">#4CAF50</color>
     <color name="error_color">#F44336</color>

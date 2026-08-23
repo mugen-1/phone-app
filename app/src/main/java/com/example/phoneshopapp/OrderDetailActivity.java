@@ -3,6 +3,7 @@ package com.example.phoneshopapp;
 import com.example.phoneshopapp.utils.CurrencyUtils;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -18,6 +19,7 @@ import com.example.phoneshopapp.models.*;
 import com.example.phoneshopapp.repositories.callbacks.OrderCallback;
 import com.example.phoneshopapp.repositories.callbacks.OrderCreationCallback;
 import com.example.phoneshopapp.repositories.callbacks.UpdateCallback;
+import com.example.phoneshopapp.ui.order.OrderTimelineAdapter;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textview.MaterialTextView;
@@ -40,7 +42,11 @@ public class OrderDetailActivity extends AppCompatActivity {
     private MaterialTextView textPaymentMethod, textPaymentStatus;
     private MaterialButton btnCancelOrder, btnReorder;
 
+    private RecyclerView recyclerOrderTimeline;
+    private View cardOrderTimeline;
+
     private OrderItemsAdapter orderItemsAdapter;
+    private OrderTimelineAdapter orderTimelineAdapter;
     private String orderId;
     private Order currentOrder;
     private OrderManager orderManager;
@@ -69,6 +75,8 @@ public class OrderDetailActivity extends AppCompatActivity {
         textOrderDate = findViewById(R.id.textOrderDate);
         textOrderStatus = findViewById(R.id.textOrderStatus);
         recyclerViewOrderItems = findViewById(R.id.recyclerViewOrderItems);
+        recyclerOrderTimeline = findViewById(R.id.recyclerOrderTimeline);
+        cardOrderTimeline = findViewById(R.id.cardOrderTimeline);
         textRecipientName = findViewById(R.id.textRecipientName);
         textRecipientPhone = findViewById(R.id.textRecipientPhone);
         textShippingAddress = findViewById(R.id.textShippingAddress);
@@ -95,6 +103,10 @@ public class OrderDetailActivity extends AppCompatActivity {
         orderItemsAdapter = new OrderItemsAdapter();
         recyclerViewOrderItems.setLayoutManager(new LinearLayoutManager(this));
         recyclerViewOrderItems.setAdapter(orderItemsAdapter);
+
+        orderTimelineAdapter = new OrderTimelineAdapter();
+        recyclerOrderTimeline.setLayoutManager(new LinearLayoutManager(this));
+        recyclerOrderTimeline.setAdapter(orderTimelineAdapter);
     }
 
     private void setupClickListeners() {
@@ -108,8 +120,24 @@ public class OrderDetailActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Lấy mã đơn từ intent.
+     *
+     * <p>
+     * Hai đường vào: mở từ trong app thì mã nằm ở extra {@code order_id}; mở từ
+     * deep link {@code phoneshop://order/<orderId>} thì phải bóc từ đường dẫn.
+     * </p>
+     */
     private void getIntentData() {
         orderId = getIntent().getStringExtra("order_id");
+        if (orderId != null && !orderId.trim().isEmpty()) {
+            return;
+        }
+
+        Uri data = getIntent().getData();
+        if (data != null) {
+            orderId = data.getLastPathSegment();
+        }
     }
 
     private void loadOrderDetail() {
@@ -203,8 +231,31 @@ public class OrderDetailActivity extends AppCompatActivity {
             textPaymentStatus.setText(payment.getStatusDisplayName());
         }
 
+        // Timeline trạng thái
+        displayTimeline(order);
+
         // Action buttons visibility
         updateActionButtons(order.getOrderStatus());
+    }
+
+    /**
+     * Vẽ timeline trạng thái đơn.
+     *
+     * <p>
+     * Đơn cũ tạo trước khi có {@code statusHistory} thì không vẽ được mốc nào,
+     * ẩn hẳn thẻ đi thay vì để một khung trống.
+     * </p>
+     */
+    private void displayTimeline(Order order) {
+        if (order.getOrderStatus() == null) {
+            cardOrderTimeline.setVisibility(View.GONE);
+            return;
+        }
+
+        orderTimelineAdapter.setOrder(order.getStatusHistory(), order.getOrderStatus());
+
+        boolean hasSteps = orderTimelineAdapter.getItemCount() > 0;
+        cardOrderTimeline.setVisibility(hasSteps ? View.VISIBLE : View.GONE);
     }
 
     private void setStatusColor(MaterialTextView textView, OrderStatus status) {

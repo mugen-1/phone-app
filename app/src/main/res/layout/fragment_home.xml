@@ -31,7 +31,41 @@
                 android:textStyle="bold"
                 android:textColor="@color/text_primary" />
 
+            <!-- Chuông thông báo. Badge chồng lên góc trên phải của icon, nên
+                 phải bọc FrameLayout thay vì đặt cạnh nhau theo hàng ngang. -->
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp">
 
+                <ImageView
+                    android:id="@+id/btnNotifications"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_notifications_black_24dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/notification_center_title" />
+
+                <TextView
+                    android:id="@+id/textNotificationBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginEnd="2dp"
+                    android:minWidth="18dp"
+                    android:gravity="center"
+                    android:paddingStart="5dp"
+                    android:paddingEnd="5dp"
+                    android:paddingTop="1dp"
+                    android:paddingBottom="1dp"
+                    android:background="@drawable/bg_badge_count"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+            </FrameLayout>
 
         </LinearLayout>
 
