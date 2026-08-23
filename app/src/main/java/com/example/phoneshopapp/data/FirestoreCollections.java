@@ -65,6 +65,16 @@ public final class FirestoreCollections {
      */
     public static final String NOTIFICATIONS = "notifications";
 
+    /**
+     * Nhật ký từng lượt trả tiền cho đơn.
+     *
+     * <p>
+     * Mỗi lần trả là một document, kể cả lượt hỏng rồi trả lại — để admin đối
+     * chiếu sao kê ngân hàng còn lần ra được khoản nào ứng với lượt nào.
+     * </p>
+     */
+    public static final String PAYMENT_TRANSACTIONS = "payment_transactions";
+
     private FirestoreCollections() {
         // Lớp hằng số, không cho khởi tạo
     }

@@ -16,6 +16,31 @@ import java.util.Random;
  * Singleton class xử lý thanh toán giả lập
  * Mock payment processing for learning purposes
  */
+/**
+ * CẢNH BÁO — LỚP NÀY HIỆN KHÔNG CÓ AI GỌI, VÀ ĐANG SAI THIẾT KẾ.
+ *
+ * <p>
+ * Luồng đặt hàng thật đi qua {@code OrderServiceProvider} →
+ * {@code LocalOrderService}. Lớp này còn sót lại từ bản dựng đầu, giữ để phase
+ * 5.3 viết lại chứ không phải để dùng ngay.
+ * </p>
+ *
+ * <p>
+ * <b>Sai ở đâu:</b> {@code processBankTransfer()} và {@code processEWalletPayment()}
+ * tung đồng xu {@code random.nextFloat() < 0.9f} rồi gán thẳng
+ * {@code setStatus(PAID)}, tức đơn chuyển khoản nhảy từ {@code UNPAID} sang
+ * {@code PAID} mà bỏ qua {@code PENDING} và bỏ qua luôn khâu admin đối chiếu sao
+ * kê. Nối lớp này vào luồng thật là vô hiệu hoá toàn bộ thiết kế đối chiếu của
+ * phase 5.4.
+ * </p>
+ *
+ * <p>
+ * <b>Khi viết lại ở phase 5.3:</b> bỏ hết {@code setStatus()} trần, chuyển sang
+ * {@code PaymentInfo.transitionTo()} — hàm đó hỏi
+ * {@code PaymentStateMachine} nên sẽ tự ném lỗi nếu đơn không phải COD mà đòi đi
+ * tắt sang {@code PAID}.
+ * </p>
+ */
 public class PaymentManager {
     private static final String TAG = "PaymentManager";
     
@@ -55,7 +80,10 @@ public class PaymentManager {
                 
                 // COD is always successful (no actual payment processing)
                 PaymentInfo updatedPaymentInfo = order.getPaymentInfo();
-                updatedPaymentInfo.setStatus(PaymentStatus.PENDING); // COD remains pending until delivery
+                // COD chưa thu được đồng nào lúc đặt, tiền về khi shipper giao xong.
+                // Giữ UNPAID chứ không PENDING: PENDING nghĩa là đã có lượt chuyển
+                // khoản đang chờ admin đối chiếu, COD thì không có lượt nào cả.
+                updatedPaymentInfo.setStatus(PaymentStatus.UNPAID);
                 updatedPaymentInfo.setTransactionId("COD_" + order.getOrderId());
                 
                 Log.d(TAG, "COD payment processed successfully");

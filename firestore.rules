@@ -359,6 +359,37 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
+    // payment_transactions — NHẬT KÝ TỪNG LƯỢT TRẢ TIỀN
+    // -------------------------------------------------------------------------
+    // User: đọc lượt trả của chính mình, và tạo được lượt mới nhưng BẮT BUỘC ở
+    // trạng thái PENDING — không ai tự khai mình đã trả tiền rồi.
+    // Chốt trạng thái sang PAID/FAILED chỉ admin làm được, sau khi đối chiếu sao kê.
+    //
+    // Số tiền cũng bị khoá sau khi tạo: cho user sửa amountVnd thì họ chuyển 10k
+    // rồi tự sửa thành 10 triệu, admin nhìn vào bản ghi sẽ duyệt nhầm.
+    //
+    // CHÚ Ý: collection này dùng field `uid` chứ không phải `userId` như các
+    // collection khác, nên KHÔNG dùng lại existingBelongsToUser() được — hàm đó
+    // đọc resource.data.userId, ở đây luôn null và mọi lượt đọc sẽ bị từ chối.
+    match /payment_transactions/{txId} {
+      allow read: if (isSignedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'PENDING'
+        && request.resource.data.amountVnd is int
+        && request.resource.data.amountVnd > 0
+        && request.resource.data.confirmedByAdminUid == null;
+
+      // Chỉ admin chốt trạng thái, và không được sửa lại số tiền hay chủ giao dịch
+      allow update: if isAdmin()
+        && onlyTouches(['status', 'note', 'confirmedByAdminUid', 'confirmedAt']);
+
+      // Không xoá dấu vết thu chi, kể cả admin
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
     // CHẶN MẶC ĐỊNH — mọi collection không khai báo ở trên đều bị từ chối.
     // Bao gồm cả collection rác "test" đã gỡ tham chiếu khỏi code.
     // -------------------------------------------------------------------------

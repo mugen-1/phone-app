@@ -393,11 +393,15 @@ public class LocalOrderService implements OrderService {
 
         Map<String, Object> paymentInfo = new HashMap<>();
         paymentInfo.put("method", request.getPaymentMethod());
-        // models/PaymentStatus.java hiện chỉ có PENDING/PAID/FAILED.
-        // Phase 5.1 sẽ mở rộng thêm UNPAID và đổi giá trị này.
-        paymentInfo.put("status", "PENDING");
+        // UNPAID: đơn vừa tạo là chưa trả gì cả. PENDING dành cho lúc đã khởi tạo
+        // giao dịch và đang chờ admin đối chiếu sao kê.
+        paymentInfo.put("status", "UNPAID");
         paymentInfo.put("paidAt", null);
         paymentInfo.put("transactionId", null);
+        paymentInfo.put("transactionRef", null);
+        paymentInfo.put("confirmedByAdminUid", null);
+        paymentInfo.put("note", null);
+        paymentInfo.put("proofImageUrl", null);
 
         Map<String, Object> firstStatus = new HashMap<>();
         firstStatus.put("status", "PENDING");

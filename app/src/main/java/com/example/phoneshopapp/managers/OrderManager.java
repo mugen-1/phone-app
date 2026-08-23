@@ -91,7 +91,8 @@ public class OrderManager {
         // Create payment info
         PaymentInfo paymentInfo = new PaymentInfo();
         paymentInfo.setMethod(paymentMethod);
-        paymentInfo.setStatus(PaymentStatus.PENDING);
+        // Đơn vừa tạo là chưa trả gì, không phải đang chờ xác nhận
+        paymentInfo.setStatus(PaymentStatus.UNPAID);
         paymentInfo.setPaidAt(null);
         
         // Set customer note
@@ -282,7 +283,8 @@ public class OrderManager {
         // Set new payment info
         PaymentInfo newPaymentInfo = new PaymentInfo();
         newPaymentInfo.setMethod(originalOrder.getPaymentInfo().getMethod());
-        newPaymentInfo.setStatus(PaymentStatus.PENDING);
+        // Đặt lại đơn là một đơn mới hoàn toàn, tiền của đơn cũ không tính sang
+        newPaymentInfo.setStatus(PaymentStatus.UNPAID);
         newOrder.setPaymentInfo(newPaymentInfo);
         
         newOrder.setOrderStatus(OrderStatus.PENDING);

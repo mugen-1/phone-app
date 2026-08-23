@@ -374,6 +374,10 @@ public class FirebaseOrderRepository implements OrderRepository {
         map.put("status", paymentInfo.getStatus().name());
         map.put("paidAt", paymentInfo.getPaidAt());
         map.put("transactionId", paymentInfo.getTransactionId());
+        map.put("transactionRef", paymentInfo.getTransactionRef());
+        map.put("confirmedByAdminUid", paymentInfo.getConfirmedByAdminUid());
+        map.put("note", paymentInfo.getNote());
+        map.put("proofImageUrl", paymentInfo.getProofImageUrl());
         return map;
     }
 
@@ -489,6 +493,11 @@ public class FirebaseOrderRepository implements OrderRepository {
                 Log.e(TAG, "Invalid payment status: " + statusStr);
             }
         }
+
+        payment.setTransactionRef((String) map.get("transactionRef"));
+        payment.setConfirmedByAdminUid((String) map.get("confirmedByAdminUid"));
+        payment.setNote((String) map.get("note"));
+        payment.setProofImageUrl((String) map.get("proofImageUrl"));
 
         // Convert paidAt from Firebase Timestamp to Date
         Object paidAtObj = map.get("paidAt");
