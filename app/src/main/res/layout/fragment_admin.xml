@@ -16,7 +16,7 @@
         android:layout_marginBottom="8dp">
 
         <Space
-            android:layout_width="48dp"
+            android:layout_width="96dp"
             android:layout_height="1dp" />
 
         <TextView
@@ -28,6 +28,14 @@
             android:text="Quản lý hệ thống"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnBankAccount"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_edit"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/bank_account_title" />
 
         <ImageButton
             android:id="@+id/btnPromoGuide"

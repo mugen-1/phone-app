@@ -1,0 +1,14 @@
+{
+  "name": "phoneshop-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Phu thuoc cho cac script bao tri chay tay trong thu muc scripts/. KHONG lien quan toi app Android hay functions/ — hai cho do co he phu thuoc rieng.",
+  "scripts": {
+    "migrate:price": "node scripts/migrate-price-to-long.js",
+    "migrate:payment-status": "node scripts/migrate-payment-status-unpaid.js",
+    "seed:vouchers": "node scripts/seed-vouchers.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

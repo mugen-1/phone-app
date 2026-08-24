@@ -134,6 +134,25 @@
     <string name="order_timeline_title">Hành trình đơn hàng</string>
     <string name="order_deeplink_label">Chi tiết đơn hàng</string>
 
+    <!-- Tài khoản nhận tiền (Admin) -->
+    <string name="bank_account_title">Tài khoản nhận tiền</string>
+    <string name="bank_account_hint">Thông tin này dùng để sinh mã VietQR cho khách chuyển khoản. Nhập sai là tiền của khách đi nhầm nơi.</string>
+    <string name="bank_account_bin_label">Mã BIN ngân hàng</string>
+    <string name="bank_account_bin_helper">6 chữ số, ví dụ 970415 là VietinBank</string>
+    <string name="bank_account_bank_name_label">Tên ngân hàng</string>
+    <string name="bank_account_number_label">Số tài khoản</string>
+    <string name="bank_account_holder_label">Tên chủ tài khoản</string>
+    <string name="bank_account_save">Lưu</string>
+    <string name="bank_account_saved">Đã lưu tài khoản nhận tiền</string>
+    <string name="bank_account_save_failed">Không lưu được: %1$s</string>
+    <string name="bank_account_load_failed">Không đọc được cấu hình: %1$s</string>
+    <string name="bank_account_bin_invalid">Mã BIN phải đúng 6 chữ số</string>
+    <string name="bank_account_number_invalid">Số tài khoản chỉ được chứa chữ số</string>
+    <string name="bank_account_preview_title">Xem trước mã VietQR</string>
+    <string name="bank_account_preview_empty">Nhập đủ mã BIN và số tài khoản để xem trước</string>
+    <string name="bank_account_preview_ok">Mã thử với số tiền %1$d đ. Quét bằng app ngân hàng để kiểm tra.</string>
+    <string name="bank_account_preview_failed">Không dựng được mã QR từ thông tin này</string>
+
     <!-- Hướng dẫn gửi thông báo khuyến mãi (Admin) -->
     <string name="admin_promo_title">Gửi thông báo khuyến mãi</string>
     <string name="admin_promo_message">App không gửi khuyến mãi hàng loạt tự động, vì việc đó cần Cloud Functions (phải nâng Blaze, tốn phí).\n\nThay vào đó hãy gửi tay qua Firebase Console → Messaging → Notification composer. Cách này miễn phí và không giới hạn số lượt gửi.</string>

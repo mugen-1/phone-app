@@ -82,8 +82,26 @@ public class AdminFragment extends Fragment {
 
     setupHealthCheckTrigger(root);
     setupPromoGuide(root);
+    setupBankAccountEditor(root);
 
     return root;
+  }
+
+  /**
+   * Mở form sửa tài khoản ngân hàng nhận tiền của shop.
+   *
+   * <p>
+   * Số tài khoản nằm ở {@code config/bank_account} trên Firestore chứ không nằm
+   * trong code, nên đổi tài khoản không phải build lại app.
+   * </p>
+   */
+  private void setupBankAccountEditor(View root) {
+    View button = root.findViewById(R.id.btnBankAccount);
+    if (button == null) {
+      return;
+    }
+
+    button.setOnClickListener(v -> BankAccountDialog.show(requireContext()));
   }
 
   /**

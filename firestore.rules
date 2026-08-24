@@ -281,9 +281,12 @@ service cloud.firestore {
     // phí ship, nên user đã đăng nhập phải đọc được. Đây là thông tin vận hành
     // công khai (phí ship, ngưỡng miễn phí), không có gì nhạy cảm.
     // Ghi vẫn deny toàn bộ client — sửa ở Firebase Console.
+    // Ghi: mở cho admin từ phase 5.2 để sửa được tài khoản nhận tiền
+    // (config/bank_account) ngay trong app, không phải vào Firebase Console.
+    // Đọc vẫn mở cho mọi người đã đăng nhập vì màn thanh toán cần số tài khoản.
     match /config/{docId} {
       allow read: if isSignedIn();
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     // -------------------------------------------------------------------------

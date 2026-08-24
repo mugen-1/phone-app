@@ -61,6 +61,10 @@ dependencies {
     // WorkManager: chạy định kỳ tại máy để theo dõi đơn, thay cho Firestore trigger
     implementation libs.work.runtime
 
+    // ZXing: vẽ mã QR ngay trên máy. Chỉ lấy phần core, không kéo theo module
+    // camera/quét vì phase này chỉ sinh mã chứ không đọc mã.
+    implementation libs.zxing.core
+
     // SwipeRefreshLayout for pull-to-refresh functionality
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     
