@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.phoneshopapp.R;
 import com.example.phoneshopapp.models.ProductVariant;
@@ -58,20 +59,28 @@ public class VariantAdapter extends RecyclerView.Adapter<VariantAdapter.VariantV
     holder.textVariantStock.setText(stockText);
 
     // Display availability status
+    // Nhãn "Còn hàng/Hết hàng" là chữ trắng trên khối màu nên dùng token
+    // *_container; còn dòng tồn kho là CHỮ trên nền thẻ nên dùng token chữ.
+    // Lẫn hai nhóm này là chỗ dark mode hỏng đầu tiên.
+    android.content.Context ctx = holder.itemView.getContext();
+
     if (variant.isAvailable()) {
       holder.textVariantAvailable.setText("Còn hàng");
-      holder.textVariantAvailable.setBackgroundColor(Color.parseColor("#4CAF50")); // holo_green_light
+      holder.textVariantAvailable.setBackgroundColor(
+          ContextCompat.getColor(ctx, R.color.success_container));
 
       // Set stock quantity text color based on quantity
       if (variant.getStockQuantity() > 0) {
-        holder.textVariantStock.setTextColor(Color.parseColor("#4CAF50")); // holo_green_dark
+        holder.textVariantStock.setTextColor(ContextCompat.getColor(ctx, R.color.success));
       } else {
-        holder.textVariantStock.setTextColor(Color.parseColor("#FFA500")); // orange
+        holder.textVariantStock.setTextColor(ContextCompat.getColor(ctx, R.color.warning));
       }
     } else {
       holder.textVariantAvailable.setText("Hết hàng");
-      holder.textVariantAvailable.setBackgroundColor(Color.parseColor("#F44336")); // holo_red_light
-      holder.textVariantStock.setTextColor(Color.GRAY);
+      holder.textVariantAvailable.setBackgroundColor(
+          ContextCompat.getColor(ctx, R.color.error_container));
+      holder.textVariantStock.setTextColor(
+          ContextCompat.getColor(ctx, R.color.on_surface_disabled));
     }
 
     // Set color indicator
@@ -79,10 +88,14 @@ public class VariantAdapter extends RecyclerView.Adapter<VariantAdapter.VariantV
       try {
         holder.colorIndicator.setBackgroundColor(Color.parseColor(variant.getColorHex()));
       } catch (IllegalArgumentException e) {
-        holder.colorIndicator.setBackgroundColor(Color.GRAY);
+        // Mã màu hỏng: tô ô xám trung tính thay vì để trống, người quản trị nhìn
+        // ra ngay là phiên bản này thiếu dữ liệu màu
+        holder.colorIndicator.setBackgroundColor(
+            ContextCompat.getColor(ctx, R.color.on_surface_disabled));
       }
     } else {
-      holder.colorIndicator.setBackgroundColor(Color.GRAY);
+      holder.colorIndicator.setBackgroundColor(
+          ContextCompat.getColor(ctx, R.color.on_surface_disabled));
     }
 
     // Set click listeners

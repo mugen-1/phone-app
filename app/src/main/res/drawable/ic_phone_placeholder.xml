@@ -5,6 +5,6 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#9E9E9E"
+        android:fillColor="@color/on_surface_disabled"
         android:pathData="M17,19h2v-8h3l-7,-7 -7,7h3v8h2v-6h4v6zM7,10.83L12,5.83l5,5V19h-2v-6H9v6H7V10.83z" />
 </vector>

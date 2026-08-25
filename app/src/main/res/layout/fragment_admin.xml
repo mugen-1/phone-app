@@ -52,9 +52,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/primary"
-        app:tabTextColor="@android:color/white"
-        app:tabSelectedTextColor="@android:color/white"
-        app:tabIndicatorColor="@android:color/white"
+        app:tabTextColor="@color/on_primary"
+        app:tabSelectedTextColor="@color/on_primary"
+        app:tabIndicatorColor="@color/on_primary"
         app:tabIndicatorHeight="3dp" />
 
     <androidx.viewpager2.widget.ViewPager2

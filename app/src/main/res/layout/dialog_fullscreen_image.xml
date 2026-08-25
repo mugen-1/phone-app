@@ -7,7 +7,7 @@
     android:id="@+id/rootFullscreen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2000000">
+    android:background="@color/scrim">
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPagerFullscreen"
@@ -33,6 +33,6 @@
         android:contentDescription="@string/image_fullscreen_close"
         android:padding="8dp"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
-        android:tint="@android:color/white" />
+        android:tint="@color/on_primary" />
 
 </FrameLayout>

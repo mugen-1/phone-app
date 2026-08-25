@@ -325,6 +325,25 @@
     <string name="admin_healthcheck_ok">Cloud Functions OK (ts=%1$s)</string>
     <string name="admin_healthcheck_failed">Cloud Functions lỗi: %1$s</string>
 
+    <!-- Đổi mật khẩu ngay trong app (không qua email đặt lại) -->
+    <string name="change_password_title">Đổi mật khẩu</string>
+    <string name="change_password_desc">Nhập mật khẩu hiện tại để xác nhận, sau đó đặt mật khẩu mới.</string>
+    <string name="change_password_current_hint">Mật khẩu hiện tại</string>
+    <string name="change_password_new_hint">Mật khẩu mới</string>
+    <string name="change_password_confirm_hint">Nhập lại mật khẩu mới</string>
+    <string name="change_password_submit">Đổi mật khẩu</string>
+    <string name="change_password_cancel">Hủy</string>
+    <string name="change_password_success">Đã đổi mật khẩu thành công</string>
+    <string name="change_password_no_user">Chưa có người dùng đăng nhập</string>
+    <string name="change_password_empty_current">Vui lòng nhập mật khẩu hiện tại</string>
+    <string name="change_password_too_short">Mật khẩu mới phải từ 6 ký tự trở lên</string>
+    <string name="change_password_not_match">Mật khẩu nhập lại không khớp</string>
+    <string name="change_password_same_as_old">Mật khẩu mới phải khác mật khẩu hiện tại</string>
+    <string name="change_password_wrong_current">Mật khẩu hiện tại không đúng</string>
+    <string name="change_password_weak">Mật khẩu mới quá yếu, hãy chọn mật khẩu khó đoán hơn</string>
+    <string name="change_password_too_many_requests">Thử quá nhiều lần, vui lòng đợi vài phút rồi thử lại</string>
+    <string name="change_password_failed">Đổi mật khẩu thất bại: %1$s</string>
+
     <!-- Phase 5.4 - Admin doi soat thanh toan chuyen khoan -->
     <string name="payment_admin_tab_title">Thanh toán</string>
     <string name="payment_admin_search_hint">Tìm theo mã đơn</string>
@@ -368,4 +387,10 @@
     <string name="state_home_empty_title">Chưa có sản phẩm nào</string>
     <string name="state_home_empty_message">Shop chưa đăng sản phẩm. Quay lại sau nhé.</string>
 
+    <!-- Phase 6.2 - Che do sang / toi -->
+    <string name="theme_mode_title">Giao diện</string>
+    <string name="theme_mode_light">Sáng</string>
+    <string name="theme_mode_dark">Tối</string>
+    <string name="theme_mode_auto">Theo hệ thống</string>
+    <string name="theme_mode_summary">Chế độ: %1$s</string>
 </resources>

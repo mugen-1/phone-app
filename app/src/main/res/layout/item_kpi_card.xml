@@ -22,7 +22,7 @@
             android:id="@+id/textKpiLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/on_surface_variant"
             android:textSize="12sp"
             tools:text="Doanh thu" />
 

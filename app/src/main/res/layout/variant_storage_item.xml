@@ -12,7 +12,7 @@
     app:cardElevation="0dp"
     app:strokeWidth="1dp"
     app:strokeColor="@color/variant_storage_border_default"
-    app:cardBackgroundColor="@android:color/white">
+    app:cardBackgroundColor="@color/surface">
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -33,7 +33,7 @@
             android:text="128GB"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary" />
+            android:textColor="@color/on_surface" />
 
         <!-- RAM size (secondary text) -->
         <TextView
@@ -43,7 +43,7 @@
             android:layout_marginTop="2dp"
             android:text="6GB RAM"
             android:textSize="11sp"
-            android:textColor="@color/text_secondary" />
+            android:textColor="@color/on_surface_variant" />
 
     </LinearLayout>
 

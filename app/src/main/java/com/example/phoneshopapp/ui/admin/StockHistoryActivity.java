@@ -11,6 +11,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -171,8 +172,10 @@ public class StockHistoryActivity extends AppCompatActivity {
     private static final class StockLogAdapter
             extends RecyclerView.Adapter<StockLogAdapter.LogViewHolder> {
 
-        private static final int COLOR_IN = Color.parseColor("#2E7D32");
-        private static final int COLOR_OUT = Color.parseColor("#C62828");
+        // Đây là CHỮ trên nền thẻ, không phải nhãn nền màu — nên lấy token chữ
+        // để nó sáng lên ở chế độ tối, chứ không phải token khối màu.
+        private static final int COLOR_IN_RES = R.color.success;
+        private static final int COLOR_OUT_RES = R.color.error;
 
         private final List<StockLog> logs = new ArrayList<>();
         private final SimpleDateFormat dateFormat =
@@ -200,7 +203,9 @@ public class StockHistoryActivity extends AppCompatActivity {
 
             // Dấu + cho nhập thêm giúp phân biệt ngay với dòng bớt đi
             holder.delta.setText((log.delta > 0 ? "+" : "") + log.delta);
-            holder.delta.setTextColor(log.delta > 0 ? COLOR_IN : COLOR_OUT);
+            holder.delta.setTextColor(ContextCompat.getColor(
+                    holder.itemView.getContext(),
+                    log.delta > 0 ? COLOR_IN_RES : COLOR_OUT_RES));
 
             holder.variant.setText(log.variantName);
             holder.reason.setText(log.reasonLabel);

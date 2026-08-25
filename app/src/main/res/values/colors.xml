@@ -1,76 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BẢNG MÀU CHẾ ĐỘ SÁNG.
+
+  Quy tắc: layout KHÔNG bao giờ ghi mã màu thẳng, và cũng không dùng
+  @android:color/* — màu của framework không đổi theo chế độ nên chữ trắng vẫn
+  trắng khi nền chuyển thành trắng.
+
+  Ba nhóm token, phân theo VAI TRÒ chứ không theo màu:
+    - Nền:      surface (thẻ, hộp thoại), surface_variant (nền màn hình)
+    - Chữ/icon: on_surface, on_surface_variant, primary_accent, secondary_accent,
+                error, success, warning  — đặt TRÊN nền sáng
+    - Khối màu: primary, error_container, secondary_container — là NỀN, luôn đi
+                với chữ on_primary
+
+  Vì sao tách primary và primary_accent: cùng một màu xanh không thể vừa làm nền
+  cho chữ trắng vừa làm chữ trên nền trắng ở chế độ tối. Nền giữ nguyên xanh đậm,
+  còn chữ phải sáng lên mới đọc được.
+
+  Mọi tên cũ bên dưới giữ lại dưới dạng bí danh trỏ về token, để hơn 400 chỗ tham
+  chiếu trong layout tự đổi theo chế độ mà không phải sửa từng chỗ.
+-->
 <resources>
-    <!-- Basic Colors -->
+
+    <!-- ===================================================================== -->
+    <!-- TOKEN NỀN                                                             -->
+    <!-- ===================================================================== -->
+    <!-- Không dùng #FFFFFF thuần: trắng tuyệt đối chói mắt và làm bóng đổ của
+         thẻ biến mất hoàn toàn. -->
+    <color name="surface">#FAFAFA</color>
+    <color name="surface_variant">#F2F3F0</color>
+    <color name="outline">#D3D6D1</color>
+
+    <!-- ===================================================================== -->
+    <!-- TOKEN CHỮ VÀ ICON TRÊN NỀN                                            -->
+    <!-- ===================================================================== -->
+    <color name="on_surface">#1A1C19</color>
+    <color name="on_surface_variant">#5B5F5B</color>
+    <color name="on_surface_disabled">#8A8E89</color>
+
+    <color name="primary_accent">#2E7D32</color>
+    <color name="secondary_accent">#BF360C</color>
+    <color name="error">#C62828</color>
+    <color name="success">#2E7D32</color>
+    <color name="warning">#A15C00</color>
+
+    <!-- ===================================================================== -->
+    <!-- TOKEN KHỐI MÀU — luôn đi kèm chữ on_primary                           -->
+    <!-- ===================================================================== -->
+    <color name="primary">#2E7D32</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="error_container">#C62828</color>
+    <color name="secondary_container">#B23C0C</color>
+
+    <!-- Nhãn trạng thái nhỏ, luôn chữ trắng đè lên. KHÔNG dùng chung với token
+         chữ cùng tên: token chữ ở chế độ tối là màu sáng, chữ trắng đè lên đó
+         chỉ còn 2:1. Ba màu này cố ý giữ nguyên ở cả hai chế độ. -->
+    <color name="success_container">#2E7D32</color>
+    <color name="warning_container">#A15C00</color>
+
+    <!-- Lớp phủ tối sau hộp thoại và sau ảnh xem toàn màn hình -->
+    <color name="scrim">#99000000</color>
+    <color name="scrim_solid">#0A0A0B</color>
+
+    <!-- ===================================================================== -->
+    <!-- MÀU TUYỆT ĐỐI — cố ý KHÔNG đổi theo chế độ                            -->
+    <!-- ===================================================================== -->
+    <!-- Chỉ dùng khi thật sự cần đúng màu đó, ví dụ logo hãng. Đặt chữ hay nền
+         bằng hai màu này là tự chuốc lấy lỗi tương phản ở chế độ còn lại. -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    
-    <!-- App Primary/Secondary Colors (Option B) -->
-    <color name="primary">#2E7D32</color> <!-- Green -->
-    <color name="colorPrimary">#2E7D32</color> <!-- Alias for primary -->
-    <color name="primary_color">#2E7D32</color>
-    <color name="primary_dark">#1B5E20</color>
-    <color name="primary_light">#60AD5E</color>
-    <color name="secondary">#FF5722</color> <!-- Deep Orange -->
-    <color name="secondary_variant">#E64A19</color>
-    <color name="secondary_light">#FF8A50</color>
-    <color name="pure_green">#2E7D32</color>
 
-
-    <!-- Background Colors -->
-    <color name="background_color">#F5F5F5</color>
-    <color name="background_light">#FAFAFA</color>
-    
-    <!-- Text Colors -->
-    <color name="text_primary">#212121</color>
-    <color name="text_secondary">#757575</color>
-    <color name="text_disabled">#BDBDBD</color>
-    <color name="text_on_primary">#FFFFFF</color>
-    
-    <!-- Border/Stroke Colors -->
-    <color name="stroke_light">#E0E0E0</color>
-    <color name="divider">#E0E0E0</color>
-    
-    <!-- Social Media Colors -->
+    <!-- Nhận diện mạng xã hội, thuộc về thương hiệu của họ nên giữ nguyên -->
     <color name="facebook">#1877F2</color>
     <color name="google_blue">#4285F4</color>
     <color name="google_red">#EA4335</color>
     <color name="google_yellow">#FBBC05</color>
     <color name="google_green">#34A853</color>
-    
-    <!-- Order Status Colors -->
-    <color name="status_pending">#FF9800</color>
-    <color name="status_pending_bg">#FFF3E0</color>
-    <color name="status_confirmed">#2196F3</color>
-    <color name="status_confirmed_bg">#E3F2FD</color>
-    <color name="status_shipping">#9C27B0</color>
-    <color name="status_shipping_bg">#F3E5F5</color>
-    <color name="status_delivered">#4CAF50</color>
-    <color name="status_delivered_bg">#E8F5E8</color>
-    <color name="status_cancelled">#F44336</color>
-    <color name="status_cancelled_bg">#FFEBEE</color>
-    
-    <!-- Nền dòng thông báo chưa đọc. Xanh rất nhạt, đủ để phân biệt với nền
-         trắng của dòng đã đọc mà không làm chữ khó đọc. -->
-    <color name="notification_unread_bg">#EFF6EF</color>
 
-    <!-- Success/Error Colors -->
-    <color name="success_color">#4CAF50</color>
-    <color name="error_color">#F44336</color>
-    <color name="warning_color">#FF9800</color>
-    
-    <!-- Variant Selector Colors -->
-    <color name="variant_storage_border_default">#E0E0E0</color>
-    <color name="variant_storage_border_selected">@color/primary</color>
-    <color name="variant_storage_bg_selected">#E8F5E9</color>
-    
-    <!-- Review Feature Colors -->
-    <color name="rating_star">#FFB800</color>
-    <color name="review_background">#F5F5F5</color>
-    <color name="verified_badge_bg">#E8F5E9</color>
-    <color name="verified_badge_text">#4CAF50</color>
-    
-    <!-- Favorite Feature Colors -->
-    <color name="favorite_active">#F44336</color>
-    <color name="favorite_inactive">#BDBDBD</color>
-    <color name="favorite_background">#CCFFFFFF</color>
+    <!-- ===================================================================== -->
+    <!-- BÍ DANH CHO TÊN CŨ                                                    -->
+    <!-- ===================================================================== -->
+    <color name="colorPrimary">@color/primary</color>
+    <color name="primary_color">@color/primary</color>
+    <color name="primary_dark">#1B5E20</color>
+    <color name="primary_light">#60AD5E</color>
+    <color name="pure_green">@color/primary_accent</color>
+
+    <color name="secondary">@color/secondary_accent</color>
+    <color name="secondary_variant">#BF360C</color>
+    <color name="secondary_light">#FF8A50</color>
+
+    <color name="background_color">@color/surface_variant</color>
+    <color name="background_light">@color/surface</color>
+
+    <color name="text_primary">@color/on_surface</color>
+    <color name="text_secondary">@color/on_surface_variant</color>
+    <color name="text_disabled">@color/on_surface_disabled</color>
+    <color name="text_on_primary">@color/on_primary</color>
+
+    <color name="stroke_light">@color/outline</color>
+    <color name="divider">@color/outline</color>
+
+    <color name="success_color">@color/success</color>
+    <color name="error_color">@color/error</color>
+    <color name="warning_color">@color/warning</color>
+
+    <!-- ===================================================================== -->
+    <!-- TRẠNG THÁI ĐƠN HÀNG — cặp chữ / nền đi liền nhau                       -->
+    <!-- ===================================================================== -->
+    <color name="status_pending">#8A5000</color>
+    <color name="status_pending_bg">#FFF3E0</color>
+    <color name="status_confirmed">#0D5FA8</color>
+    <color name="status_confirmed_bg">#E3F2FD</color>
+    <color name="status_shipping">#6A1B9A</color>
+    <color name="status_shipping_bg">#F3E5F5</color>
+    <color name="status_delivered">#2E7D32</color>
+    <color name="status_delivered_bg">#E8F5E8</color>
+    <color name="status_cancelled">#C62828</color>
+    <color name="status_cancelled_bg">#FFEBEE</color>
+
+    <!-- ===================================================================== -->
+    <!-- MÀU RIÊNG TỪNG TÍNH NĂNG                                              -->
+    <!-- ===================================================================== -->
+    <!-- Nền dòng thông báo chưa đọc: nhuốm rất nhạt, đủ phân biệt với dòng đã
+         đọc mà không làm chữ khó đọc. -->
+    <color name="notification_unread_bg">#E8F0E7</color>
+
+    <!-- Khối giả trong khung xương chờ tải -->
+    <color name="skeleton_block">#E1E3DE</color>
+
+    <!-- Banner cảnh báo mất mạng -->
+    <color name="offline_banner_bg">#FFF3E0</color>
+    <color name="offline_banner_text">#7A4300</color>
+
+    <!-- Chọn phiên bản sản phẩm -->
+    <color name="variant_storage_border_default">@color/outline</color>
+    <color name="variant_storage_border_selected">@color/primary_accent</color>
+    <color name="variant_storage_bg_selected">#E1F0E1</color>
+
+    <!-- Đánh giá sản phẩm -->
+    <color name="rating_star">#A87200</color>
+    <color name="review_background">@color/surface_variant</color>
+    <color name="verified_badge_bg">#EAF6EA</color>
+    <color name="verified_badge_text">@color/success</color>
+
+    <!-- Yêu thích -->
+    <color name="favorite_active">#D32F2F</color>
+    <color name="favorite_inactive">@color/on_surface_disabled</color>
+    <color name="favorite_background">#CCFAFAFA</color>
+
 </resources>

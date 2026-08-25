@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/background_light">
+    android:background="@color/surface">
 
     <!-- Toolbar with back button -->
     <com.google.android.material.appbar.MaterialToolbar
@@ -11,11 +11,11 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/primary"
-        android:theme="@style/Theme.Material3.DayNight"
+        android:theme="@style/AppTheme.AppBarOverlay"
         app:title="Chi tiết sản phẩm"
-        app:titleTextColor="@android:color/white"
+        app:titleTextColor="@color/on_primary"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@android:color/white"
+        app:navigationIconTint="@color/on_primary"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -53,7 +53,7 @@
                     android:id="@+id/viewPagerProductImages"
                     android:layout_width="match_parent"
                     android:layout_height="260dp"
-                    android:background="#F5F5F5" />
+                    android:background="@color/surface_variant" />
 
                 <!-- Chấm chỉ báo trang, chỉ hiện khi có từ 2 ảnh trở lên -->
                 <LinearLayout
@@ -78,7 +78,7 @@
                     android:text="Danh mục"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/on_primary"
                     android:background="@drawable/detail_chip_overlay_bg" />
 
             </FrameLayout>
@@ -89,7 +89,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@android:color/white"
+            android:background="@color/surface"
             android:padding="16dp"
             android:layout_marginBottom="12dp">
 
@@ -101,7 +101,7 @@
                 android:text="Tên sản phẩm"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/on_surface"
                 android:layout_marginBottom="6dp" />
 
             <!-- Price -->
@@ -112,7 +112,7 @@
                 android:text="$999"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="@color/primary"
+                android:textColor="@color/primary_accent"
                 android:layout_marginBottom="12dp" />
 
             <!-- Variant Selection Section -->
@@ -132,7 +132,7 @@
                     android:text="Vui lòng chọn phiên bản"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_surface"
                     android:layout_marginBottom="8dp" />
 
                 <!-- Color Selection -->
@@ -149,7 +149,7 @@
                         android:text="Màu sắc"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/on_surface"
                         android:layout_marginBottom="6dp" />
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -173,7 +173,7 @@
                         android:text="Dung lượng &amp; RAM"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="@color/text_primary"
+                        android:textColor="@color/on_surface"
                         android:layout_marginBottom="6dp" />
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -207,7 +207,7 @@
                         android:layout_marginStart="6dp"
                         android:text="Còn hàng"
                         android:textSize="13sp"
-                        android:textColor="@color/success_color" />
+                        android:textColor="@color/success" />
 
                 </LinearLayout>
 
@@ -224,7 +224,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Miễn phí vận chuyển"
-                    android:textColor="@color/primary"
+                    android:textColor="@color/primary_accent"
                     android:textSize="12sp"
                     android:paddingLeft="10dp"
                     android:paddingRight="10dp"
@@ -237,7 +237,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Bảo hành 12 tháng"
-                    android:textColor="@color/primary"
+                    android:textColor="@color/primary_accent"
                     android:textSize="12sp"
                     android:paddingLeft="10dp"
                     android:paddingRight="10dp"
@@ -258,7 +258,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Số lượng"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_surface"
                     android:textSize="14sp" />
 
                 <Space
@@ -280,7 +280,7 @@
                     android:text="1"
                     android:textStyle="bold"
                     android:textSize="16sp"
-                    android:textColor="@color/text_primary" />
+                    android:textColor="@color/on_surface" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnPlus"
@@ -297,7 +297,7 @@
                 android:text="Mô tả"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/on_surface"
                 android:layout_marginBottom="8dp" />
 
             <TextView
@@ -306,7 +306,7 @@
                 android:layout_height="wrap_content"
                 android:text="Mô tả sản phẩm sẽ được hiển thị ở đây"
                 android:textSize="14sp"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/on_surface_variant"
                 android:lineSpacingExtra="4dp" />
 
         </LinearLayout>
@@ -331,7 +331,7 @@
                     android:text="Thông số kỹ thuật"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_surface"
                     android:layout_marginBottom="12dp" />
 
                 <!-- Spec Item: Screen -->
@@ -345,14 +345,14 @@
                         android:layout_height="wrap_content"
                         android:text="Màn hình"
                         android:textStyle="bold"
-                        android:textColor="@color/text_primary"/>
+                        android:textColor="@color/on_surface"/>
                     <TextView
                         android:id="@+id/textSpecScreen"
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:text="6.7 inch, Super Retina XDR"
-                        android:textColor="@color/text_secondary"/>
+                        android:textColor="@color/on_surface_variant"/>
                 </LinearLayout>
 
                 <!-- Spec Item: Processor -->
@@ -366,14 +366,14 @@
                         android:layout_height="wrap_content"
                         android:text="Vi xử lý"
                         android:textStyle="bold"
-                        android:textColor="@color/text_primary"/>
+                        android:textColor="@color/on_surface"/>
                     <TextView
                         android:id="@+id/textSpecProcessor"
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:text="A17 Pro"
-                        android:textColor="@color/text_secondary"/>
+                        android:textColor="@color/on_surface_variant"/>
                 </LinearLayout>
 
                 <!-- Spec Item: RAM -->
@@ -387,14 +387,14 @@
                         android:layout_height="wrap_content"
                         android:text="RAM"
                         android:textStyle="bold"
-                        android:textColor="@color/text_primary"/>
+                        android:textColor="@color/on_surface"/>
                     <TextView
                         android:id="@+id/textSpecRam"
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:text="8 GB"
-                        android:textColor="@color/text_secondary"/>
+                        android:textColor="@color/on_surface_variant"/>
                 </LinearLayout>
 
                 <!-- Spec Item: Storage -->
@@ -407,14 +407,14 @@
                         android:layout_height="wrap_content"
                         android:text="Dung lượng"
                         android:textStyle="bold"
-                        android:textColor="@color/text_primary"/>
+                        android:textColor="@color/on_surface"/>
                     <TextView
                         android:id="@+id/textSpecStorage"
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:text="256 GB"
-                        android:textColor="@color/text_secondary"/>
+                        android:textColor="@color/on_surface_variant"/>
                 </LinearLayout>
 
             </LinearLayout>
@@ -454,7 +454,7 @@
                     android:text="Đánh giá từ khách hàng"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_surface"
                     android:layout_marginBottom="12dp" />
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -471,7 +471,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Chưa có đánh giá nào cho sản phẩm này.\nHãy là người đầu tiên đánh giá!"
-                    android:textColor="#9E9E9E"
+                    android:textColor="@color/on_surface_disabled"
                     android:textSize="14sp"
                     android:gravity="center"
                     android:padding="32dp"
@@ -494,7 +494,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
-        android:background="@android:color/white"
+        android:background="@color/surface"
         android:elevation="8dp"
         android:padding="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -517,7 +517,7 @@
             app:iconPadding="0dp"
             app:iconSize="24dp"
             app:iconTint="@color/favorite_inactive"
-            app:strokeColor="@color/primary"
+            app:strokeColor="@color/primary_accent"
             app:strokeWidth="2dp"
             app:cornerRadius="8dp"
             android:layout_marginEnd="8dp"
@@ -529,7 +529,7 @@
             android:layout_height="56dp"
             android:layout_weight="1"
             android:text="Thêm vào giỏ hàng"
-            android:textColor="@android:color/white"
+            android:textColor="@color/on_primary"
             android:backgroundTint="@color/primary"
             android:layout_marginEnd="8dp"
             app:cornerRadius="8dp" />
@@ -540,9 +540,9 @@
             android:layout_height="56dp"
             android:layout_weight="1"
             android:text="Mua ngay"
-            android:textColor="@color/primary"
-            android:backgroundTint="@android:color/white"
-            app:strokeColor="@color/primary"
+            android:textColor="@color/primary_accent"
+            android:backgroundTint="@color/surface"
+            app:strokeColor="@color/primary_accent"
             app:strokeWidth="2dp"
             app:cornerRadius="8dp" />
     </LinearLayout>

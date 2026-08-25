@@ -4,7 +4,7 @@
     android:shape="oval">
     <stroke
         android:width="2dp"
-        android:color="#E0E0E0" />
+        android:color="@color/outline" />
     <solid android:color="@android:color/transparent" />
 </shape>
 

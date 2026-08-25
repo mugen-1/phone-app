@@ -10,7 +10,7 @@
     android:paddingTop="12dp"
     android:paddingBottom="12dp"
     android:gravity="top"
-    android:background="@android:color/white">
+    android:background="@color/surface">
 
         <!-- Avatar -->
         <ImageView
@@ -36,7 +36,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textStyle="bold"
-                android:textColor="#212121"
+                android:textColor="@color/on_surface"
                 android:textSize="16sp"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -98,7 +98,7 @@
                     android:id="@+id/textReviewDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#757575"
+                    android:textColor="@color/on_surface_variant"
                     android:textSize="13sp"
                     tools:text="05/11/2025" />
             </LinearLayout>
@@ -118,7 +118,7 @@
                     android:layout_height="wrap_content"
                     android:text="Đã mua:"
                     android:textSize="12sp"
-                    android:textColor="#757575"
+                    android:textColor="@color/on_surface_variant"
                     android:layout_marginEnd="4dp" />
 
                 <TextView
@@ -126,7 +126,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="12sp"
-                    android:textColor="#424242"
+                    android:textColor="@color/on_surface_variant"
                     android:textStyle="italic"
                     tools:text="Sunset Orange, 12GB RAM, 1TB" />
             </LinearLayout>
@@ -151,7 +151,7 @@
                     android:layout_height="14dp"
                     android:src="@drawable/ic_check_circle"
                     android:layout_marginEnd="4dp"
-                    app:tint="#4CAF50"
+                    app:tint="@color/success"
                     android:contentDescription="Verified" />
 
                 <TextView
@@ -160,7 +160,7 @@
                     android:layout_height="wrap_content"
                     android:text="Đã mua hàng"
                     android:textSize="11sp"
-                    android:textColor="#4CAF50"
+                    android:textColor="@color/success"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -169,7 +169,7 @@
                 android:id="@+id/textComment"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#424242"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="14sp"
                 android:lineSpacingExtra="2dp"
                 android:layout_marginTop="10dp"

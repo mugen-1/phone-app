@@ -19,7 +19,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginEnd="12dp"
-            android:background="@android:color/darker_gray" />
+            android:background="@color/outline" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:text="RAM / Dung lượng"
                 android:textSize="14sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@color/on_surface_variant" />
 
             <LinearLayout
                 android:layout_width="match_parent" 
@@ -55,7 +55,7 @@
                     android:layout_height="wrap_content"
                     android:text="Tồn kho: 0"
                     android:textSize="13sp"
-                    android:textColor="@android:color/holo_green_dark" />
+                    android:textColor="@color/success" />
                 
                 <TextView
                     android:id="@+id/textVariantAvailable"
@@ -64,8 +64,8 @@
                     android:text="Còn hàng"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:background="@android:color/holo_green_light"
-                    android:textColor="@android:color/white"
+                    android:background="@color/success"
+                    android:textColor="@color/on_primary"
                     android:paddingStart="8dp"
                     android:paddingEnd="8dp"
                     android:paddingTop="2dp"

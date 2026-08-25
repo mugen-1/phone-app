@@ -42,7 +42,7 @@
         android:layout_marginTop="4dp"
         android:text="Đen"
         android:textSize="12sp"
-        android:textColor="@color/text_secondary"
+        android:textColor="@color/on_surface_variant"
         android:maxLines="1"
         android:ellipsize="end" />
 

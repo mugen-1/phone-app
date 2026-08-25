@@ -35,7 +35,7 @@
         android:paddingTop="2dp"
         android:paddingBottom="2dp"
         android:text="@string/image_cover_badge"
-        android:textColor="@android:color/white"
+        android:textColor="@color/on_primary"
         android:textSize="10sp"
         android:visibility="gone" />
 
@@ -49,6 +49,6 @@
         android:contentDescription="@string/image_remove_desc"
         android:padding="5dp"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
-        app:tint="@android:color/white" />
+        app:tint="@color/on_primary" />
 
 </FrameLayout>

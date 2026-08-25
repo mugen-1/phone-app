@@ -25,7 +25,7 @@
         android:text="Danh mục"
         android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/on_surface"
         android:gravity="center"
         android:padding="12dp"
         android:maxLines="2"

@@ -3,6 +3,7 @@ package com.example.phoneshopapp;
 import android.app.Application;
 import android.util.Log;
 import com.example.phoneshopapp.utils.NotificationHelper;
+import com.example.phoneshopapp.utils.ThemeManager;
 import com.example.phoneshopapp.workers.OrderStatusWorker;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -19,7 +20,11 @@ public class PhoneShopApplication extends Application {
         super.onCreate();
         
         Log.d(TAG, "Application onCreate started");
-        
+
+        // Đặt trước mọi thứ khác: Activity đầu tiên phải được vẽ bằng đúng chế độ
+        // người dùng đã chọn, chứ không vẽ bằng mặc định rồi nháy sang chế độ kia.
+        ThemeManager.applySaved(this);
+
         try {
             // Initialize Firebase
             FirebaseApp.initializeApp(this);

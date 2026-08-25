@@ -21,16 +21,26 @@ import com.example.phoneshopapp.LoginActivity;
 import com.example.phoneshopapp.MyOrdersActivity;
 import com.example.phoneshopapp.UserManager;
 import com.example.phoneshopapp.R;
+import com.example.phoneshopapp.databinding.DialogChangePasswordBinding;
 import com.example.phoneshopapp.databinding.FragmentProfileBinding;
+import com.example.phoneshopapp.utils.PreferencesManager;
+import com.example.phoneshopapp.utils.ThemeManager;
 import com.example.phoneshopapp.data.auth.AuthRepository;
 import com.example.phoneshopapp.data.notification.FcmTokenRepository;
 import com.example.phoneshopapp.data.notification.OrderStatusNotifier;
-import com.example.phoneshopapp.utils.PreferencesManager;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.FirebaseTooManyRequestsException;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 public class ProfileFragment extends Fragment {
   private static final String TAG = "ProfileFragment";
+
+  // Firebase từ chối mật khẩu ngắn hơn 6 ký tự, chặn sớm ở client cho đỡ tốn một vòng mạng
+  private static final int MIN_PASSWORD_LENGTH = 6;
 
   private FragmentProfileBinding binding;
   private UserManager userManager;
@@ -102,17 +112,7 @@ public class ProfileFragment extends Fragment {
 
     // Change Password
     binding.layoutChangePassword.setOnClickListener(v -> {
-      // Gửi email đặt lại mật khẩu đến email hiện tại
-      AuthRepository authRepository = new AuthRepository();
-      FirebaseUser current = authRepository.getCurrentUser();
-      if (current != null && current.getEmail() != null) {
-        authRepository.sendPasswordReset(current.getEmail())
-            .addOnSuccessListener(unused -> Toast
-                .makeText(getContext(), "Email đặt lại mật khẩu đã được gửi đến " + current.getEmail(), Toast.LENGTH_LONG).show())
-            .addOnFailureListener(e -> Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_LONG).show());
-      } else {
-        Toast.makeText(getContext(), "Không có email người dùng đã đăng nhập", Toast.LENGTH_SHORT).show();
-      }
+      showChangePasswordDialog();
     });
 
     // Order History
@@ -138,6 +138,10 @@ public class ProfileFragment extends Fragment {
       showNotificationSettingsDialog();
     });
 
+    // Giao diện Sáng / Tối / Theo hệ thống
+    updateThemeSummary();
+    binding.layoutThemeMode.setOnClickListener(v -> showThemeModeDialog());
+
     // Verify Email
     binding.layoutVerifyEmail.setOnClickListener(v -> {
       AuthRepository authRepository = new AuthRepository();
@@ -160,6 +164,47 @@ public class ProfileFragment extends Fragment {
     binding.btnLogout.setOnClickListener(v -> {
       showLogoutConfirmDialog();
     });
+  }
+
+  /** Hiện chế độ đang chọn ngay dưới tiêu đề, khỏi phải mở hộp thoại mới biết. */
+  private void updateThemeSummary() {
+    if (binding == null || getContext() == null) {
+      return;
+    }
+    binding.textThemeModeSummary.setText(getString(R.string.theme_mode_summary,
+        getString(ThemeManager.savedLabel(requireContext()))));
+  }
+
+  /**
+   * Hộp thoại chọn chế độ giao diện.
+   *
+   * <p>
+   * Chọn xong là {@code AppCompatDelegate} tự dựng lại Activity, nên phần tóm tắt
+   * bên dưới được cập nhật TRƯỚC khi đổi chế độ — sau đó fragment này đã bị huỷ
+   * và {@code binding} là null.
+   * </p>
+   */
+  private void showThemeModeDialog() {
+    if (getContext() == null) {
+      return;
+    }
+
+    String current = PreferencesManager.getInstance(requireContext()).getThemeMode();
+    String[] labels = new String[ThemeManager.MODES.length];
+    for (int i = 0; i < ThemeManager.MODES.length; i++) {
+      labels[i] = getString(ThemeManager.labelOf(ThemeManager.MODES[i]));
+    }
+
+    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        .setTitle(R.string.theme_mode_title)
+        .setSingleChoiceItems(labels, ThemeManager.indexOf(current), (dialog, which) -> {
+          dialog.dismiss();
+          String picked = ThemeManager.MODES[which];
+          updateThemeSummary();
+          ThemeManager.setMode(requireContext(), picked);
+        })
+        .setNegativeButton(R.string.action_cancel, null)
+        .show();
   }
 
   private void showNotificationSettingsDialog() {
@@ -254,6 +299,113 @@ public class ProfileFragment extends Fragment {
         getActivity().finish();
       }
     });
+  }
+
+  /**
+   * Đổi mật khẩu tại chỗ: nhập mật khẩu cũ để xác nhận rồi đặt mật khẩu mới.
+   * Trước đây nút này gửi email đặt lại — vô dụng khi tài khoản đăng ký bằng
+   * email không có thật (tài khoản admin tạo bằng scripts/create-admin.js).
+   */
+  private void showChangePasswordDialog() {
+    if (getContext() == null)
+      return;
+
+    AuthRepository repo = new AuthRepository();
+    FirebaseUser current = repo.getCurrentUser();
+    if (current == null || current.getEmail() == null) {
+      Toast.makeText(getContext(), R.string.change_password_no_user, Toast.LENGTH_SHORT).show();
+      return;
+    }
+
+    DialogChangePasswordBinding dialogBinding = DialogChangePasswordBinding.inflate(LayoutInflater.from(getContext()));
+
+    AlertDialog dialog = new AlertDialog.Builder(requireContext())
+        .setView(dialogBinding.getRoot())
+        // Gán listener null rồi tự nối ở onShow: nút mặc định luôn đóng dialog,
+        // làm mất nội dung đã gõ mỗi lần nhập sai
+        .setPositiveButton(R.string.change_password_submit, null)
+        .setNegativeButton(R.string.change_password_cancel, null)
+        .create();
+
+    dialog.setOnShowListener(d -> {
+      Button btnSubmit = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+      Button btnCancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+
+      btnCancel.setOnClickListener(v -> dialog.dismiss());
+      btnSubmit.setOnClickListener(v -> {
+        String currentPassword = readPassword(dialogBinding.inputCurrentPassword);
+        String newPassword = readPassword(dialogBinding.inputNewPassword);
+        String confirmPassword = readPassword(dialogBinding.inputConfirmPassword);
+
+        dialogBinding.layoutCurrentPassword.setError(null);
+        dialogBinding.layoutNewPassword.setError(null);
+        dialogBinding.layoutConfirmPassword.setError(null);
+
+        if (currentPassword.isEmpty()) {
+          dialogBinding.layoutCurrentPassword.setError(getString(R.string.change_password_empty_current));
+          return;
+        }
+        if (newPassword.length() < MIN_PASSWORD_LENGTH) {
+          dialogBinding.layoutNewPassword.setError(getString(R.string.change_password_too_short));
+          return;
+        }
+        if (newPassword.equals(currentPassword)) {
+          dialogBinding.layoutNewPassword.setError(getString(R.string.change_password_same_as_old));
+          return;
+        }
+        if (!newPassword.equals(confirmPassword)) {
+          dialogBinding.layoutConfirmPassword.setError(getString(R.string.change_password_not_match));
+          return;
+        }
+
+        dialogBinding.progressBar.setVisibility(View.VISIBLE);
+        btnSubmit.setEnabled(false);
+        btnCancel.setEnabled(false);
+
+        repo.changePassword(currentPassword, newPassword)
+            .addOnSuccessListener(unused -> {
+              if (!isAdded())
+                return;
+              dialog.dismiss();
+              Toast.makeText(getContext(), R.string.change_password_success, Toast.LENGTH_LONG).show();
+              Log.d(TAG, "Password changed for uid: " + current.getUid());
+            })
+            .addOnFailureListener(e -> {
+              if (!isAdded())
+                return;
+              dialogBinding.progressBar.setVisibility(View.GONE);
+              btnSubmit.setEnabled(true);
+              btnCancel.setEnabled(true);
+              showChangePasswordError(dialogBinding, e);
+            });
+      });
+    });
+
+    dialog.show();
+  }
+
+  /** Không trim mật khẩu: khoảng trắng đầu/cuối vẫn là một phần hợp lệ của mật khẩu. */
+  private static String readPassword(TextInputEditText input) {
+    return input.getText() == null ? "" : input.getText().toString();
+  }
+
+  /** Đổi lỗi Firebase thành câu tiếng Việt, gắn vào đúng ô nhập nếu xác định được nguyên nhân. */
+  private void showChangePasswordError(DialogChangePasswordBinding dialogBinding, Exception e) {
+    // Phải xét WeakPassword trước: nó là lớp con của InvalidCredentials
+    if (e instanceof FirebaseAuthWeakPasswordException) {
+      dialogBinding.layoutNewPassword.setError(getString(R.string.change_password_weak));
+      return;
+    }
+    if (e instanceof FirebaseAuthInvalidCredentialsException || e instanceof FirebaseAuthInvalidUserException) {
+      dialogBinding.layoutCurrentPassword.setError(getString(R.string.change_password_wrong_current));
+      return;
+    }
+    if (e instanceof FirebaseTooManyRequestsException) {
+      Toast.makeText(getContext(), R.string.change_password_too_many_requests, Toast.LENGTH_LONG).show();
+      return;
+    }
+    Toast.makeText(getContext(), getString(R.string.change_password_failed, String.valueOf(e.getMessage())),
+        Toast.LENGTH_LONG).show();
   }
 
   private void showEditProfileDialog() {

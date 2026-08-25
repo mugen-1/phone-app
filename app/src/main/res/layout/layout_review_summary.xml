@@ -7,7 +7,7 @@
     android:layout_margin="16dp"
     app:cardElevation="3dp"
     app:cardCornerRadius="16dp"
-    app:cardBackgroundColor="@android:color/white">
+    app:cardBackgroundColor="@color/surface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="48sp"
                 android:textStyle="bold"
-                android:textColor="@color/colorPrimary"
+                android:textColor="@color/primary_accent"
                 tools:text="4.8" />
 
             <RatingBar
@@ -49,7 +49,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="13sp"
-                android:textColor="#757575"
+                android:textColor="@color/on_surface_variant"
                 android:layout_marginTop="4dp"
                 tools:text="(120 đánh giá)" />
         </LinearLayout>
@@ -72,7 +72,7 @@
             app:cornerRadius="8dp"
             app:elevation="0dp"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            app:strokeColor="@color/colorPrimary"
+            app:strokeColor="@color/primary_accent"
             app:strokeWidth="1dp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

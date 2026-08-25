@@ -1,43 +1,58 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme - Material 3 -->
+    <!--
+      Theme chế độ SÁNG.
+
+      Chỉ trỏ vào token trong colors.xml, không ghi mã màu ở đây. Bản chế độ tối
+      nằm ở values-night/themes.xml và chỉ khai lại đúng những thuộc tính thật sự
+      phải khác — thuộc tính nào lấy màu qua token thì tự đổi, khai lại là tạo
+      thêm một chỗ để quên đồng bộ.
+    -->
     <style name="Theme.PhoneShopApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
+        <!-- Xanh thương hiệu: dùng làm KHỐI NỀN, luôn đi với chữ on_primary -->
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorOnPrimary">@color/text_on_primary</item>
-        <item name="colorPrimaryContainer">@color/primary_light</item>
-        <item name="colorOnPrimaryContainer">@color/primary_dark</item>
-        
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <item name="colorSecondaryContainer">@color/secondary_light</item>
-        <item name="colorOnSecondaryContainer">@color/secondary_variant</item>
-        
-        <!-- Surface colors -->
-        <item name="colorSurface">@color/white</item>
-        <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurfaceVariant">@color/background_light</item>
-        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        
-        <!-- Background -->
-        <item name="android:colorBackground">@color/background_color</item>
-        <item name="colorOnBackground">@color/text_primary</item>
-        
-        <!-- Error colors -->
-        <item name="colorError">@color/error_color</item>
-        <item name="colorOnError">@color/white</item>
-        
-        <!-- Outline -->
-        <item name="colorOutline">@color/stroke_light</item>
-        <item name="colorOutlineVariant">@color/stroke_light</item>
-        
-        <!-- Status bar color. -->
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary</item>
+
+        <item name="colorSecondary">@color/secondary_accent</item>
+        <item name="colorOnSecondary">@color/on_primary</item>
+        <item name="colorSecondaryContainer">@color/secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_primary</item>
+
+        <!-- Mặt phẳng và chữ trên mặt phẳng -->
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorSurfaceVariant">@color/surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+
+        <item name="android:colorBackground">@color/surface_variant</item>
+        <item name="colorOnBackground">@color/on_surface</item>
+        <item name="android:windowBackground">@color/surface_variant</item>
+
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_primary</item>
+        <item name="colorErrorContainer">@color/error_container</item>
+        <item name="colorOnErrorContainer">@color/on_primary</item>
+
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline</item>
+
+        <!--
+          Thanh trạng thái giữ nguyên xanh đậm ở CẢ HAI chế độ. Thanh tiêu đề của
+          app cũng xanh ở cả hai chế độ, đổi màu thanh trạng thái theo chế độ sẽ
+          tạo ra một vệt lệch màu ngay sát nhau.
+        -->
         <item name="android:statusBarColor">@color/primary_dark</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+
+        <!-- Thanh điều hướng đi theo nền màn hình, nên icon phải đổi theo chế độ -->
+        <item name="android:navigationBarColor">@color/surface_variant</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>
 
-    <!-- AppBar themes -->
+    <!-- Thanh tiêu đề luôn là nền xanh đậm nên nội dung bên trên luôn sáng màu -->
     <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.Material3.Dark.ActionBar" />
-    
-    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3.Light" />
+
+    <!-- Menu bật lên đi theo chế độ chứ không khoá cứng ở chế độ sáng -->
+    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3" />
 </resources>

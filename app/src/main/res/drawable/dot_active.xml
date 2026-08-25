@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Chấm chỉ vị trí banner: nằm ĐÈ LÊN ẢNH nên phải trắng ở
+     cả hai chế độ, đổi theo nền màn hình là biến mất trên ảnh sáng. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
     <solid android:color="@color/white" />

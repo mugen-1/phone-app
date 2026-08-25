@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5"
+    android:background="@color/surface_variant"
     android:gravity="center"
     android:padding="24dp">
 
@@ -23,7 +23,7 @@
         android:text="Đặt hàng thành công!"
         android:textSize="24sp"
         android:textStyle="bold"
-        android:textColor="@color/success_color"
+        android:textColor="@color/success"
         android:layout_marginBottom="16dp" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -31,7 +31,7 @@
         android:layout_height="wrap_content"
         android:text="Cảm ơn bạn đã tin tưởng và đặt hàng tại PhoneShop"
         android:textSize="16sp"
-        android:textColor="@android:color/darker_gray"
+        android:textColor="@color/on_surface_variant"
         android:gravity="center"
         android:layout_marginBottom="32dp" />
 
@@ -56,13 +56,13 @@
                 android:text="Mã đơn hàng: ORD_123456789"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="@color/primary_color"
+                android:textColor="@color/primary_accent"
                 android:layout_marginBottom="12dp" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#E0E0E0"
+                android:background="@color/outline"
                 android:layout_marginBottom="12dp" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -72,7 +72,7 @@
                 android:text="Tổng tiền: ₫55,010,000"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="@android:color/black"
+                android:textColor="@color/on_surface"
                 android:layout_marginBottom="12dp" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -81,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:text="Dự kiến giao hàng: 22/10/2024"
                 android:textSize="14sp"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/on_surface_variant"
                 android:drawableStart="@drawable/ic_schedule"
                 android:drawablePadding="8dp"
                 android:gravity="center_vertical" />
@@ -101,9 +101,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Xem Đơn Hàng"
-            android:textColor="@android:color/white"
+            android:textColor="@color/on_primary"
             android:textSize="16sp"
-            app:backgroundTint="@color/primary_color"
+            app:backgroundTint="@color/primary"
             app:cornerRadius="8dp"
             android:layout_marginBottom="12dp"
             android:paddingVertical="12dp" />
@@ -113,10 +113,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Tiếp Tục Mua Sắm"
-            android:textColor="@color/primary_color"
+            android:textColor="@color/primary_accent"
             android:textSize="16sp"
             app:backgroundTint="@android:color/transparent"
-            app:strokeColor="@color/primary_color"
+            app:strokeColor="@color/primary_accent"
             app:strokeWidth="1dp"
             app:cornerRadius="8dp"
             android:paddingVertical="12dp" />

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_color"
+    android:background="@color/surface_variant"
     tools:context=".ui.favorites.FavoritesActivity">
 
     <!-- Toolbar -->
@@ -13,11 +13,11 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/primary"
-        android:theme="@style/Theme.Material3.DayNight"
+        android:theme="@style/AppTheme.AppBarOverlay"
         app:title="Yêu Thích"
-        app:titleTextColor="@android:color/white"
+        app:titleTextColor="@color/on_primary"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@android:color/white"
+        app:navigationIconTint="@color/on_primary"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -65,7 +65,7 @@
             android:layout_width="120dp"
             android:layout_height="120dp"
             android:src="@drawable/ic_favorite_border"
-            android:tint="@color/text_disabled"
+            android:tint="@color/on_surface_disabled"
             android:layout_marginBottom="24dp"
             android:contentDescription="No Favorites Icon" />
 
@@ -76,7 +76,7 @@
             android:text="Chưa có sản phẩm yêu thích"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/on_surface"
             android:layout_marginBottom="8dp" />
 
         <!-- Empty Description -->
@@ -85,7 +85,7 @@
             android:layout_height="wrap_content"
             android:text="Thêm sản phẩm vào danh sách yêu thích\nđể dễ dàng tìm lại sau này"
             android:textSize="14sp"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/on_surface_variant"
             android:gravity="center"
             android:layout_marginBottom="24dp" />
 
@@ -95,7 +95,7 @@
             android:layout_width="wrap_content"
             android:layout_height="56dp"
             android:text="Khám phá ngay"
-            android:textColor="@android:color/white"
+            android:textColor="@color/on_primary"
             android:backgroundTint="@color/primary"
             app:cornerRadius="8dp"
             android:paddingStart="32dp"

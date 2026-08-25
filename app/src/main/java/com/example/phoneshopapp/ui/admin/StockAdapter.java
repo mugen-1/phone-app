@@ -1,12 +1,12 @@
 package com.example.phoneshopapp.ui.admin;
 
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.phoneshopapp.R;
@@ -33,9 +33,20 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.StockViewHol
     /** Bước điều chỉnh nhanh khi bấm nút +/−. */
     private static final int QUICK_STEP = 1;
 
-    private static final int COLOR_OUT_OF_STOCK = Color.parseColor("#C62828");
-    private static final int COLOR_LOW_STOCK = Color.parseColor("#EF6C00");
-    private static final int COLOR_IN_STOCK = Color.parseColor("#2E7D32");
+    /**
+     * Nhãn trạng thái tồn kho: chữ trắng trên khối màu.
+     *
+     * <p>
+     * Lấy từ token {@code *_container} chứ không tô mã màu thẳng — ba màu này cố
+     * ý giữ nguyên ở cả chế độ sáng lẫn tối, nhưng để trong bảng màu thì sau này
+     * đổi một chỗ là đổi hết, và nhìn vào bảng màu là biết chúng tồn tại.
+     * </p>
+     */
+    private static final int[] STATUS_COLOR_RES = {
+            R.color.error_container,
+            R.color.warning_container,
+            R.color.success_container
+    };
 
     /** Sự kiện phát ra từ dòng tồn kho. */
     public interface Listener {
@@ -105,21 +116,22 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.StockViewHol
     /** Nhãn trạng thái kèm màu, để nhìn lướt cũng thấy mặt hàng cần chú ý. */
     private void bindStatus(StockViewHolder holder, int stock) {
         int labelRes;
-        int color;
+        int colorRes;
 
         if (stock <= 0) {
             labelRes = R.string.stock_status_out;
-            color = COLOR_OUT_OF_STOCK;
+            colorRes = STATUS_COLOR_RES[0];
         } else if (stock <= LOW_STOCK_THRESHOLD) {
             labelRes = R.string.stock_status_low;
-            color = COLOR_LOW_STOCK;
+            colorRes = STATUS_COLOR_RES[1];
         } else {
             labelRes = R.string.stock_status_ok;
-            color = COLOR_IN_STOCK;
+            colorRes = STATUS_COLOR_RES[2];
         }
 
         holder.status.setText(labelRes);
-        holder.status.setBackgroundColor(color);
+        holder.status.setBackgroundColor(
+                ContextCompat.getColor(holder.itemView.getContext(), colorRes));
     }
 
     /**

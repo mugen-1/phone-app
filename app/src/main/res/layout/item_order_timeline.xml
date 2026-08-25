@@ -22,14 +22,14 @@
                 android:layout_width="2dp"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:background="@color/divider" />
+                android:background="@color/outline" />
 
             <View
                 android:id="@+id/lineBottom"
                 android:layout_width="2dp"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:background="@color/divider" />
+                android:background="@color/outline" />
 
         </LinearLayout>
 
@@ -56,7 +56,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="15sp"
-            android:textColor="@color/text_primary" />
+            android:textColor="@color/on_surface" />
 
         <TextView
             android:id="@+id/textTimelineTime"
@@ -64,7 +64,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textSize="12sp"
-            android:textColor="@color/text_secondary" />
+            android:textColor="@color/on_surface_variant" />
 
         <TextView
             android:id="@+id/textTimelineNote"
@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textSize="13sp"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/on_surface_variant"
             android:visibility="gone" />
 
     </LinearLayout>

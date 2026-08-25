@@ -13,7 +13,7 @@
         android:scaleType="centerCrop"
         android:layout_marginEnd="8dp"
         android:src="@drawable/ic_image_placeholder"
-        android:background="#F0F0F0"
+        android:background="@color/surface_variant"
         android:padding="2dp"
         android:contentDescription="Product image" />
 
@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:text="Phiên bản"
             android:textSize="12sp"
-            android:textColor="@android:color/darker_gray" />
+            android:textColor="@color/on_surface_variant" />
 
     </LinearLayout>
 

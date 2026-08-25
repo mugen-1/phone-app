@@ -35,7 +35,7 @@
         android:layout_margin="16dp"
         android:text="Thêm phiên bản"
         android:backgroundTint="@color/primary"
-        android:textColor="@android:color/white" />
+        android:textColor="@color/on_primary" />
 
 </LinearLayout>
 

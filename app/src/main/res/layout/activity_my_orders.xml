@@ -4,27 +4,27 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5">
+    android:background="@color/surface_variant">
 
     <!-- Toolbar -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/primary_color"
+        android:background="@color/primary"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         app:title="Đơn Hàng Của Tôi"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="@color/on_primary" />
 
     <!-- Order Status Tabs -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayoutOrderStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
-        app:tabTextColor="@android:color/darker_gray"
-        app:tabSelectedTextColor="@color/primary_color"
-        app:tabIndicatorColor="@color/primary_color"
+        android:background="@color/surface"
+        app:tabTextColor="@color/on_surface_variant"
+        app:tabSelectedTextColor="@color/primary_accent"
+        app:tabIndicatorColor="@color/primary_accent"
         app:tabMode="scrollable"
         app:tabGravity="fill" />
 
@@ -70,7 +70,7 @@
                     android:layout_height="wrap_content"
                     android:text="Không có đơn hàng nào"
                     android:textSize="16sp"
-                    android:textColor="@android:color/darker_gray"
+                    android:textColor="@color/on_surface_variant"
                     android:gravity="center"
                     android:visibility="gone" />
 

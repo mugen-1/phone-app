@@ -183,7 +183,7 @@
         android:gravity="center"
         android:padding="32dp"
         android:text="@string/dashboard_empty"
-        android:textColor="@android:color/darker_gray"
+        android:textColor="@color/on_surface_variant"
         android:visibility="gone" />
 
     <ProgressBar

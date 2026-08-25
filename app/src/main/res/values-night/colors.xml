@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  BẢNG MÀU CHẾ ĐỘ TỐI.
+
+  CHỈ ghi đè token. Các bí danh cho tên cũ (text_primary, background_color…) nằm
+  trong values/colors.xml và trỏ về token, nên chúng tự đổi theo — khai lại ở đây
+  là tạo ra hai nguồn sự thật rồi sớm muộn cũng lệch nhau.
+
+  Màu tuyệt đối (black, white, màu thương hiệu mạng xã hội) cố ý KHÔNG có mặt ở
+  file này.
+-->
+<resources>
+
+    <!-- ===================================================================== -->
+    <!-- TOKEN NỀN                                                             -->
+    <!-- ===================================================================== -->
+    <!-- Thẻ sáng hơn nền màn hình để vẫn nổi lên khi không còn bóng đổ nào nhìn
+         thấy được. Không dùng #000000 thuần: đen tuyệt đối làm viền thẻ biến mất
+         và gây bóng mờ trên màn OLED khi cuộn. -->
+    <color name="surface">#17181B</color>
+    <color name="surface_variant">#0A0A0B</color>
+    <color name="outline">#3A3D41</color>
+
+    <!-- ===================================================================== -->
+    <!-- TOKEN CHỮ VÀ ICON TRÊN NỀN                                            -->
+    <!-- ===================================================================== -->
+    <!-- Cũng không dùng #FFFFFF thuần cho chữ: trắng tuyệt đối trên nền rất tối
+         gây quầng sáng, đọc lâu mỏi mắt. -->
+    <color name="on_surface">#E6E6E3</color>
+    <color name="on_surface_variant">#A9ADA7</color>
+    <color name="on_surface_disabled">#6E726D</color>
+
+    <!-- Xanh thương hiệu #2E7D32 đặt lên nền tối chỉ được 2.4:1, không đọc nổi.
+         Chữ và icon phải dùng bản sáng hơn hẳn. -->
+    <color name="primary_accent">#7FCF87</color>
+    <color name="secondary_accent">#FF8A65</color>
+    <color name="error">#FF8A80</color>
+    <color name="success">#7FCF87</color>
+    <color name="warning">#FFB74D</color>
+
+    <!-- ===================================================================== -->
+    <!-- TOKEN KHỐI MÀU                                                        -->
+    <!-- ===================================================================== -->
+    <!-- Giữ nguyên xanh đậm ở cả hai chế độ: chữ trắng trên nền này đạt 5.0:1,
+         và thanh tiêu đề đổi màu theo chế độ sẽ làm mất nhận diện của app. -->
+    <color name="primary">#2E7D32</color>
+    <color name="on_primary">#FFFFFF</color>
+
+    <!-- Khối màu phải sẫm lại, KHÔNG dùng chung màu với token chữ cùng tên:
+         chữ trắng trên #FF8A80 chỉ được 2.0:1. -->
+    <color name="error_container">#8C1D18</color>
+    <color name="secondary_container">#8A3313</color>
+
+    <color name="scrim">#B3000000</color>
+
+    <!-- ===================================================================== -->
+    <!-- TRẠNG THÁI ĐƠN HÀNG                                                   -->
+    <!-- ===================================================================== -->
+    <!-- Chữ sáng lên, nền nhuốm sẫm lại — giữ nguyên cặp phấn màu của chế độ
+         sáng thì nhãn trạng thái sẽ là một mảng sáng chói giữa màn hình tối. -->
+    <color name="status_pending">#FFB74D</color>
+    <color name="status_pending_bg">#3A2A10</color>
+    <color name="status_confirmed">#82B1FF</color>
+    <color name="status_confirmed_bg">#14243A</color>
+    <color name="status_shipping">#CE93D8</color>
+    <color name="status_shipping_bg">#2C1836</color>
+    <color name="status_delivered">#7FCF87</color>
+    <color name="status_delivered_bg">#14291A</color>
+    <color name="status_cancelled">#FF8A80</color>
+    <color name="status_cancelled_bg">#3A1614</color>
+
+    <!-- ===================================================================== -->
+    <!-- MÀU RIÊNG TỪNG TÍNH NĂNG                                              -->
+    <!-- ===================================================================== -->
+    <color name="notification_unread_bg">#1B2620</color>
+    <color name="skeleton_block">#26282C</color>
+
+    <color name="offline_banner_bg">#3A2A10</color>
+    <color name="offline_banner_text">#FFCC80</color>
+
+    <color name="variant_storage_bg_selected">#1B3220</color>
+
+    <color name="rating_star">#FFC947</color>
+    <color name="verified_badge_bg">#16301B</color>
+
+    <color name="favorite_active">#FF8A80</color>
+    <color name="favorite_background">#CC17181B</color>
+
+    <!-- Bí danh phải khai lại ở đây vì giá trị gốc là mã màu chứ không phải token -->
+    <color name="primary_dark">#1B5E20</color>
+    <color name="primary_light">#7FCF87</color>
+    <color name="secondary_variant">#8A3313</color>
+    <color name="secondary_light">#FFAB91</color>
+
+</resources>

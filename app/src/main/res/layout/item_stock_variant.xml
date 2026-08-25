@@ -37,7 +37,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/on_surface_variant"
                 android:textSize="12sp"
                 tools:text="SKU: IP15P-256" />
 
@@ -65,7 +65,7 @@
                     android:paddingEnd="8dp"
                     android:paddingTop="2dp"
                     android:paddingBottom="2dp"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/on_primary"
                     android:textSize="11sp"
                     tools:text="Sắp hết" />
             </LinearLayout>

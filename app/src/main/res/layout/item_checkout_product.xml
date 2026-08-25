@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:padding="12dp"
-    android:background="@android:color/white">
+    android:background="@color/surface">
 
     <!-- Product Image -->
     <ImageView
@@ -32,7 +32,7 @@
             android:text="iPhone 15 Pro Max 256GB"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="@android:color/black"
+            android:textColor="@color/on_surface"
             android:maxLines="2"
             android:ellipsize="end" />
 
@@ -62,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:text="Deep Purple 128GB"
                 android:textSize="12sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@color/on_surface_variant" />
 
         </LinearLayout>
 
@@ -80,7 +80,7 @@
                 android:layout_weight="1"
                 android:text="₫29,990,000"
                 android:textSize="14sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@color/on_surface_variant" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/textQuantity"
@@ -88,7 +88,7 @@
                 android:layout_height="wrap_content"
                 android:text="x1"
                 android:textSize="14sp"
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/on_surface_variant"
                 android:layout_marginStart="8dp" />
 
         </LinearLayout>
@@ -101,7 +101,7 @@
             android:text="₫29,990,000"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="@color/primary_color"
+            android:textColor="@color/primary_accent"
             android:layout_marginTop="4dp" />
 
     </LinearLayout>

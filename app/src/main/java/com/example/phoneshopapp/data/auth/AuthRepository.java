@@ -11,7 +11,9 @@ import com.example.phoneshopapp.models.AppUser;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.Timestamp;
+import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -72,6 +74,24 @@ public class AuthRepository {
 
   public Task<Void> sendPasswordReset(@NonNull String email) {
     return auth.sendPasswordResetEmail(email);
+  }
+
+  /**
+   * Đổi mật khẩu ngay trong app, không phải qua email đặt lại.
+   *
+   * Firebase xếp đổi mật khẩu vào nhóm thao tác nhạy cảm: phiên đăng nhập cũ
+   * không đủ quyền, phải xác thực lại bằng mật khẩu hiện tại trước. Vì vậy phải
+   * gọi reauthenticate() rồi mới tới updatePassword(), bỏ bước đầu sẽ nhận lỗi
+   * FirebaseAuthRecentLoginRequiredException.
+   */
+  public Task<Void> changePassword(@NonNull String currentPassword, @NonNull String newPassword) {
+    FirebaseUser user = auth.getCurrentUser();
+    if (user == null || user.getEmail() == null) {
+      return Tasks.forException(new IllegalStateException("No signed-in user"));
+    }
+    AuthCredential credential = EmailAuthProvider.getCredential(user.getEmail(), currentPassword);
+    return user.reauthenticate(credential)
+        .onSuccessTask(unused -> user.updatePassword(newPassword));
   }
 
   /**

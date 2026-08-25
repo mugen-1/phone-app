@@ -17,7 +17,7 @@
             android:text="Thêm địa chỉ mới"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="@color/primary_color"
+            android:textColor="@color/primary_accent"
             android:gravity="center"
             android:layout_marginBottom="24dp" />
 
@@ -27,8 +27,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:hint="Tên địa chỉ (Nhà riêng, Công ty...)"
-            app:boxStrokeColor="@color/primary_color"
-            app:hintTextColor="@color/primary_color">
+            app:boxStrokeColor="@color/primary_accent"
+            app:hintTextColor="@color/primary_accent">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTextAddressName"
@@ -44,8 +44,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:hint="Tên người nhận"
-            app:boxStrokeColor="@color/primary_color"
-            app:hintTextColor="@color/primary_color">
+            app:boxStrokeColor="@color/primary_accent"
+            app:hintTextColor="@color/primary_accent">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTextRecipientName"
@@ -61,8 +61,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:hint="Số điện thoại"
-            app:boxStrokeColor="@color/primary_color"
-            app:hintTextColor="@color/primary_color">
+            app:boxStrokeColor="@color/primary_accent"
+            app:hintTextColor="@color/primary_accent">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTextPhone"
@@ -77,7 +77,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Tỉnh/Thành phố"
-            android:textColor="@color/primary_color"
+            android:textColor="@color/primary_accent"
             android:textSize="12sp"
             android:layout_marginBottom="4dp" />
 
@@ -93,7 +93,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Quận/Huyện"
-            android:textColor="@color/primary_color"
+            android:textColor="@color/primary_accent"
             android:textSize="12sp"
             android:layout_marginBottom="4dp" />
 
@@ -109,7 +109,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Phường/Xã"
-            android:textColor="@color/primary_color"
+            android:textColor="@color/primary_accent"
             android:textSize="12sp"
             android:layout_marginBottom="4dp" />
 
@@ -126,8 +126,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:hint="Số nhà, tên đường"
-            app:boxStrokeColor="@color/primary_color"
-            app:hintTextColor="@color/primary_color">
+            app:boxStrokeColor="@color/primary_accent"
+            app:hintTextColor="@color/primary_accent">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTextAddressDetails"
@@ -145,8 +145,8 @@
             android:layout_height="wrap_content"
             android:text="Đặt làm địa chỉ mặc định"
             android:layout_marginBottom="24dp"
-            app:thumbTint="@color/primary_color"
-            app:trackTint="@color/primary_color" />
+            app:thumbTint="@color/primary_accent"
+            app:trackTint="@color/primary_accent" />
 
         <!-- Buttons -->
         <LinearLayout
@@ -160,9 +160,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Hủy"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/on_surface_variant"
                 app:backgroundTint="@android:color/transparent"
-                app:strokeColor="@color/stroke_light"
+                app:strokeColor="@color/outline"
                 app:strokeWidth="1dp"
                 android:layout_marginEnd="12dp" />
 
@@ -171,8 +171,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Lưu địa chỉ"
-                android:textColor="@color/white"
-                app:backgroundTint="@color/primary_color" />
+                android:textColor="@color/on_primary"
+                app:backgroundTint="@color/primary" />
 
         </LinearLayout>
 

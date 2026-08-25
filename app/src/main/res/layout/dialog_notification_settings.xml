@@ -19,7 +19,7 @@
             android:layout_weight="1"
             android:text="Bật thông báo"
             android:textSize="16sp"
-            android:textColor="@android:color/black" />
+            android:textColor="@color/on_surface" />
 
         <Switch
             android:id="@+id/switchNotifications"
@@ -41,7 +41,7 @@
             android:layout_weight="1"
             android:text="Thông báo đẩy"
             android:textSize="16sp"
-            android:textColor="@android:color/black" />
+            android:textColor="@color/on_surface" />
 
         <Switch
             android:id="@+id/switchPushNotifications"
@@ -63,7 +63,7 @@
             android:layout_weight="1"
             android:text="Thông báo Email"
             android:textSize="16sp"
-            android:textColor="@android:color/black" />
+            android:textColor="@color/on_surface" />
 
         <Switch
             android:id="@+id/switchEmailNotifications"
@@ -77,7 +77,7 @@
         android:layout_height="wrap_content"
         android:text="Cài đặt cách bạn muốn nhận thông báo về đơn hàng, khuyến mãi và cập nhật."
         android:textSize="12sp"
-        android:textColor="@android:color/darker_gray"
+        android:textColor="@color/on_surface_variant"
         android:layout_marginTop="8dp" />
 
 </LinearLayout>

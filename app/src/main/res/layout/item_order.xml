@@ -33,7 +33,7 @@
                 android:text="ORD_123456789"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="@color/primary_color" />
+                android:textColor="@color/primary_accent" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/textOrderDate"
@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:text="20/10/2024 14:30"
                 android:textSize="12sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@color/on_surface_variant" />
 
         </LinearLayout>
 
@@ -77,7 +77,7 @@
                     android:layout_height="wrap_content"
                     android:text="2 sản phẩm"
                     android:textSize="14sp"
-                    android:textColor="@android:color/darker_gray"
+                    android:textColor="@color/on_surface_variant"
                     android:layout_marginBottom="4dp" />
 
                 <com.google.android.material.textview.MaterialTextView
@@ -87,7 +87,7 @@
                     android:text="₫29,990,000"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="@android:color/black" />
+                    android:textColor="@color/on_surface" />
 
             </LinearLayout>
 

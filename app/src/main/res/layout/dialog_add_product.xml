@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:text="Lưu ý: Tất cả sản phẩm cần ít nhất một phiên bản. Bạn sẽ thêm phiên bản sau khi lưu sản phẩm."
         android:textSize="13sp"
-        android:textColor="@android:color/holo_orange_dark"
+        android:textColor="@color/warning"
         android:layout_marginBottom="16dp"
         android:gravity="center"
         android:padding="8dp"
@@ -118,7 +118,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:text="@string/image_none_selected"
-        android:textColor="@android:color/darker_gray"
+        android:textColor="@color/on_surface_variant"
         android:textSize="12sp" />
 
     <LinearLayout

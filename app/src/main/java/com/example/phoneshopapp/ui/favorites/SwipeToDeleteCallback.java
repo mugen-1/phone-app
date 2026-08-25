@@ -33,12 +33,11 @@ public class SwipeToDeleteCallback extends ItemTouchHelper.SimpleCallback {
 
     private final SwipeableAdapter adapter;
     private Drawable deleteIcon;
-    private final ColorDrawable background;
+    private final ColorDrawable background = new ColorDrawable();
 
     public SwipeToDeleteCallback(SwipeableAdapter adapter) {
         super(0, ItemTouchHelper.LEFT);
         this.adapter = adapter;
-        this.background = new ColorDrawable(Color.parseColor("#F44336")); // error_color
     }
 
     @Override
@@ -64,11 +63,18 @@ public class SwipeToDeleteCallback extends ItemTouchHelper.SimpleCallback {
         int backgroundCornerOffset = 20;
 
         // Lazy load delete icon
+        // Màu nền lấy ở đây chứ không lấy trong constructor: lúc dựng callback
+        // chưa có Context nào, mà token màu thì phải tra qua Context mới ra đúng
+        // giá trị của chế độ sáng hay tối đang bật.
         if (deleteIcon == null) {
+            background.setColor(ContextCompat.getColor(
+                itemView.getContext(), com.example.phoneshopapp.R.color.error_container));
+
             deleteIcon = ContextCompat.getDrawable(itemView.getContext(), 
                 android.R.drawable.ic_menu_delete);
             if (deleteIcon != null) {
-                deleteIcon.setTint(Color.WHITE);
+                deleteIcon.setTint(ContextCompat.getColor(
+                    itemView.getContext(), com.example.phoneshopapp.R.color.on_primary));
             }
         }
 
