@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Xem ảnh chứng từ cỡ lớn: ảnh chuyển khoản chụp màn hình thường có chữ rất nhỏ -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/scrim_solid">
+
+    <ImageView
+        android:id="@+id/imageFullscreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/payment_admin_proof_desc"
+        android:scaleType="fitCenter"
+        tools:src="@drawable/ic_image_placeholder" />
+
+    <ProgressBar
+        android:id="@+id/progressFullscreen"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center" />
+
+</FrameLayout>

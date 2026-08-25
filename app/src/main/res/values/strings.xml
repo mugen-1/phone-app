@@ -325,4 +325,36 @@
     <string name="admin_healthcheck_ok">Cloud Functions OK (ts=%1$s)</string>
     <string name="admin_healthcheck_failed">Cloud Functions lỗi: %1$s</string>
 
+    <!-- Phase 5.4 - Admin doi soat thanh toan chuyen khoan -->
+    <string name="payment_admin_tab_title">Thanh toán</string>
+    <string name="payment_admin_search_hint">Tìm theo mã đơn</string>
+    <string name="payment_admin_date_all">Mọi khoảng ngày</string>
+    <string name="payment_admin_date_clear">Bỏ lọc</string>
+    <string name="payment_admin_date_range">%1$s → %2$s</string>
+    <string name="payment_admin_date_picker_title">Chọn khoảng ngày khách báo chuyển</string>
+    <string name="payment_admin_summary">Đang hiện %1$d trong %2$d lượt chờ đối soát</string>
+    <string name="payment_admin_empty">Không có lượt chuyển khoản nào chờ đối soát</string>
+    <string name="payment_admin_empty_filtered">Không có lượt nào khớp bộ lọc đang chọn</string>
+    <string name="payment_admin_order_code">Đơn %1$s</string>
+    <string name="payment_admin_declared_at">Khách báo đã chuyển lúc %1$s</string>
+    <string name="payment_admin_transfer_ref">Nội dung CK dự kiến: %1$s</string>
+    <string name="payment_admin_overdue_warning">Quá 24 giờ</string>
+    <string name="payment_admin_overdue_critical">Quá 72 giờ</string>
+    <string name="payment_admin_proof_missing">Khách không gửi ảnh chứng từ</string>
+    <string name="payment_admin_proof_desc">Ảnh chụp màn hình chuyển khoản</string>
+    <string name="payment_admin_proof_load_failed">Không tải được ảnh chứng từ</string>
+    <string name="payment_admin_confirm">Xác nhận đã nhận tiền</string>
+    <string name="payment_admin_confirm_title">Xác nhận đã nhận tiền?</string>
+    <string name="payment_admin_confirm_message">Đơn %1$s, số tiền %2$s.\n\nChỉ bấm khi đã thấy đúng khoản tiền này trong sao kê ngân hàng. Xác nhận xong không lùi lại được.</string>
+    <string name="payment_admin_confirm_success">Đã xác nhận thanh toán và duyệt đơn</string>
+    <string name="payment_admin_reject">Từ chối</string>
+    <string name="payment_admin_reject_title">Từ chối lượt thanh toán</string>
+    <string name="payment_admin_reject_hint">Lý do sẽ hiện lại cho khách ở màn chờ xác nhận, nên viết rõ để họ biết phải làm gì tiếp.</string>
+    <string name="payment_admin_reject_reason_hint">Lý do từ chối</string>
+    <string name="payment_admin_reject_reason_empty">Phải ghi lý do từ chối</string>
+    <string name="payment_admin_reject_warning">Từ chối sẽ huỷ đơn và hoàn lại tồn kho.</string>
+    <string name="payment_admin_reject_success">Đã từ chối và huỷ đơn</string>
+    <string name="payment_admin_load_failed">Không tải được hàng chờ đối soát: %1$s</string>
+    <string name="payment_admin_action_failed">Không thực hiện được: %1$s</string>
+
 </resources>

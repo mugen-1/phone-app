@@ -32,6 +32,16 @@ public class AdminFragment extends Fragment {
   private static final int STOCK_TAB_INDEX = 3;
 
   /**
+   * Vị trí tab Thanh toán.
+   *
+   * <p>
+   * Đặt cuối cùng chứ không chen vào giữa: các chỉ số phía trên đang được dùng
+   * để gắn badge, chèn tab vào giữa là lệch hết.
+   * </p>
+   */
+  private static final int PAYMENTS_TAB_INDEX = 4;
+
+  /**
    * Notification composer trên Firebase Console.
    *
    * <p>
@@ -50,7 +60,7 @@ public class AdminFragment extends Fragment {
     View root = inflater.inflate(R.layout.fragment_admin, container, false);
 
     tabLayout = root.findViewById(R.id.tabLayout);
-    // 4 tab không đủ chỗ trên màn hẹp, cho cuộn ngang thay vì bóp chữ
+    // 5 tab không đủ chỗ trên màn hẹp, cho cuộn ngang thay vì bóp chữ
     tabLayout.setTabMode(TabLayout.MODE_SCROLLABLE);
     viewPager = root.findViewById(R.id.viewPager);
 
@@ -76,6 +86,9 @@ public class AdminFragment extends Fragment {
               break;
             case 3:
               tab.setText(getString(R.string.stock_tab_title));
+              break;
+            case 4:
+              tab.setText(getString(R.string.payment_admin_tab_title));
               break;
           }
         }).attach();
@@ -197,11 +210,31 @@ public class AdminFragment extends Fragment {
    * @param count số mặt hàng có tồn kho từ ngưỡng cảnh báo trở xuống
    */
   public void updateStockBadge(int count) {
-    if (tabLayout == null || tabLayout.getTabCount() <= STOCK_TAB_INDEX) {
+    updateBadge(STOCK_TAB_INDEX, count);
+  }
+
+  /**
+   * Hiển thị số lượt chuyển khoản đang chờ đối soát ngay trên tiêu đề tab.
+   *
+   * <p>
+   * Đây là hàng đợi có tiền của khách nằm trong đó — admin phải thấy nó còn dài
+   * bao nhiêu ngay khi mở màn Quản trị, chứ không phải sau khi nhớ ra mà bấm vào
+   * tab.
+   * </p>
+   *
+   * @param count số lượt đang ở trạng thái chờ xác nhận
+   */
+  public void updatePendingPaymentBadge(int count) {
+    updateBadge(PAYMENTS_TAB_INDEX, count);
+  }
+
+  /** Gắn hoặc gỡ badge số trên một tab. */
+  private void updateBadge(int tabIndex, int count) {
+    if (tabLayout == null || tabLayout.getTabCount() <= tabIndex) {
       return;
     }
 
-    com.google.android.material.tabs.TabLayout.Tab tab = tabLayout.getTabAt(STOCK_TAB_INDEX);
+    com.google.android.material.tabs.TabLayout.Tab tab = tabLayout.getTabAt(tabIndex);
     if (tab == null) {
       return;
     }
@@ -233,6 +266,8 @@ public class AdminFragment extends Fragment {
           return new OrdersTabFragment();
         case 3:
           return new StockTabFragment();
+        case 4:
+          return new PaymentsTabFragment();
         default:
           return new DashboardTabFragment();
       }
@@ -240,7 +275,7 @@ public class AdminFragment extends Fragment {
 
     @Override
     public int getItemCount() {
-      return 4; // Tổng quan, Sản phẩm, Đơn hàng, Kho
+      return 5; // Tổng quan, Sản phẩm, Đơn hàng, Kho, Thanh toán
     }
   }
 }

@@ -424,6 +424,28 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
+    // audit_log — NHẬT KÝ THAO TÁC QUẢN TRỊ (phase 5.4)
+    // -------------------------------------------------------------------------
+    // Ghi lại ai duyệt hay từ chối khoản tiền nào. Sổ này tồn tại để đối chứng
+    // khi có khiếu nại, nên chỉ được THÊM, không sửa không xoá — kể cả admin.
+    // Sửa được thì nó không còn là bằng chứng nữa, chỉ là một bảng dữ liệu nữa.
+    //
+    // Bản ghi bắt buộc mang uid của chính admin đang thao tác: cho ghi uid tuỳ ý
+    // là admin này đổ được trách nhiệm sang admin khác.
+    match /audit_log/{logId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.action is string
+        && request.resource.data.orderId is string
+        && request.resource.data.amountVnd is number
+        && request.resource.data.createdAt is timestamp;
+
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
     // CHẶN MẶC ĐỊNH — mọi collection không khai báo ở trên đều bị từ chối.
     // Bao gồm cả collection rác "test" đã gỡ tham chiếu khỏi code.
     // -------------------------------------------------------------------------

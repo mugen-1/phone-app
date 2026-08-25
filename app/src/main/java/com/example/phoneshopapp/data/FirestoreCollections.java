@@ -75,6 +75,16 @@ public final class FirestoreCollections {
      */
     public static final String PAYMENT_TRANSACTIONS = "payment_transactions";
 
+    /**
+     * Nhật ký thao tác quản trị không thể chối bỏ.
+     *
+     * <p>
+     * Ghi lại ai duyệt hay từ chối khoản tiền nào. Chỉ được thêm mới, rules chặn
+     * cả sửa lẫn xoá — nhật ký sửa được thì không còn là bằng chứng nữa.
+     * </p>
+     */
+    public static final String AUDIT_LOG = "audit_log";
+
     private FirestoreCollections() {
         // Lớp hằng số, không cho khởi tạo
     }
