@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Màn hình trạng thái dùng chung cho cả "không có gì" lẫn "tải hỏng".
+
+  Một layout cho cả hai vì chúng cần đúng bốn thứ như nhau: một hình, một câu
+  nói chuyện gì đang xảy ra, một câu nói phải làm gì, và một nút để làm việc đó.
+  Chỗ khác nhau chỉ là nội dung, và nội dung thì đặt từ code.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/stateViewRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp">
+
+    <ImageView
+        android:id="@+id/imageStateIcon"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginBottom="24dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_empty_products"
+        app:tint="@color/on_surface_disabled" />
+
+    <TextView
+        android:id="@+id/textStateTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:gravity="center"
+        android:textColor="@color/on_surface"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        tools:text="Không tìm thấy sản phẩm" />
+
+    <TextView
+        android:id="@+id/textStateMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:gravity="center"
+        android:textColor="@color/on_surface_variant"
+        android:textSize="14sp"
+        tools:text="Hãy thử điều chỉnh tìm kiếm hoặc bộ lọc" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStateAction"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:iconTint="@color/primary_accent"
+        tools:text="Thử lại" />
+
+</LinearLayout>

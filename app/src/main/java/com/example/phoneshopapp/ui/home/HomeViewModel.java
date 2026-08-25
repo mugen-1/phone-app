@@ -1,6 +1,9 @@
 package com.example.phoneshopapp.ui.home;
 
 import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -9,85 +12,230 @@ import com.example.phoneshopapp.Category;
 import com.example.phoneshopapp.Product;
 import com.example.phoneshopapp.ProductManager;
 import com.example.phoneshopapp.R;
+import com.example.phoneshopapp.data.ProductPage;
+import com.example.phoneshopapp.utils.UiState;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Trang chủ: tải sản phẩm theo trang rồi chia ra các dải nội dung.
+ *
+ * <p>
+ * Bản cũ gọi Firestore <b>hai lần toàn bộ collection</b> mỗi lần mở màn — một
+ * lần cho danh mục, một lần cho sản phẩm — rồi {@code onResume} lại ép tải mới
+ * thêm lần nữa mỗi khi người dùng quay về. Trên Spark plan với 50.000 lượt đọc
+ * một ngày, chỉ vài chục người dùng là hết quota. Giờ chỉ còn một đường tải theo
+ * trang, và danh mục suy ra từ chính những trang đó.
+ * </p>
+ *
+ * <p>
+ * Bộ nhớ đệm tĩnh cũ đã bỏ hẳn. Firestore đã bật lưu trữ ngoại tuyến ở
+ * {@code PhoneShopApplication}, nên lần tải lại gần như không tốn lượt đọc nào —
+ * giữ thêm một tầng đệm nữa trong ViewModel chỉ tạo thêm chỗ để dữ liệu cũ mắc
+ * kẹt.
+ * </p>
+ */
 public class HomeViewModel extends ViewModel {
 
     private static final String TAG = "HomeViewModel";
 
+    /** Trạng thái của lưới "Sản phẩm phổ biến" — dải chính của trang. */
+    private final MutableLiveData<UiState<List<Product>>> uiState;
+
     private final MutableLiveData<List<Category>> categories;
-    private final MutableLiveData<List<Product>> popularProducts;
     private final MutableLiveData<List<Product>> bestDeals;
     private final MutableLiveData<List<Product>> flashSaleProducts;
-    private final MutableLiveData<Boolean> isLoading;
-    private final MutableLiveData<String> errorMessage;
+    private final MutableLiveData<Boolean> isLoadingMore;
+
     private final ProductManager productManager;
 
-    // Static cache để giữ data giữa các lần navigation
-    private static List<Product> cachedPopularProducts = null;
-    private static List<Product> cachedBestDeals = null;
-    private static List<Product> cachedFlashSaleProducts = null;
-    private static long lastCacheTime = 0;
-    private static final long CACHE_DURATION = 5 * 60 * 1000; // 5 phút cache
+    /** Sản phẩm của mọi trang đã tải, theo đúng thứ tự tải về. */
+    private final List<Product> loadedProducts = new ArrayList<>();
+
+    @Nullable
+    private DocumentSnapshot pageCursor;
+
+    private boolean hasMore = true;
+    private boolean loading;
 
     public HomeViewModel() {
-        categories = new MutableLiveData<>();
-        popularProducts = new MutableLiveData<>();
-        bestDeals = new MutableLiveData<>();
-        flashSaleProducts = new MutableLiveData<>();
-        isLoading = new MutableLiveData<>();
-        errorMessage = new MutableLiveData<>();
+        uiState = new MutableLiveData<>(UiState.loading());
+        categories = new MutableLiveData<>(new ArrayList<>());
+        bestDeals = new MutableLiveData<>(new ArrayList<>());
+        flashSaleProducts = new MutableLiveData<>(new ArrayList<>());
+        isLoadingMore = new MutableLiveData<>(false);
+
         productManager = ProductManager.getInstance();
 
-        loadCategories();
-
-        // Luôn load từ Firebase để đảm bảo data mới nhất
-        Log.d(TAG, "Force loading fresh data from Firebase on init");
-        forceRefreshFromFirebase();
+        loadFirstPage();
     }
 
-    private void loadCategories() {
-        // Load categories dynamically from products
-        productManager.loadProductsFromFirebase(new ProductManager.OnProductsLoadedListener() {
+    // -------------------------------------------------------------------------
+    // Phân trang
+    // -------------------------------------------------------------------------
+
+    public void loadFirstPage() {
+        if (loading) {
+            return;
+        }
+
+        loadedProducts.clear();
+        pageCursor = null;
+        hasMore = true;
+
+        uiState.setValue(UiState.loading());
+        fetchPage(true);
+    }
+
+    /** Tải trang kế tiếp, bỏ qua nếu đang tải hoặc đã hết. */
+    public void loadNextPage() {
+        if (loading || !hasMore) {
+            return;
+        }
+
+        isLoadingMore.setValue(true);
+        fetchPage(false);
+    }
+
+    /**
+     * Tải lại từ đầu.
+     *
+     * <p>
+     * Chỉ gọi khi người dùng chủ động yêu cầu. Cố ý KHÔNG gọi trong
+     * {@code onResume()} như bản cũ: mỗi lần chuyển tab rồi quay lại mà tải lại
+     * toàn bộ là cách nhanh nhất để đốt hết quota đọc trong ngày.
+     * </p>
+     */
+    public void refresh() {
+        loadFirstPage();
+    }
+
+    private void fetchPage(boolean isFirstPage) {
+        loading = true;
+
+        productManager.loadPage(pageCursor, new ProductManager.OnPageLoadedListener() {
             @Override
-            public void onSuccess(List<Product> products) {
-                // Extract unique categories from products
-                List<Category> categoryList = new ArrayList<>();
-                List<String> uniqueCategories = new ArrayList<>();
-                
-                for (Product product : products) {
-                    String category = product.getCategory();
-                    if (category != null && !category.isEmpty() && !uniqueCategories.contains(category)) {
-                        uniqueCategories.add(category);
-                        // Map category names to appropriate icons
-                        int iconRes = getCategoryIcon(category);
-                        categoryList.add(new Category(category, iconRes));
-                    }
+            public void onSuccess(@NonNull ProductPage page) {
+                loading = false;
+                isLoadingMore.setValue(false);
+
+                loadedProducts.addAll(page.getProducts());
+                hasMore = page.hasMore();
+
+                if (page.getLastVisible() != null) {
+                    pageCursor = page.getLastVisible();
                 }
-                
-                Log.d(TAG, "📂 Loaded " + categoryList.size() + " categories from products");
-                categories.setValue(categoryList);
+
+                Log.d(TAG, "Trang chu da co " + loadedProducts.size()
+                        + " san pham, con nua: " + hasMore);
+
+                publishSections();
             }
 
             @Override
             public void onFailure(Exception e) {
-                Log.e(TAG, "Failed to load categories: " + e.getMessage());
-                // Fallback to empty list
-                categories.setValue(new ArrayList<>());
+                loading = false;
+                isLoadingMore.setValue(false);
+
+                Log.e(TAG, "Tai trang san pham that bai", e);
+
+                // Trang sau hỏng thì giữ nguyên phần đã hiện, đừng xoá trắng màn hình
+                if (isFirstPage) {
+                    uiState.setValue(UiState.error(e.getMessage()));
+                }
             }
         });
     }
-    
+
+    public boolean isLoading() {
+        return loading;
+    }
+
+    public boolean hasMore() {
+        return hasMore;
+    }
+
+    /** Đã có sản phẩm nào trên màn hình chưa. */
+    public boolean hasData() {
+        return !loadedProducts.isEmpty();
+    }
+
+    // -------------------------------------------------------------------------
+    // Chia dải nội dung
+    // -------------------------------------------------------------------------
+
     /**
-     * Map category names to appropriate icons
+     * Chia số sản phẩm đã tải ra ba dải và cập nhật danh mục.
+     *
+     * <p>
+     * Dải nào không có sản phẩm nào mang cờ tương ứng thì hiện tạm toàn bộ danh
+     * sách — giữ nguyên cách cư xử cũ, vì dữ liệu mẫu hiện tại phần lớn chưa đặt
+     * cờ {@code isFeatured}/{@code isBestDeal}, bỏ đi là trang chủ trắng trơn.
+     * </p>
      */
+    private void publishSections() {
+        List<Product> featured = new ArrayList<>();
+        List<Product> deals = new ArrayList<>();
+        List<Product> flashSale = new ArrayList<>();
+
+        for (Product product : loadedProducts) {
+            if (product.isFeatured()) {
+                featured.add(product);
+            }
+            if (product.isBestDeal()) {
+                deals.add(product);
+            }
+            if (product.isFlashSale()) {
+                flashSale.add(product);
+            }
+        }
+
+        if (featured.isEmpty()) {
+            featured.addAll(loadedProducts);
+        }
+        if (deals.isEmpty()) {
+            deals.addAll(loadedProducts);
+        }
+        if (flashSale.isEmpty()) {
+            flashSale.addAll(loadedProducts);
+        }
+
+        publishCategories();
+
+        bestDeals.setValue(deals);
+        flashSaleProducts.setValue(flashSale);
+
+        if (featured.isEmpty()) {
+            uiState.setValue(UiState.empty());
+        } else {
+            uiState.setValue(UiState.success(featured));
+        }
+    }
+
+    /** Danh mục suy ra từ sản phẩm đã tải, không gọi thêm truy vấn nào. */
+    private void publishCategories() {
+        List<Category> categoryList = new ArrayList<>();
+        List<String> seen = new ArrayList<>();
+
+        for (Product product : loadedProducts) {
+            String category = product.getCategory();
+            if (category != null && !category.isEmpty() && !seen.contains(category)) {
+                seen.add(category);
+                categoryList.add(new Category(category, getCategoryIcon(category)));
+            }
+        }
+
+        categories.setValue(categoryList);
+    }
+
+    /** Ghép tên danh mục với một biểu tượng có sẵn. */
     private int getCategoryIcon(String category) {
         if (category == null) return R.drawable.ic_home_black_24dp;
-        
+
         String lowerCategory = category.toLowerCase();
-        
+
         if (lowerCategory.contains("phone") || lowerCategory.contains("smartphone")) {
             return R.drawable.ic_home_black_24dp;
         } else if (lowerCategory.contains("tablet") || lowerCategory.contains("ipad")) {
@@ -103,208 +251,16 @@ public class HomeViewModel extends ViewModel {
         }
     }
 
-    // Kiểm tra cache có còn valid không
-    private boolean isCacheValid() {
-        return cachedPopularProducts != null &&
-                cachedBestDeals != null &&
-                cachedFlashSaleProducts != null &&
-                (System.currentTimeMillis() - lastCacheTime) < CACHE_DURATION;
-    }
+    // -------------------------------------------------------------------------
+    // Getters
+    // -------------------------------------------------------------------------
 
-    // Load data từ cache
-    private void loadFromCache() {
-        isLoading.setValue(false);
-        popularProducts.setValue(new ArrayList<>(cachedPopularProducts));
-        bestDeals.setValue(new ArrayList<>(cachedBestDeals));
-        flashSaleProducts.setValue(new ArrayList<>(cachedFlashSaleProducts));
-        Log.d(TAG, "Loaded data from cache - Popular: " + cachedPopularProducts.size() +
-                ", Deals: " + cachedBestDeals.size() +
-                ", FlashSale: " + cachedFlashSaleProducts.size());
-    }
-
-    // Update cache với data mới
-    private void updateCache(List<Product> featured, List<Product> deals, List<Product> flashSale) {
-        cachedPopularProducts = new ArrayList<>(featured);
-        cachedBestDeals = new ArrayList<>(deals);
-        cachedFlashSaleProducts = new ArrayList<>(flashSale);
-        lastCacheTime = System.currentTimeMillis();
-        Log.d(TAG, "Cache updated with " + featured.size() + " featured, " + deals.size() + " deals, and " + flashSale.size() + " flash sale products");
-    }
-
-    // Clear cache (có thể gọi khi cần refresh)
-    public static void clearCache() {
-        cachedPopularProducts = null;
-        cachedBestDeals = null;
-        cachedFlashSaleProducts = null;
-        lastCacheTime = 0;
-        Log.d("HomeViewModel", "Cache cleared");
-    }
-
-    private void loadProductsFromFirebase() {
-        Log.d(TAG, "Loading products from Firebase...");
-        isLoading.setValue(true);
-        errorMessage.setValue(null);
-
-        productManager.loadProductsFromFirebase(new ProductManager.OnProductsLoadedListener() {
-            @Override
-            public void onSuccess(List<Product> products) {
-                Log.d(TAG, "Successfully loaded " + products.size() + " products from Firebase");
-                isLoading.setValue(false);
-
-                List<Product> featured = new ArrayList<>();
-                List<Product> deals = new ArrayList<>();
-                List<Product> flashSale = new ArrayList<>();
-
-                for (Product product : products) {
-                    Log.d(TAG, "Product: " + product.getName() +
-                            " | Featured: " + product.isFeatured() +
-                            " | BestDeal: " + product.isBestDeal() +
-                            " | FlashSale: " + product.isFlashSale() +
-                            " | ImageUrl: " + product.getImageUrl());
-
-                    if (product.isFeatured()) {
-                        featured.add(product);
-                    }
-                    if (product.isBestDeal()) {
-                        deals.add(product);
-                    }
-                    if (product.isFlashSale()) {
-                        flashSale.add(product);
-                    }
-                }
-
-                Log.d(TAG, "Featured products: " + featured.size() + ", Best deals: " + deals.size() + ", Flash sale: " + flashSale.size());
-
-                // Nếu không có sản phẩm featured, hiển thị tất cả sản phẩm
-                if (featured.isEmpty() && !products.isEmpty()) {
-                    Log.d(TAG, "No featured products found, showing all " + products.size() + " products as featured");
-                    featured.addAll(products);
-                }
-
-                // Nếu không có best deals, hiển thị tất cả sản phẩm
-                if (deals.isEmpty() && !products.isEmpty()) {
-                    Log.d(TAG, "No best deals found, showing all " + products.size() + " products as deals");
-                    deals.addAll(products);
-                }
-
-                // Nếu không có flash sale, hiển thị tất cả sản phẩm
-                if (flashSale.isEmpty() && !products.isEmpty()) {
-                    Log.d(TAG, "No flash sale products found, showing all " + products.size() + " products as flash sale");
-                    flashSale.addAll(products);
-                }
-
-                // Log final count
-                Log.d(TAG, "Final - Featured: " + featured.size() + ", Deals: " + deals.size());
-
-                // Update cache với data mới
-                updateCache(featured, deals, flashSale);
-
-                popularProducts.setValue(featured);
-                bestDeals.setValue(deals);
-                flashSaleProducts.setValue(flashSale);
-            }
-
-            @Override
-            public void onFailure(Exception e) {
-                Log.e(TAG, "Failed to load products from Firebase", e);
-                isLoading.setValue(false);
-
-                // Hiển thị thông báo lỗi thực tế cho user
-                String userFriendlyMessage = e.getMessage();
-                if (userFriendlyMessage == null || userFriendlyMessage.isEmpty()) {
-                    userFriendlyMessage = "Không thể tải dữ liệu sản phẩm. Vui lòng kiểm tra kết nối mạng và thử lại.";
-                }
-                errorMessage.setValue(userFriendlyMessage);
-
-                // Không có fallback - chỉ hiển thị lỗi
-                popularProducts.setValue(new ArrayList<>());
-                bestDeals.setValue(new ArrayList<>());
-                Log.d(TAG, "No local fallback - showing error to user");
-            }
-        });
-    }
-
-    public void refreshProducts() {
-        Log.d(TAG, "Refreshing products from Firebase...");
-        // Clear cache để force reload
-        clearCache();
-        loadProductsFromFirebase();
-    }
-
-    // Force refresh từ Firebase (bỏ qua cache)
-    public void forceRefreshFromFirebase() {
-        Log.d(TAG, "Force refreshing products from Firebase...");
-        isLoading.setValue(true);
-        errorMessage.setValue(null);
-
-        productManager.forceRefreshFromFirebase(new ProductManager.OnProductsLoadedListener() {
-            @Override
-            public void onSuccess(List<Product> products) {
-                Log.d(TAG, "Force refresh successful - " + products.size() + " products");
-                isLoading.setValue(false);
-
-                List<Product> featured = new ArrayList<>();
-                List<Product> deals = new ArrayList<>();
-                List<Product> flashSale = new ArrayList<>();
-
-                for (Product product : products) {
-                    if (product.isFeatured()) {
-                        featured.add(product);
-                    }
-                    if (product.isBestDeal()) {
-                        deals.add(product);
-                    }
-                    if (product.isFlashSale()) {
-                        flashSale.add(product);
-                    }
-                }
-
-                // Nếu không có sản phẩm featured, hiển thị tất cả sản phẩm
-                if (featured.isEmpty() && !products.isEmpty()) {
-                    Log.d(TAG, "Force refresh: No featured products, showing all " + products.size() + " products");
-                    featured.addAll(products);
-                }
-
-                // Nếu không có best deals, hiển thị tất cả sản phẩm
-                if (deals.isEmpty() && !products.isEmpty()) {
-                    Log.d(TAG, "Force refresh: No deals, showing all " + products.size() + " products");
-                    deals.addAll(products);
-                }
-
-                // Nếu không có flash sale, hiển thị tất cả sản phẩm
-                if (flashSale.isEmpty() && !products.isEmpty()) {
-                    Log.d(TAG, "No flash sale products found, showing all " + products.size() + " products as flash sale");
-                    flashSale.addAll(products);
-                }
-
-                Log.d(TAG, "Force refresh final - Featured: " + featured.size() + ", Deals: " + deals.size() + ", FlashSale: " + flashSale.size());
-
-                updateCache(featured, deals, flashSale);
-                popularProducts.setValue(featured);
-                bestDeals.setValue(deals);
-                flashSaleProducts.setValue(flashSale);
-            }
-
-            @Override
-            public void onFailure(Exception e) {
-                Log.e(TAG, "Force refresh failed", e);
-                isLoading.setValue(false);
-
-                String userFriendlyMessage = e.getMessage();
-                if (userFriendlyMessage == null || userFriendlyMessage.isEmpty()) {
-                    userFriendlyMessage = "Không thể làm mới dữ liệu. Vui lòng thử lại sau.";
-                }
-                errorMessage.setValue(userFriendlyMessage);
-            }
-        });
+    public LiveData<UiState<List<Product>>> getUiState() {
+        return uiState;
     }
 
     public LiveData<List<Category>> getCategories() {
         return categories;
-    }
-
-    public LiveData<List<Product>> getPopularProducts() {
-        return popularProducts;
     }
 
     public LiveData<List<Product>> getBestDeals() {
@@ -315,11 +271,7 @@ public class HomeViewModel extends ViewModel {
         return flashSaleProducts;
     }
 
-    public LiveData<Boolean> getIsLoading() {
-        return isLoading;
-    }
-
-    public LiveData<String> getErrorMessage() {
-        return errorMessage;
+    public LiveData<Boolean> getIsLoadingMore() {
+        return isLoadingMore;
     }
 }

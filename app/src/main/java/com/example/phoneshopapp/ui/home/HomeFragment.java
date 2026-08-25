@@ -31,10 +31,15 @@ import android.content.Intent;
 import android.widget.ImageView;
 import android.graphics.PorterDuff;
 
+import com.example.phoneshopapp.Product;
 import com.example.phoneshopapp.data.notification.NotificationRepository;
 import com.example.phoneshopapp.databinding.FragmentHomeBinding;
 import com.example.phoneshopapp.models.Banner;
+import com.example.phoneshopapp.ui.common.StateViewController;
 import com.example.phoneshopapp.ui.notification.NotificationCenterActivity;
+import com.example.phoneshopapp.utils.InfiniteScrollListener;
+import com.example.phoneshopapp.utils.NetworkMonitor;
+import com.example.phoneshopapp.utils.UiState;
 import com.google.firebase.firestore.ListenerRegistration;
 import androidx.navigation.Navigation;
 
@@ -64,6 +69,9 @@ public class HomeFragment extends Fragment {
 
     private final NotificationRepository notificationRepository = new NotificationRepository();
 
+    private StateViewController stateView;
+    private NetworkMonitor networkMonitor;
+
     /** Theo dõi số thông báo chưa đọc. Phải gỡ trong onDestroyView. */
     private ListenerRegistration unreadCountListener;
 
@@ -76,8 +84,14 @@ public class HomeFragment extends Fragment {
         binding = FragmentHomeBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
 
+        stateView = new StateViewController(binding.stateView.getRoot());
+        stateView.hide();
+        networkMonitor = new NetworkMonitor(requireContext());
+
         setupUI();
+        setupInfiniteScroll();
         observeData();
+        observeConnectivity();
 
         Log.d(TAG, "✅ HomeFragment setup complete");
         return root;
@@ -152,24 +166,12 @@ public class HomeFragment extends Fragment {
             categoryAdapter.notifyDataSetChanged();
         });
 
-        // Popular Products
-        homeViewModel.getPopularProducts().observe(getViewLifecycleOwner(), products -> {
-            Log.d(TAG, "⭐ Popular products updated: " + products.size());
-            if (products != null && !products.isEmpty()) {
-                popularProductsAdapter.productList = products;
-                popularProductsAdapter.notifyDataSetChanged();
-                binding.recyclerPopularProducts.setVisibility(View.VISIBLE);
+        // Lưới sản phẩm phổ biến, đi kèm khung xương và màn trạng thái
+        homeViewModel.getUiState().observe(getViewLifecycleOwner(), this::renderState);
 
-                // Log products for debugging
-                for (int i = 0; i < Math.min(5, products.size()); i++) {
-                    Log.d(TAG, "Popular: " + products.get(i).getName());
-                }
-            } else {
-                // Không có dữ liệu - ẩn RecyclerView
-                binding.recyclerPopularProducts.setVisibility(View.GONE);
-                Log.d(TAG, "No popular products to display");
-            }
-        });
+        homeViewModel.getIsLoadingMore().observe(getViewLifecycleOwner(), loadingMore ->
+                binding.progressLoadMore.setVisibility(
+                        Boolean.TRUE.equals(loadingMore) ? View.VISIBLE : View.GONE));
 
         // Best Deals
         homeViewModel.getBestDeals().observe(getViewLifecycleOwner(), products -> {
@@ -209,34 +211,100 @@ public class HomeFragment extends Fragment {
             }
         });
 
-        // Loading State
-        homeViewModel.getIsLoading().observe(getViewLifecycleOwner(), isLoading -> {
-            Log.d(TAG, "⏳ Loading: " + isLoading);
+    }
 
-            // Hiển thị/ẩn loading indicator
-            if (isLoading) {
-                // Có thể add ProgressBar hoặc loading animation
-                Log.d(TAG, "Showing loading state");
-            } else {
-                Log.d(TAG, "Hiding loading state");
+    /**
+     * Dựng lưới sản phẩm phổ biến theo đúng một trạng thái.
+     *
+     * <p>
+     * Ba lớp — khung xương, lưới, màn trạng thái — luôn được đặt tường minh ở mọi
+     * nhánh. Chỉ bật cái cần mà quên tắt cái khác là lỗi cố hữu của kiểu chồng
+     * lớp này, và nó lộ ra thành khung xương loang mãi đè lên dữ liệu đã về.
+     * </p>
+     */
+    private void renderState(UiState<List<Product>> state) {
+        if (binding == null) {
+            return;
+        }
+
+        boolean loading = state.isLoading();
+        binding.skeletonView.getRoot().setVisibility(loading ? View.VISIBLE : View.GONE);
+
+        if (loading) {
+            binding.skeletonView.shimmerSkeleton.startShimmer();
+            binding.recyclerPopularProducts.setVisibility(View.GONE);
+            stateView.hide();
+            return;
+        }
+
+        binding.skeletonView.shimmerSkeleton.stopShimmer();
+
+        List<Product> products = state.dataOrNull();
+        if (products != null) {
+            popularProductsAdapter.productList = products;
+            popularProductsAdapter.notifyDataSetChanged();
+            binding.recyclerPopularProducts.setVisibility(View.VISIBLE);
+            stateView.hide();
+            return;
+        }
+
+        binding.recyclerPopularProducts.setVisibility(View.GONE);
+
+        String error = state.errorOrNull();
+        if (error != null) {
+            stateView.show(R.drawable.ic_empty_products,
+                    R.string.state_error_title,
+                    error,
+                    R.string.state_action_retry,
+                    v -> homeViewModel.refresh());
+        } else {
+            stateView.show(R.drawable.ic_empty_products,
+                    R.string.state_home_empty_title,
+                    getString(R.string.state_home_empty_message),
+                    R.string.state_action_retry,
+                    v -> homeViewModel.refresh());
+        }
+    }
+
+    /**
+     * Nạp trang sau khi người dùng cuộn gần đáy trang.
+     *
+     * <p>
+     * Không dùng được {@link InfiniteScrollListener} ở đây: các RecyclerView trên
+     * trang chủ đều tắt cuộn lồng và cao theo nội dung nên chúng không bao giờ phát
+     * sự kiện cuộn — thứ cuộn thật là NestedScrollView bao ngoài.
+     * </p>
+     */
+    private void setupInfiniteScroll() {
+        binding.getRoot().setOnScrollChangeListener(
+                (androidx.core.widget.NestedScrollView.OnScrollChangeListener)
+                        (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                    if (scrollY <= oldScrollY || binding == null) {
+                        return;
+                    }
+                    if (homeViewModel.isLoading() || !homeViewModel.hasMore()) {
+                        return;
+                    }
+
+                    View content = v.getChildAt(0);
+                    if (content == null) {
+                        return;
+                    }
+
+                    // Còn một màn hình nữa là tới đáy thì bắt đầu nạp
+                    int remaining = content.getBottom() - (v.getHeight() + scrollY);
+                    if (remaining <= v.getHeight()) {
+                        homeViewModel.loadNextPage();
+                    }
+                });
+    }
+
+    private void observeConnectivity() {
+        networkMonitor.start(online -> {
+            if (binding == null) {
+                return;
             }
-        });
-
-        // Error Messages
-        homeViewModel.getErrorMessage().observe(getViewLifecycleOwner(), error -> {
-            if (error != null && !error.isEmpty()) {
-                Log.e(TAG, "❌ Firebase Error: " + error);
-
-                // Hiển thị error với Toast và action để retry
-                Toast.makeText(getContext(),
-                        error + "\n\nBấm để thử lại",
-                        Toast.LENGTH_LONG).show();
-
-                // Có thể thêm error view hoặc retry button ở đây
-                showErrorState(error);
-            } else {
-                hideErrorState();
-            }
+            binding.offlineBanner.setVisibility(online ? View.GONE : View.VISIBLE);
         });
     }
 
@@ -249,9 +317,13 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        Log.d(TAG, "📱 Fragment resumed - force refreshing data");
-        // Force refresh data mỗi khi user quay lại trang home
-        homeViewModel.forceRefreshFromFirebase();
+        // KHÔNG ép tải lại ở đây. Bản cũ gọi force refresh mỗi lần quay về trang
+        // chủ, tức là quét cả collection sau mỗi lần chuyển tab — trên Spark plan
+        // đó là đường ngắn nhất tới hết quota đọc. Chỉ tải khi thật sự chưa có gì.
+        if (!homeViewModel.hasData() && !homeViewModel.isLoading()) {
+            Log.d(TAG, "📱 Fragment resumed - chua co du lieu, tai trang dau");
+            homeViewModel.refresh();
+        }
         
         // Restart auto scroll if banner exists
         if (bannerAdapter != null && bannerAdapter.getItemCount() > 1) {
@@ -269,6 +341,10 @@ public class HomeFragment extends Fragment {
         if (unreadCountListener != null) {
             unreadCountListener.remove();
             unreadCountListener = null;
+        }
+
+        if (networkMonitor != null) {
+            networkMonitor.stop();
         }
 
         binding = null;
@@ -304,33 +380,10 @@ public class HomeFragment extends Fragment {
         });
     }
 
-    // Method để refresh data
+    /** Tải lại từ trang đầu theo yêu cầu của người dùng. */
     public void refreshData() {
         Log.d(TAG, "🔄 Manual refresh requested");
-        homeViewModel.refreshProducts();
-    }
-
-    // Method để hiển thị error state
-    private void showErrorState(String errorMessage) {
-        Log.d(TAG, "Showing error state: " + errorMessage);
-        // Ẩn tất cả RecyclerViews khi có lỗi
-        binding.recyclerPopularProducts.setVisibility(View.GONE);
-        binding.recyclerBestDeals.setVisibility(View.GONE);
-
-        // Có thể thêm error view hoặc empty state view ở đây
-    }
-
-    // Method để ẩn error state
-    private void hideErrorState() {
-        Log.d(TAG, "Hiding error state");
-        // Hiển thị lại RecyclerViews nếu có dữ liệu
-        // (sẽ được handle trong observer của products)
-    }
-
-    // Method để force refresh từ Firebase
-    public void forceRefreshFromFirebase() {
-        Log.d(TAG, "🔄 Force refresh from Firebase requested");
-        homeViewModel.forceRefreshFromFirebase();
+        homeViewModel.refresh();
     }
     
     private void setupBannerSlider(View root) {

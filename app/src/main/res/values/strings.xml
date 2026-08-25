@@ -357,4 +357,15 @@
     <string name="payment_admin_load_failed">Không tải được hàng chờ đối soát: %1$s</string>
     <string name="payment_admin_action_failed">Không thực hiện được: %1$s</string>
 
+    <!-- Phase 6.1 - Phan trang, khung xuong, trang thai rong/loi -->
+    <string name="state_offline_banner">Đang mất kết nối — dữ liệu hiển thị có thể đã cũ</string>
+    <string name="state_result_count">Hiển thị %1$d sản phẩm</string>
+    <string name="state_empty_title">Không tìm thấy sản phẩm</string>
+    <string name="state_empty_message">Hãy thử điều chỉnh từ khoá hoặc bỏ bớt bộ lọc</string>
+    <string name="state_error_title">Không tải được sản phẩm</string>
+    <string name="state_action_retry">Thử lại</string>
+    <string name="state_action_clear_filters">Xoá bộ lọc</string>
+    <string name="state_home_empty_title">Chưa có sản phẩm nào</string>
+    <string name="state_home_empty_message">Shop chưa đăng sản phẩm. Quay lại sau nhé.</string>
+
 </resources>

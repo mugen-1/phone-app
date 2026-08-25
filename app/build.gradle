@@ -65,6 +65,10 @@ dependencies {
     // camera/quét vì phase này chỉ sinh mã chứ không đọc mã.
     implementation libs.zxing.core
 
+    // Shimmer: hiệu ứng loang cho khung xương lúc chờ tải. Thay ProgressBar để
+    // người dùng thấy trước bố cục sắp hiện ra thay vì một vòng xoay trống.
+    implementation libs.shimmer
+
     // SwipeRefreshLayout for pull-to-refresh functionality
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     

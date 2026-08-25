@@ -1,7 +1,11 @@
 package com.example.phoneshopapp;
 
 import android.util.Log;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.example.phoneshopapp.data.ProductData;
+import com.example.phoneshopapp.data.ProductPage;
+import com.google.firebase.firestore.DocumentSnapshot;
 import java.util.List;
 
 public class ProductManager {
@@ -46,6 +50,40 @@ public class ProductManager {
     });
   }
 
+  /** Kết quả tải một trang sản phẩm. */
+  public interface OnPageLoadedListener {
+    void onSuccess(@NonNull ProductPage page);
+
+    void onFailure(Exception e);
+  }
+
+  /**
+   * Tải một trang sản phẩm.
+   *
+   * <p>
+   * Không giữ con trỏ trang ở đây: mỗi màn hình cuộn tới một chỗ khác nhau, để
+   * con trỏ chung trong singleton thì mở màn Sản phẩm rồi quay lại Trang chủ là
+   * hai bên giẫm lên nhau. Con trỏ do ViewModel của từng màn giữ.
+   * </p>
+   *
+   * @param startAfter document cuối của trang trước, null nếu là trang đầu
+   */
+  public void loadPage(@Nullable DocumentSnapshot startAfter,
+                       @NonNull OnPageLoadedListener listener) {
+    ProductData.loadPage(startAfter, new ProductData.OnPageLoadedListener() {
+      @Override
+      public void onSuccess(@NonNull ProductPage page) {
+        listener.onSuccess(page);
+      }
+
+      @Override
+      public void onFailure(Exception e) {
+        Log.e(TAG, "Tai trang san pham that bai", e);
+        listener.onFailure(e);
+      }
+    });
+  }
+
   // Force refresh từ Firebase
   public void forceRefreshFromFirebase(OnProductsLoadedListener listener) {
     Log.d(TAG, "Force refreshing products from Firebase...");
@@ -71,27 +109,30 @@ public class ProductManager {
     void onFailure(Exception e);
   }
 
-  // Find product by ID
+  /**
+   * Tìm một sản phẩm theo mã.
+   *
+   * <p>
+   * Đọc thẳng document thay vì tải cả collection rồi lọc như bản cũ. Từ khi
+   * danh sách chuyển sang phân trang, cách cũ còn sai chứ không chỉ chậm: sản
+   * phẩm nằm ngoài trang đầu sẽ không tìm thấy.
+   * </p>
+   */
   public void findProductById(String productId, OnSingleProductLoadedListener listener) {
-    Log.d(TAG, "Finding product by ID: " + productId);
+    if (productId == null || productId.trim().isEmpty()) {
+      listener.onFailure(new Exception("Thiếu mã sản phẩm"));
+      return;
+    }
 
-    loadProductsFromFirebase(new OnProductsLoadedListener() {
+    ProductData.loadProductById(productId, new ProductData.OnSingleProductLoadedListener() {
       @Override
-      public void onSuccess(List<Product> products) {
-        for (Product product : products) {
-          if (product != null && product.getId() != null && product.getId().equals(productId)) {
-            Log.d(TAG, "Product found: " + product.getName());
-            listener.onSuccess(product);
-            return;
-          }
-        }
-        Log.w(TAG, "Product not found with ID: " + productId);
-        listener.onFailure(new Exception("Product not found with ID: " + productId));
+      public void onSuccess(@NonNull Product product) {
+        listener.onSuccess(product);
       }
 
       @Override
       public void onFailure(Exception e) {
-        Log.e(TAG, "Failed to find product by ID", e);
+        Log.e(TAG, "Khong tim thay san pham " + productId, e);
         listener.onFailure(e);
       }
     });

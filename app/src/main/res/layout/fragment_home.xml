@@ -6,13 +6,31 @@
     android:layout_height="match_parent"
     tools:context=".ui.home.HomeFragment"
     android:fillViewport="true"
-    android:background="@color/background_color">
+    android:background="@color/surface_variant">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp">
+
+        <!-- Banner mất mạng: Firestore vẫn trả dữ liệu đệm khi rớt sóng nên màn
+             hình không tự biết số liệu đang cũ -->
+        <TextView
+            android:id="@+id/offlineBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@color/offline_banner_bg"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:text="@string/state_offline_banner"
+            android:textColor="@color/offline_banner_text"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <!-- Header with Cart Button -->
         <LinearLayout
@@ -29,7 +47,7 @@
                 android:text="PhoneShop"
                 android:textSize="26sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary" />
+                android:textColor="@color/on_surface" />
 
             <!-- Chuông thông báo. Badge chồng lên góc trên phải của icon, nên
                  phải bọc FrameLayout thay vì đặt cạnh nhau theo hàng ngang. -->
@@ -60,7 +78,7 @@
                     android:paddingTop="1dp"
                     android:paddingBottom="1dp"
                     android:background="@drawable/bg_badge_count"
-                    android:textColor="@color/white"
+                    android:textColor="@color/on_primary"
                     android:textSize="11sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -87,7 +105,7 @@
                 android:background="@android:color/transparent"
                 app:queryBackground="@android:color/transparent"
                 android:padding="8dp"
-                android:textColorHint="@color/text_secondary" />
+                android:textColorHint="@color/on_surface_variant" />
 
         </androidx.cardview.widget.CardView>
 
@@ -111,12 +129,12 @@
                     android:layout_width="36dp"
                     android:layout_height="36dp"
                     android:src="@drawable/ic_flash_on"
-                    android:tint="@color/primary" />
+                    android:tint="@color/primary_accent" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Giảm giá chớp nhoáng"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
             <LinearLayout
@@ -129,12 +147,12 @@
                     android:layout_width="36dp"
                     android:layout_height="36dp"
                     android:src="@drawable/ic_local_offer"
-                    android:tint="@color/secondary" />
+                    android:tint="@color/secondary_accent" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Mã giảm giá"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
             <LinearLayout
@@ -147,12 +165,12 @@
                     android:layout_width="36dp"
                     android:layout_height="36dp"
                     android:src="@drawable/ic_star"
-                    android:tint="@color/primary" />
+                    android:tint="@color/primary_accent" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Đánh giá cao"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
             <LinearLayout
@@ -165,12 +183,12 @@
                     android:layout_width="36dp"
                     android:layout_height="36dp"
                     android:src="@drawable/ic_new_releases"
-                    android:tint="@color/secondary" />
+                    android:tint="@color/secondary_accent" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Mới"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/on_surface_variant"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -191,7 +209,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Giảm giá chớp nhoáng"
-                    android:textColor="@color/primary"
+                    android:textColor="@color/primary_accent"
                     android:textSize="18sp"
                     android:textStyle="bold" />
                 <androidx.recyclerview.widget.RecyclerView
@@ -223,7 +241,7 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:src="@drawable/ic_local_offer"
-                    android:tint="@color/secondary" />
+                    android:tint="@color/secondary_accent" />
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -234,22 +252,22 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Voucher đặc biệt!"
-                        android:textColor="@color/secondary"
+                        android:textColor="@color/secondary_accent"
                         android:textStyle="bold"
                         android:textSize="16sp" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Giảm 10% cho đơn hàng đầu tiên."
-                        android:textColor="@color/text_secondary"
+                        android:textColor="@color/on_surface_variant"
                         android:textSize="14sp" />
                 </LinearLayout>
                 <Button
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Nhận"
-                    android:textColor="@color/text_on_primary"
-                    android:backgroundTint="@color/secondary"
+                    android:textColor="@color/on_primary"
+                    android:backgroundTint="@color/secondary_container"
                     style="@style/Widget.MaterialComponents.Button.TextButton" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -266,7 +284,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Danh mục"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/on_surface"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -275,7 +293,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Xem tất cả"
-                android:textColor="@color/primary_color"
+                android:textColor="@color/primary_accent"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:clickable="true"
@@ -311,7 +329,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Sản phẩm phổ biến"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/on_surface"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -320,7 +338,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Xem tất cả"
-                android:textColor="@color/primary_color"
+                android:textColor="@color/primary_accent"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:clickable="true"
@@ -329,6 +347,20 @@
                 android:padding="8dp" />
 
         </LinearLayout>
+
+        <!-- Khung xương chờ trang đầu. Cao wrap_content vì nằm trong màn cuộn,
+             để match_parent thì nó nuốt hết chiều cao còn lại -->
+        <include
+            android:id="@+id/skeletonView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            layout="@layout/layout_product_skeleton_grid" />
+
+        <include
+            android:id="@+id/stateView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            layout="@layout/layout_state_view" />
 
         <!-- Grid of products -->
         <androidx.recyclerview.widget.RecyclerView
@@ -353,7 +385,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Ưu đãi tốt nhất"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/on_surface"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -362,7 +394,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Xem tất cả"
-                android:textColor="@color/primary_color"
+                android:textColor="@color/primary_accent"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:clickable="true"
@@ -380,6 +412,16 @@
             android:layout_marginBottom="8dp"
             android:nestedScrollingEnabled="false"
             android:clipToPadding="false" />
+
+        <!-- Vòng xoay tải trang sau, hiện ở đáy trang khi cuộn tới cuối -->
+        <ProgressBar
+            android:id="@+id/progressLoadMore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

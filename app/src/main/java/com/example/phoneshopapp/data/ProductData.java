@@ -1,10 +1,14 @@
 package com.example.phoneshopapp.data;
 
 import android.util.Log;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.example.phoneshopapp.Product;
 import com.example.phoneshopapp.R;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldPath;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +28,126 @@ public class ProductData {
     void onSuccess(List<Product> products);
 
     void onFailure(Exception e);
+  }
+
+  /**
+   * Số sản phẩm mỗi trang.
+   *
+   * <p>
+   * 20 là khoảng hai màn hình lưới hai cột — đủ để người dùng cuộn một lúc mới
+   * chạm đáy, mà vẫn nhỏ hơn nhiều so với việc kéo cả collection về như trước.
+   * </p>
+   */
+  public static final int PAGE_SIZE = 20;
+
+  /** Kết quả tải một trang sản phẩm. */
+  public interface OnPageLoadedListener {
+    void onSuccess(@NonNull ProductPage page);
+
+    void onFailure(Exception e);
+  }
+
+  /** Kết quả tra cứu đúng một sản phẩm. */
+  public interface OnSingleProductLoadedListener {
+    void onSuccess(@NonNull Product product);
+
+    void onFailure(Exception e);
+  }
+
+  /**
+   * Tải một trang sản phẩm.
+   *
+   * <p>
+   * Sắp xếp theo mã document chứ không theo một field nào: mã document luôn tồn
+   * tại, luôn duy nhất, và KHÔNG cần dựng index — sắp theo field thường thì
+   * document nào thiếu field đó sẽ bị Firestore loại khỏi kết quả, tức là sản
+   * phẩm biến mất khỏi danh sách mà không có lỗi nào báo ra. Đây cũng đúng bằng
+   * thứ tự mặc định mà bản tải toàn bộ trước đây trả về, nên giao diện không đảo
+   * lộn.
+   * </p>
+   *
+   * @param startAfter document cuối của trang trước, null nếu đây là trang đầu
+   */
+  public static void loadPage(@Nullable DocumentSnapshot startAfter,
+                              @NonNull OnPageLoadedListener listener) {
+    Query query = FirebaseFirestore.getInstance()
+        .collection(FIREBASE_COLLECTION)
+        .orderBy(FieldPath.documentId())
+        .limit(PAGE_SIZE);
+
+    if (startAfter != null) {
+      query = query.startAfter(startAfter);
+    }
+
+    query.get()
+        .addOnSuccessListener(snapshot -> {
+          List<DocumentSnapshot> docs = snapshot.getDocuments();
+          List<Product> products = new ArrayList<>();
+
+          for (DocumentSnapshot doc : docs) {
+            Product product = documentToProduct(doc);
+            if (product != null) {
+              products.add(product);
+            } else {
+              Log.e(TAG, "Bo qua document khong doc duoc: " + doc.getId());
+            }
+          }
+
+          DocumentSnapshot lastVisible = docs.isEmpty() ? null : docs.get(docs.size() - 1);
+
+          // Trả về ít hơn một trang đầy nghĩa là đã chạm đáy collection
+          boolean hasMore = docs.size() >= PAGE_SIZE;
+
+          Log.d(TAG, "Tai trang: " + products.size() + " san pham, con nua: " + hasMore);
+          listener.onSuccess(new ProductPage(products, lastVisible, hasMore));
+        })
+        .addOnFailureListener(e -> {
+          Log.e(TAG, "Loi tai trang san pham", e);
+          listener.onFailure(new Exception(toUserMessage(e)));
+        });
+  }
+
+  /**
+   * Đọc đúng một sản phẩm theo mã.
+   *
+   * <p>
+   * Bản cũ tải cả collection rồi lọc trong bộ nhớ để tìm một sản phẩm — mỗi lần
+   * mở chi tiết đơn có bao nhiêu dòng hàng là tốn bấy nhiêu lần quét toàn bộ
+   * kho. Đọc thẳng document chỉ tốn đúng một lượt đọc, và còn hoạt động cả với
+   * sản phẩm nằm ngoài trang đầu tiên.
+   * </p>
+   */
+  public static void loadProductById(@NonNull String productId,
+                                     @NonNull OnSingleProductLoadedListener listener) {
+    FirebaseFirestore.getInstance()
+        .collection(FIREBASE_COLLECTION)
+        .document(productId)
+        .get()
+        .addOnSuccessListener(doc -> {
+          if (!doc.exists()) {
+            listener.onFailure(new Exception("Không tìm thấy sản phẩm " + productId));
+            return;
+          }
+
+          Product product = documentToProduct(doc);
+          if (product == null) {
+            listener.onFailure(new Exception("Dữ liệu sản phẩm không đọc được"));
+            return;
+          }
+          listener.onSuccess(product);
+        })
+        .addOnFailureListener(e -> {
+          Log.e(TAG, "Loi doc san pham " + productId, e);
+          listener.onFailure(new Exception(toUserMessage(e)));
+        });
+  }
+
+  /** Đổi lỗi Firestore thành câu tiếng Việt hiện được cho người dùng. */
+  private static String toUserMessage(Exception e) {
+    if (e.getMessage() != null && e.getMessage().contains("offline")) {
+      return "Thiết bị đang offline. Vui lòng kết nối mạng và thử lại.";
+    }
+    return "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.";
   }
 
   // Kiểm tra xem có nên load lại từ Firebase không
