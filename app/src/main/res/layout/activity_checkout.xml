@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5"
+    android:background="@color/surface_variant"
     tools:context=".CheckoutActivity">
 
     <!-- Toolbar -->
@@ -13,10 +13,10 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/primary_color"
+        android:background="@color/primary"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         app:title="Thanh Toán"
-        app:titleTextColor="@android:color/white" />
+        app:titleTextColor="@color/on_primary" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -50,7 +50,7 @@
                         android:text="Tóm tắt đơn hàng"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/primary_color"
+                        android:textColor="@color/primary_accent"
                         android:layout_marginBottom="12dp" />
 
                     <!-- Product List -->
@@ -65,7 +65,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#E0E0E0"
+                        android:background="@color/outline"
                         android:layout_marginVertical="12dp" />
 
                     <LinearLayout
@@ -128,7 +128,7 @@
                             android:layout_weight="1"
                             android:text="Giảm giá"
                             android:textSize="14sp"
-                            android:textColor="#4CAF50"/>
+                            android:textColor="@color/success"/>
 
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/textDiscount"
@@ -136,14 +136,14 @@
                             android:layout_height="wrap_content"
                             android:text="-₫0"
                             android:textSize="14sp"
-                            android:textColor="#4CAF50"/>
+                            android:textColor="@color/success"/>
 
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#E0E0E0"
+                        android:background="@color/outline"
                         android:layout_marginVertical="8dp" />
 
                     <LinearLayout
@@ -158,7 +158,7 @@
                             android:text="Tổng thanh toán"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            android:textColor="@color/primary_color" />
+                            android:textColor="@color/primary_accent" />
 
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/textTotal"
@@ -167,7 +167,7 @@
                             android:text="₫55,010,000"
                             android:textSize="16sp"
                             android:textStyle="bold"
-                            android:textColor="@color/primary_color" />
+                            android:textColor="@color/primary_accent" />
 
                     </LinearLayout>
 
@@ -195,7 +195,7 @@
                         android:text="Mã giảm giá"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/primary_color"
+                        android:textColor="@color/primary_accent"
                         android:layout_marginBottom="16dp" />
 
                     <LinearLayout
@@ -209,8 +209,8 @@
                             android:layout_width="0dp"
                             android:layout_height="56dp"
                             android:layout_weight="1"
-                            app:boxStrokeColor="@color/primary_color"
-                            app:hintTextColor="@color/primary_color"
+                            app:boxStrokeColor="@color/primary_accent"
+                            app:hintTextColor="@color/primary_accent"
                             app:hintEnabled="false">
 
                             <com.google.android.material.textfield.TextInputEditText
@@ -228,8 +228,8 @@
                             android:layout_height="62dp"
                             android:layout_marginStart="8dp"
                             android:text="Áp dụng"
-                            android:textColor="@android:color/white"
-                            app:backgroundTint="@color/primary_color"
+                            android:textColor="@color/on_primary"
+                            app:backgroundTint="@color/primary"
                             app:cornerRadius="4dp" />
                     </LinearLayout>
 
@@ -256,15 +256,15 @@
                         android:text="Thông tin khách hàng"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/primary_color"
+                        android:textColor="@color/primary_accent"
                         android:layout_marginBottom="16dp" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
-                        app:boxStrokeColor="@color/primary_color"
-                        app:hintTextColor="@color/primary_color">
+                        app:boxStrokeColor="@color/primary_accent"
+                        app:hintTextColor="@color/primary_accent">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editTextFullName"
@@ -279,8 +279,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="12dp"
-                        app:boxStrokeColor="@color/primary_color"
-                        app:hintTextColor="@color/primary_color">
+                        app:boxStrokeColor="@color/primary_accent"
+                        app:hintTextColor="@color/primary_accent">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editTextPhone"
@@ -295,8 +295,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
-                        app:boxStrokeColor="@color/primary_color"
-                        app:hintTextColor="@color/primary_color">
+                        app:boxStrokeColor="@color/primary_accent"
+                        app:hintTextColor="@color/primary_accent">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editTextEmail"
@@ -328,9 +328,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Thêm địa chỉ mới"
-                        android:textColor="@color/primary_color"
+                        android:textColor="@color/primary_accent"
                         app:backgroundTint="@android:color/transparent"
-                        app:strokeColor="@color/primary_color"
+                        app:strokeColor="@color/primary_accent"
                         app:strokeWidth="1dp"
                         app:cornerRadius="4dp"
                         android:layout_marginBottom="16dp" />
@@ -338,8 +338,8 @@
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:boxStrokeColor="@color/primary_color"
-                        app:hintTextColor="@color/primary_color">
+                        app:boxStrokeColor="@color/primary_accent"
+                        app:hintTextColor="@color/primary_accent">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editTextNote"
@@ -376,7 +376,7 @@
                         android:text="Phương thức thanh toán"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:textColor="@color/primary_color"
+                        android:textColor="@color/primary_accent"
                         android:layout_marginBottom="16dp" />
 
                     <RadioGroup
@@ -388,26 +388,53 @@
                             android:id="@+id/radioCOD"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Thanh toán khi nhận hàng (COD)"
+                            android:text="@string/checkout_pay_cod"
                             android:checked="true"
                             android:textSize="16sp"
                             android:padding="8dp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="40dp"
+                            android:layout_marginBottom="6dp"
+                            android:text="@string/checkout_pay_cod_desc"
+                            android:textSize="13sp"
+                            android:textColor="@color/on_surface_variant" />
 
                         <RadioButton
                             android:id="@+id/radioBankTransfer"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Chuyển khoản ngân hàng"
+                            android:text="@string/checkout_pay_transfer"
                             android:textSize="16sp"
                             android:padding="8dp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="40dp"
+                            android:layout_marginBottom="6dp"
+                            android:text="@string/checkout_pay_transfer_desc"
+                            android:textSize="13sp"
+                            android:textColor="@color/on_surface_variant" />
 
                         <RadioButton
                             android:id="@+id/radioEWallet"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Ví điện tử"
+                            android:text="@string/checkout_pay_ewallet"
                             android:textSize="16sp"
                             android:padding="8dp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="40dp"
+                            android:layout_marginBottom="6dp"
+                            android:text="@string/checkout_pay_ewallet_desc"
+                            android:textSize="13sp"
+                            android:textColor="@color/on_surface_variant" />
 
                     </RadioGroup>
 
@@ -425,7 +452,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:padding="16dp"
-        android:background="@android:color/white"
+        android:background="@color/surface"
         android:elevation="8dp">
 
         <com.google.android.material.button.MaterialButton
@@ -435,9 +462,9 @@
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:text="Quay Lại"
-            android:textColor="@color/primary_color"
+            android:textColor="@color/primary_accent"
             app:backgroundTint="@android:color/transparent"
-            app:strokeColor="@color/primary_color"
+            app:strokeColor="@color/primary_accent"
             app:strokeWidth="1dp"
             app:cornerRadius="4dp" />
 
@@ -448,8 +475,8 @@
             android:layout_weight="2"
             android:layout_marginStart="8dp"
             android:text="Đặt Hàng"
-            android:textColor="@android:color/white"
-            app:backgroundTint="@color/primary_color"
+            android:textColor="@color/on_primary"
+            app:backgroundTint="@color/primary"
             app:cornerRadius="4dp" />
 
     </LinearLayout>

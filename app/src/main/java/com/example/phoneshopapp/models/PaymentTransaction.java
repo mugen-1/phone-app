@@ -35,6 +35,7 @@ public class PaymentTransaction {
     private PaymentStatus status;
     private String transactionRef;
     private String note;
+    private String proofImageUrl;
     private String confirmedByAdminUid;
     private Date createdAt;
     private Date confirmedAt;
@@ -70,6 +71,7 @@ public class PaymentTransaction {
         tx.uid = doc.getString("uid");
         tx.transactionRef = doc.getString("transactionRef");
         tx.note = doc.getString("note");
+        tx.proofImageUrl = doc.getString("proofImageUrl");
         tx.confirmedByAdminUid = doc.getString("confirmedByAdminUid");
         tx.createdAt = doc.getDate("createdAt");
         tx.confirmedAt = doc.getDate("confirmedAt");
@@ -118,6 +120,7 @@ public class PaymentTransaction {
         map.put("status", status != null ? status.name() : null);
         map.put("transactionRef", transactionRef);
         map.put("note", note);
+        map.put("proofImageUrl", proofImageUrl);
         map.put("confirmedByAdminUid", confirmedByAdminUid);
         map.put("createdAt", createdAt);
         map.put("confirmedAt", confirmedAt);
@@ -145,6 +148,19 @@ public class PaymentTransaction {
 
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
+
+    /**
+     * Ảnh chụp màn hình chuyển khoản người mua dán vào, có thể null.
+     *
+     * <p>
+     * Chép lại vào chính bản ghi lượt trả chứ không chỉ để trong
+     * {@code orders.paymentInfo}: màn đối soát của admin liệt kê hàng chục lượt
+     * chờ duyệt, đọc thêm document đơn cho từng dòng là tốn đúng ngần ấy lượt
+     * đọc quota mỗi lần mở tab.
+     * </p>
+     */
+    public String getProofImageUrl() { return proofImageUrl; }
+    public void setProofImageUrl(String proofImageUrl) { this.proofImageUrl = proofImageUrl; }
 
     public String getConfirmedByAdminUid() { return confirmedByAdminUid; }
 

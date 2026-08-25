@@ -49,8 +49,11 @@ public class UrlImageSource implements ProductImageSource {
 
     @Override
     public void pickImage(@NonNull Fragment host, @NonNull Callback callback) {
-        Context context = host.requireContext();
+        pickImage(host.requireContext(), callback);
+    }
 
+    @Override
+    public void pickImage(@NonNull Context context, @NonNull Callback callback) {
         Dialog dialog = new Dialog(context);
         View view = LayoutInflater.from(context).inflate(R.layout.dialog_input_image_url, null);
         dialog.setContentView(view);

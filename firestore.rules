@@ -177,6 +177,35 @@ service cloud.firestore {
     }
 
     // User chỉ được tự chuyển đơn của mình sang CANCELLED, từ PENDING/CONFIRMED
+    // Phase 5.3: người mua tự đưa đơn của mình vào trạng thái đang chờ đối soát,
+    // hoặc huỷ lượt trả khi hết giờ giữ mã. KHÔNG cho tự nhảy sang PAID —
+    // chốt PAID cho đơn chuyển khoản là việc của admin ở phase 5.4.
+    function isUserStartingPayment() {
+      return request.resource.data.paymentInfo.status in ['PENDING', 'CANCELLED']
+        && resource.data.paymentInfo.status in ['UNPAID', 'PENDING']
+        && request.resource.data.paymentInfo.method == resource.data.paymentInfo.method
+        && onlyTouches(['paymentInfo', 'updatedAt']);
+    }
+
+    // Cổng thanh toán mô phỏng (phase 5.3) tự ghi nhận đã trả tiền.
+    //
+    // LỖ HỔNG CÓ CHỦ Ý, ĐỌC KỸ: chỗ này cho người mua tự đánh dấu đơn của mình
+    // là ĐÃ THANH TOÁN. Đóng lại được không? Không — cổng là giả, không có tiền
+    // thật và không có server nào để xác minh; muốn xác minh thì phải có Cloud
+    // Function, tức Blaze plan.
+    //
+    // Giới hạn thiệt hại bằng cách chỉ mở cho đúng phương thức EWALLET. Đơn
+    // BANK_TRANSFER và COD không đi được đường này, nên luồng đối soát tiền thật
+    // ở phase 5.4 vẫn nguyên vẹn.
+    function isSimulatedGatewayPaying() {
+      return resource.data.paymentInfo.method == 'EWALLET'
+        && resource.data.paymentInfo.status == 'UNPAID'
+        && request.resource.data.paymentInfo.status == 'PAID'
+        && request.resource.data.paymentInfo.method == 'EWALLET'
+        && request.resource.data.orderStatus == 'CONFIRMED'
+        && onlyTouches(['paymentInfo', 'orderStatus', 'statusHistory', 'updatedAt']);
+    }
+
     function isUserCancelling() {
       return request.resource.data.orderStatus == 'CANCELLED'
         && resource.data.orderStatus in ['PENDING', 'CONFIRMED']
@@ -195,7 +224,9 @@ service cloud.firestore {
       // Admin luôn được cập nhật trạng thái đơn (OrdersTabFragment)
       allow update: if isAdmin()
         || (existingBelongsToUser() && onlyTouches(['hasReview', 'reviewId', 'updatedAt']))
-        || (!ordersServerOnly() && existingBelongsToUser() && isUserCancelling());
+        || (!ordersServerOnly() && existingBelongsToUser() && isUserCancelling())
+        || (existingBelongsToUser() && isUserStartingPayment())
+        || (existingBelongsToUser() && isSimulatedGatewayPaying());
 
       // Phase 4.0: client tạo đơn thẳng, nên siết kỹ nội dung document.
       // Giá và tổng tiền vẫn do LocalOrderService tra lại từ Firestore trong

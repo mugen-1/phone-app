@@ -20,6 +20,7 @@ import com.example.phoneshopapp.data.order.CreateOrderRequest;
 import com.example.phoneshopapp.data.order.CreateOrderResult;
 import com.example.phoneshopapp.data.order.OrderErrors;
 import com.example.phoneshopapp.data.order.OrderServiceProvider;
+import com.example.phoneshopapp.ui.payment.PaymentActivity;
 import com.example.phoneshopapp.data.order.VoucherResult;
 import com.example.phoneshopapp.dialogs.AddAddressDialog;
 import com.example.phoneshopapp.managers.AddressManager;
@@ -494,7 +495,22 @@ public class CheckoutActivity extends AppCompatActivity {
      * @param orderId mã đơn do server sinh
      * @param totalVnd tổng tiền do server tính, không phải số client tự cộng
      */
+    /**
+     * Đặt hàng xong thì đi đâu, tuỳ cách trả tiền.
+     *
+     * <p>
+     * COD không phải trả gì lúc này nên vào thẳng màn cảm ơn. Hai cách còn lại
+     * phải qua {@code PaymentActivity} — nó tự rẽ tiếp sang màn VietQR hay cổng
+     * mô phỏng dựa trên phương thức đã lưu trong đơn.
+     * </p>
+     */
     private void navigateToOrderSuccess(String orderId, long totalVnd) {
+        if (selectedPaymentMethod != PaymentMethod.COD) {
+            startActivity(PaymentActivity.intentFor(this, orderId));
+            finish();
+            return;
+        }
+
         Intent intent = new Intent(this, OrderSuccessActivity.class);
         intent.putExtra("order_id", orderId);
         intent.putExtra("total_amount", totalVnd);

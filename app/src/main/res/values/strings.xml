@@ -134,6 +134,90 @@
     <string name="order_timeline_title">Hành trình đơn hàng</string>
     <string name="order_deeplink_label">Chi tiết đơn hàng</string>
 
+    <!-- Chọn phương thức thanh toán -->
+    <string name="checkout_pay_cod">Thanh toán khi nhận hàng (COD)</string>
+    <string name="checkout_pay_cod_desc">Trả tiền mặt cho shipper lúc nhận hàng</string>
+    <string name="checkout_pay_transfer">Chuyển khoản VietQR</string>
+    <string name="checkout_pay_transfer_desc">Quét mã bằng app ngân hàng, shop xác nhận trong vài giờ</string>
+    <string name="checkout_pay_ewallet">Ví điện tử (mô phỏng)</string>
+    <string name="checkout_pay_ewallet_desc">Cổng thanh toán giả lập, không có giao dịch thật</string>
+
+    <!-- Màn chuyển khoản VietQR -->
+    <string name="payment_transfer_title">Chuyển khoản</string>
+    <string name="payment_countdown_label">Mã có hiệu lực trong</string>
+    <string name="payment_qr_hint">Mở app ngân hàng, quét mã dưới đây</string>
+    <string name="payment_qr_desc">Mã VietQR chuyển khoản</string>
+    <string name="payment_save_qr">Lưu ảnh mã QR</string>
+    <string name="payment_qr_saved">Đã lưu mã QR vào thư viện ảnh</string>
+    <string name="payment_qr_save_failed">Không lưu được ảnh, thử lại sau</string>
+    <string name="payment_qr_failed">Không dựng được mã QR cho đơn này</string>
+    <string name="payment_manual_title">Hoặc chuyển khoản thủ công</string>
+    <string name="payment_bank_name">Ngân hàng: %1$s</string>
+    <string name="payment_account_name">Chủ tài khoản: %1$s</string>
+    <string name="payment_account_number">Số tài khoản: %1$s</string>
+    <string name="payment_amount">Số tiền: %1$s</string>
+    <string name="payment_description">Nội dung: %1$s</string>
+    <string name="payment_description_warning">Phải ghi đúng nội dung chuyển khoản, nếu không shop sẽ không đối chiếu được đơn của bạn.</string>
+    <string name="payment_copy">Sao chép</string>
+    <string name="payment_copied">Đã sao chép %1$s</string>
+    <string name="payment_clip_account">số tài khoản</string>
+    <string name="payment_clip_description">nội dung chuyển khoản</string>
+    <string name="payment_declare_transferred">Tôi đã chuyển khoản</string>
+    <string name="payment_declare_failed">Không ghi nhận được, vui lòng thử lại</string>
+    <string name="payment_order_missing">Không tìm thấy đơn hàng</string>
+    <string name="payment_load_failed">Không tải được thông tin đơn hàng</string>
+    <string name="payment_bank_load_failed">Không đọc được tài khoản nhận tiền của shop</string>
+    <string name="payment_bank_not_configured">Shop chưa cấu hình tài khoản nhận tiền. Vui lòng chọn cách thanh toán khác hoặc liên hệ shop.</string>
+    <string name="payment_expired_short">Hết giờ</string>
+    <string name="payment_expired_title">Đã hết thời gian chuyển khoản</string>
+    <string name="payment_expired_message">Mã chuyển khoản đã hết hiệu lực. Đơn hàng của bạn vẫn còn, vào mục Đơn hàng của tôi để thanh toán lại.</string>
+    <string name="payment_expired_back">Đã hiểu</string>
+
+    <!-- Ảnh chứng minh chuyển khoản -->
+    <string name="payment_proof_title">Gửi ảnh chuyển khoản?</string>
+    <string name="payment_proof_message">Dán link ảnh chụp màn hình giao dịch để shop xác nhận nhanh hơn. Không có cũng được, shop vẫn đối chiếu bằng nội dung chuyển khoản.</string>
+    <string name="payment_proof_add">Thêm ảnh</string>
+    <string name="payment_proof_skip">Bỏ qua</string>
+
+    <!-- Cổng thanh toán mô phỏng -->
+    <string name="gateway_simulation_banner">CHẾ ĐỘ MÔ PHỎNG — Không có giao dịch thật</string>
+    <string name="gateway_title">Cổng thanh toán</string>
+    <string name="gateway_amount">Số tiền cần trả: %1$s</string>
+    <string name="gateway_choose_bank">Chọn ngân hàng</string>
+    <string name="gateway_selected_desc">Đang chọn</string>
+    <string name="gateway_card_number">Số thẻ</string>
+    <string name="gateway_card_helper">Số thẻ giả, ví dụ 4111111111111111</string>
+    <string name="gateway_card_invalid">Số thẻ không hợp lệ</string>
+    <string name="gateway_otp">Mã OTP</string>
+    <string name="gateway_otp_helper">Nhập 000000 để tiếp tục</string>
+    <string name="gateway_otp_invalid">Mã OTP không đúng</string>
+    <string name="gateway_pay">Thanh toán</string>
+    <string name="gateway_write_failed">Không ghi nhận được thanh toán, vui lòng thử lại</string>
+    <string name="gateway_failed_title">Thanh toán thất bại</string>
+    <string name="gateway_failed_message">Giao dịch bị từ chối. Bạn có thể thử lại hoặc chọn cách thanh toán khác.</string>
+    <string name="gateway_failed_retry">Thử lại</string>
+    <string name="gateway_failed_back">Quay lại</string>
+    <string name="gateway_abort_title">Thoát khỏi thanh toán?</string>
+    <string name="gateway_abort_message">Đơn hàng của bạn đã được tạo và vẫn còn nguyên. Bạn có thể thanh toán sau trong mục Đơn hàng của tôi.</string>
+    <string name="gateway_abort_confirm">Thoát</string>
+    <string name="gateway_abort_stay">Ở lại</string>
+    <string name="gateway_demo_switch_title">Công tắc demo — chọn kết quả trả về</string>
+    <string name="gateway_demo_success">Thành công</string>
+    <string name="gateway_demo_failure">Thất bại</string>
+
+    <!-- Màn chờ shop xác nhận -->
+    <string name="pending_title">Chờ xác nhận</string>
+    <string name="pending_waiting_title">Đã ghi nhận chuyển khoản</string>
+    <string name="pending_waiting_message">Shop đang đối chiếu giao dịch, thường trong vài giờ. Bạn sẽ nhận được thông báo ngay khi có kết quả — không cần chờ ở màn hình này.</string>
+    <string name="pending_order_code">Đơn #%1$s</string>
+    <string name="pending_failed_title">Shop chưa nhận được tiền</string>
+    <string name="pending_failed_message">Giao dịch chưa được xác nhận. Kiểm tra lại nội dung chuyển khoản rồi thử lại.</string>
+    <string name="pending_cancelled_title">Lượt thanh toán đã huỷ</string>
+    <string name="pending_cancelled_message">Mã chuyển khoản đã hết hiệu lực. Đơn hàng vẫn còn, bạn có thể thanh toán lại.</string>
+    <string name="pending_failed_cancelled_message">%1$s\n\nĐơn hàng đã được huỷ và hàng đã trả về kho. Bạn đặt lại đơn mới nếu vẫn muốn mua.</string>
+    <string name="pending_retry">Thanh toán lại</string>
+    <string name="pending_my_orders">Về đơn hàng của tôi</string>
+
     <!-- Tài khoản nhận tiền (Admin) -->
     <string name="bank_account_title">Tài khoản nhận tiền</string>
     <string name="bank_account_hint">Thông tin này dùng để sinh mã VietQR cho khách chuyển khoản. Nhập sai là tiền của khách đi nhầm nơi.</string>
@@ -240,4 +324,5 @@
     <string name="admin_healthcheck_running">Đang kiểm tra kết nối Cloud Functions…</string>
     <string name="admin_healthcheck_ok">Cloud Functions OK (ts=%1$s)</string>
     <string name="admin_healthcheck_failed">Cloud Functions lỗi: %1$s</string>
+
 </resources>

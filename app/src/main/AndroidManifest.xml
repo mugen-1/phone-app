@@ -74,6 +74,23 @@
             android:exported="false"
             android:parentActivityName=".MainActivity">
         </activity>
+
+        <!-- Màn thanh toán. exported=false: chỉ mở được từ trong app, không có
+             lý do gì để app khác gọi thẳng vào màn trả tiền của một đơn. -->
+        <activity
+            android:name=".ui.payment.PaymentActivity"
+            android:exported="false"
+            android:parentActivityName=".MyOrdersActivity" />
+
+        <activity
+            android:name=".ui.payment.SimulatedGatewayActivity"
+            android:exported="false"
+            android:parentActivityName=".MyOrdersActivity" />
+
+        <activity
+            android:name=".ui.payment.PaymentPendingActivity"
+            android:exported="false"
+            android:parentActivityName=".MyOrdersActivity" />
         <activity
             android:name=".ManageAddressesActivity"
             android:exported="false"

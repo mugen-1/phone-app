@@ -40,6 +40,21 @@ public interface ProductImageSource {
     }
 
     /**
+     * Mở giao diện chọn ảnh từ một Activity.
+     *
+     * <p>
+     * Bản gốc nhận {@link androidx.fragment.app.Fragment} vì chỗ dùng đầu tiên là
+     * màn admin sửa sản phẩm. Màn thanh toán ở phase 5.3 là Activity thuần, nên
+     * cần thêm cửa vào này — bản cài đặt hiện tại chỉ dùng tới context nên tách
+     * ra được mà không phải dựng fragment rỗng chỉ để gọi hàm.
+     * </p>
+     *
+     * @param context  context có cửa sổ để hiện dialog
+     * @param callback nơi nhận URL ảnh
+     */
+    void pickImage(@NonNull android.content.Context context, @NonNull Callback callback);
+
+    /**
      * Mở giao diện chọn ảnh và trả về URL qua callback.
      *
      * @param host     fragment đang mở dialog, dùng để lấy context và
