@@ -285,6 +285,10 @@ public class ProductsTabFragment extends Fragment {
     newProduct.setBestDeal(isBestDeal);
     newProduct.setStockQuantity(0); // Stock managed by variants
     newProduct.setHasVariants(true); // Always true for new products
+    // Mốc thời gian cho sắp xếp "Mới nhất" ở màn tìm kiếm. Đặt tại đây vì đây là
+    // chỗ duy nhất trong app tạo ra sản phẩm mới; sản phẩm sửa lại thì giữ nguyên
+    // ngày cũ nhờ ProductData đọc field này lên khi tải.
+    newProduct.setCreatedAt(new java.util.Date());
 
     // Save product to Firestore
     db.collection(FirestoreCollections.PHONES)

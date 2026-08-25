@@ -33,8 +33,10 @@
             android:maxLines="2"
             android:ellipsize="end" />
 
-        <!-- Rating Section -->
+        <!-- Rating Section. Cả khối tự ẩn khi sản phẩm chưa có đánh giá nào —
+             hiện 5 sao rỗng trông như hàng bị chê, mà thật ra là chưa ai mua -->
         <LinearLayout
+            android:id="@+id/layoutRating"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"

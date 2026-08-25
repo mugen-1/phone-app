@@ -3,8 +3,8 @@
  * seed-products.js
  *
  * Dung du lieu san pham mau cho mot project Firestore trong: san pham trong
- * PhoneDB, bien the trong product_variants, va cau hinh phi ship trong
- * config/shipping.
+ * PhoneDB, bien the trong product_variants, cau hinh phi ship trong
+ * config/shipping va tu khoa pho bien trong config/trending_keywords.
  *
  * KHI NAO CAN
  *   Sau khi chuyen app sang mot Firebase project moi, hoac khi muon co du lieu
@@ -52,6 +52,24 @@ const FORCE = process.argv.includes('--force');
 const SHIPPING_CONFIG = {
   feeVnd: 30000,
   freeThresholdVnd: 500000,
+};
+
+/**
+ * Tu khoa pho bien cho man tim kiem (phase 6.3).
+ *
+ * Mot document duy nhat, app doc dung mot lan roi nho lai — re hon nhieu so voi
+ * viec dem luot tim cua tung nguoi dung, ma dem thi phai GHI Firestore moi lan
+ * go tim kiem.
+ */
+const TRENDING_KEYWORDS = {
+  keywords: [
+    'iPhone 15',
+    'Galaxy S24',
+    'Xiaomi',
+    'Pin trau',
+    'Duoi 10 trieu',
+    'Chup anh dep',
+  ],
 };
 
 /** Mau nen anh placeholder theo thuong hieu, cho danh sach trong nhin do don dieu. */
@@ -275,6 +293,26 @@ function initFirebase() {
  * Ten field phai khop chinh xac voi data/ProductData.documentToProduct() ben
  * Android — sai mot chu la app doc ra null va san pham hien thieu thong tin.
  */
+/**
+ * Ngay dang va so da ban cua du lieu mau.
+ *
+ * Suy ra tu vi tri trong PRODUCTS chu khong ghi tay vao tung san pham: hai kieu
+ * sap xep "Moi nhat" va "Ban chay" o man tim kiem chi can moi san pham mot con
+ * so khac nhau la demo duoc, khong can so lieu that.
+ *
+ * soldCount CHI script nay hoac admin ghi duoc — firestore.rules chan user
+ * thuong sua document san pham, tru dung hai field diem danh gia.
+ */
+function sampleSalesInfo(product) {
+  const position = Math.max(0, PRODUCTS.indexOf(product));
+  const daysAgo = position * 5;
+
+  return {
+    createdAt: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000),
+    soldCount: Math.max(1, 120 - position * 13),
+  };
+}
+
 function buildProductDoc(product) {
   const label = product.name;
 
@@ -301,6 +339,7 @@ function buildProductDoc(product) {
     stockQuantity: product.stockQuantity,
     averageRating: 0,
     totalReviews: 0,
+    ...sampleSalesInfo(product),
   };
 }
 
@@ -430,6 +469,9 @@ async function main() {
   // Phi ship: app co san mac dinh nen khong bat buoc, nhung ghi ra cho tuong minh
   batch.set(db.collection('config').doc('shipping'), SHIPPING_CONFIG);
 
+  // Tu khoa pho bien cho man tim kiem
+  batch.set(db.collection('config').doc('trending_keywords'), TRENDING_KEYWORDS);
+
   await batch.commit();
 
   console.log('\nXong.');
@@ -438,6 +480,8 @@ async function main() {
     + toWrite.reduce((n, p) => n + p.variants.length, 0) + ' document');
   console.log('  config/shipping  : phi ' + formatVnd(SHIPPING_CONFIG.feeVnd)
     + ', mien phi tu ' + formatVnd(SHIPPING_CONFIG.freeThresholdVnd));
+  console.log('  config/trending_keywords : '
+    + TRENDING_KEYWORDS.keywords.length + ' tu khoa');
   console.log('\nMo app va keo de lam moi Trang chu de thay san pham.');
 }
 

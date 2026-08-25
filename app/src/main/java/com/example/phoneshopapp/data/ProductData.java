@@ -303,6 +303,28 @@ public class ProductData {
         product.setPriceVnd(priceVnd);
       }
 
+      // Điểm đánh giá. Trước phase 6.3 hai field này bị bỏ quên ở đây dù
+      // ReviewRepositoryImpl vẫn ghi đều lên Firestore, nên mọi màn hình đều
+      // hiện 0 sao và bộ lọc "đánh giá tối thiểu" lọc sạch cả kho.
+      Double averageRating = doc.getDouble("averageRating");
+      if (averageRating != null) {
+        product.setAverageRating(averageRating.floatValue());
+      }
+
+      Long totalReviews = doc.getLong("totalReviews");
+      if (totalReviews != null) {
+        product.setTotalReviews(totalReviews.intValue());
+      }
+
+      // Ngày đăng và số đã bán — hai cột dữ liệu cho sắp xếp ở màn tìm kiếm.
+      // Sản phẩm cũ không có thì để null/0, SearchEngine tự xử lý.
+      product.setCreatedAt(doc.getDate("createdAt"));
+
+      Long soldCount = doc.getLong("soldCount");
+      if (soldCount != null) {
+        product.setSoldCount(soldCount);
+      }
+
       // Danh sách ảnh (phase 3.1). Sản phẩm cũ chưa có field này thì bỏ qua,
       // getAllImageUrls() sẽ tự lùi về imageUrl đơn.
       Object imageUrlsObj = doc.get("imageUrls");

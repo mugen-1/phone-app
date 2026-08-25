@@ -45,6 +45,15 @@ public class PreferencesManager {
   private static final String KEY_VOUCHER_ATTEMPT_COUNT = "voucher_attempt_count";
   private static final String KEY_VOUCHER_WINDOW_START = "voucher_window_start";
 
+  // Lịch sử tìm kiếm. Nối chuỗi bằng ký tự phân tách đơn vị (U+001F) thay vì dấu
+  // phẩy: bàn phím không gõ ra được ký tự này nên từ khoá của người dùng không
+  // bao giờ tự cắt đôi bản ghi.
+  private static final String KEY_SEARCH_HISTORY = "search_history";
+  private static final String SEARCH_HISTORY_SEPARATOR = String.valueOf((char) 0x1F);
+
+  /** Số từ khoá gần nhất giữ lại. */
+  public static final int MAX_SEARCH_HISTORY = 10;
+
   private SharedPreferences prefs;
 
   private PreferencesManager(Context context) {
@@ -371,6 +380,94 @@ public class PreferencesManager {
     prefs.edit()
         .putInt(KEY_VOUCHER_ATTEMPT_COUNT, count)
         .putLong(KEY_VOUCHER_WINDOW_START, windowStartMs)
+        .apply();
+  }
+
+  // === LỊCH SỬ TÌM KIẾM ===
+
+  /**
+   * Từ khoá đã tìm gần đây, mới nhất đứng đầu.
+   *
+   * <p>
+   * Cố ý lưu tại máy chứ không lên Firestore: mỗi lần gõ tìm kiếm mà ghi một
+   * document là đốt quota ghi (20.000 lượt/ngày trên Spark) cho một tiện ích
+   * hoàn toàn riêng tư của từng máy. Đổi máy thì mất lịch sử — đánh đổi chấp
+   * nhận được.
+   * </p>
+   */
+  public java.util.List<String> getSearchHistory() {
+    String raw = prefs.getString(KEY_SEARCH_HISTORY, "");
+    java.util.List<String> history = new java.util.ArrayList<>();
+
+    if (raw == null || raw.isEmpty()) {
+      return history;
+    }
+
+    for (String item : raw.split(SEARCH_HISTORY_SEPARATOR)) {
+      if (!item.trim().isEmpty()) {
+        history.add(item);
+      }
+    }
+    return history;
+  }
+
+  /**
+   * Ghi nhận một từ khoá vừa tìm.
+   *
+   * <p>
+   * Trùng thì nhấc lên đầu chứ không thêm bản sao, và so trùng theo dạng đã bỏ
+   * dấu để "Điện thoại" với "dien thoai" không chiếm hai chỗ trong danh sách chỉ
+   * có mười ô.
+   * </p>
+   */
+  public void saveSearchKeyword(String keyword) {
+    if (keyword == null || keyword.trim().isEmpty()) {
+      return;
+    }
+
+    String trimmed = keyword.trim();
+    java.util.List<String> history = getSearchHistory();
+
+    java.util.Iterator<String> iterator = history.iterator();
+    while (iterator.hasNext()) {
+      if (VietnameseTextUtils.equalsFolded(iterator.next(), trimmed)) {
+        iterator.remove();
+      }
+    }
+
+    history.add(0, trimmed);
+    while (history.size() > MAX_SEARCH_HISTORY) {
+      history.remove(history.size() - 1);
+    }
+
+    writeSearchHistory(history);
+  }
+
+  /** Xoá đúng một từ khoá khỏi lịch sử. */
+  public void removeSearchKeyword(String keyword) {
+    if (keyword == null) {
+      return;
+    }
+
+    java.util.List<String> history = getSearchHistory();
+    java.util.Iterator<String> iterator = history.iterator();
+    while (iterator.hasNext()) {
+      if (VietnameseTextUtils.equalsFolded(iterator.next(), keyword)) {
+        iterator.remove();
+      }
+    }
+    writeSearchHistory(history);
+  }
+
+  /** Xoá toàn bộ lịch sử tìm kiếm. */
+  public void clearSearchHistory() {
+    prefs.edit().remove(KEY_SEARCH_HISTORY).apply();
+    Log.d(TAG, "Search history cleared");
+  }
+
+  private void writeSearchHistory(java.util.List<String> history) {
+    prefs.edit()
+        .putString(KEY_SEARCH_HISTORY, String.join(SEARCH_HISTORY_SEPARATOR, history))
         .apply();
   }
 

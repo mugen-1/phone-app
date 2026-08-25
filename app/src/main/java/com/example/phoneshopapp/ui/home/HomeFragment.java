@@ -106,7 +106,7 @@ public class HomeFragment extends Fragment {
             @Override
             public boolean onQueryTextSubmit(String query) {
                 Intent intent = new Intent(getActivity(), SearchActivity.class);
-                intent.putExtra("search_query", query);
+                intent.putExtra(SearchActivity.EXTRA_SEARCH_QUERY, query);
                 startActivity(intent);
                 return false;
             }

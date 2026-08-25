@@ -34,6 +34,28 @@ public class Product {
     private float averageRating = 0.0f;  // Rating trung bình
     private int totalReviews = 0;        // Tổng số đánh giá
 
+    /**
+     * Thời điểm sản phẩm được đăng, dùng cho sắp xếp "Mới nhất" ở màn tìm kiếm.
+     *
+     * <p>
+     * Null với sản phẩm tạo trước phase 6.3 — những sản phẩm đó xếp xuống cuối
+     * khi sắp theo ngày chứ không bị loại khỏi danh sách.
+     * </p>
+     */
+    private java.util.Date createdAt;
+
+    /**
+     * Số lượng đã bán, dùng cho sắp xếp "Bán chạy".
+     *
+     * <p>
+     * Chỉ admin hoặc script Admin SDK ghi được field này: {@code firestore.rules}
+     * chặn user thường sửa document sản phẩm, trừ đúng hai field điểm đánh giá.
+     * Kho chưa có số bán nào thì {@code SearchEngine} tự lùi về xếp theo số lượt
+     * đánh giá.
+     * </p>
+     */
+    private long soldCount = 0L;
+
     // Constructor mặc định (Firebase yêu cầu)
     public Product() {
     }
@@ -324,6 +346,22 @@ public class Product {
 
     public void setTotalReviews(int totalReviews) {
         this.totalReviews = totalReviews;
+    }
+
+    public java.util.Date getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(java.util.Date createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public long getSoldCount() {
+        return soldCount;
+    }
+
+    public void setSoldCount(long soldCount) {
+        this.soldCount = soldCount;
     }
 
     // Helper methods for reviews

@@ -393,4 +393,44 @@
     <string name="theme_mode_dark">Tối</string>
     <string name="theme_mode_auto">Theo hệ thống</string>
     <string name="theme_mode_summary">Chế độ: %1$s</string>
+    <!-- Phase 6.3 - Tim kiem nang cao -->
+    <string name="search_hint">Tìm điện thoại, thương hiệu…</string>
+    <string name="search_back">Quay lại</string>
+    <string name="search_clear_query">Xoá từ khoá</string>
+    <string name="search_open_filter">Bộ lọc</string>
+    <string name="search_history_title">Tìm kiếm gần đây</string>
+    <string name="search_history_clear_all">Xoá tất cả</string>
+    <string name="search_history_remove">Xoá từ khoá này</string>
+    <string name="search_history_clear_confirm">Xoá toàn bộ lịch sử tìm kiếm?</string>
+    <string name="search_history_cleared">Đã xoá lịch sử tìm kiếm</string>
+    <string name="search_trending_title">Từ khoá phổ biến</string>
+    <string name="search_result_count">%1$d kết quả cho “%2$s”</string>
+    <string name="search_result_count_all">%1$d sản phẩm</string>
+    <string name="search_empty_title">Không tìm thấy sản phẩm nào</string>
+    <string name="search_empty_message">Thử từ khoá ngắn hơn, bỏ dấu, hoặc bỏ bớt bộ lọc.</string>
+    <string name="search_empty_suggestions_title">Có thể bạn quan tâm</string>
+    <string name="search_stock_load_failed">Không lấy được tồn kho, tạm bỏ lọc tình trạng hàng</string>
+
+    <!-- Phase 6.3 - Hop bo loc -->
+    <string name="search_filter_title">Bộ lọc</string>
+    <string name="search_filter_price">Khoảng giá</string>
+    <string name="search_filter_price_range">%1$s – %2$s</string>
+    <string name="search_filter_brand">Thương hiệu</string>
+    <string name="search_filter_brand_empty">Chưa có thương hiệu nào để lọc</string>
+    <string name="search_filter_rating">Đánh giá tối thiểu</string>
+    <string name="search_filter_rating_any">Tất cả</string>
+    <string name="search_filter_rating_value">%1$s sao trở lên</string>
+    <string name="search_filter_stock">Tình trạng hàng</string>
+    <string name="search_filter_stock_all">Tất cả</string>
+    <string name="search_filter_stock_in">Còn hàng</string>
+    <string name="search_filter_stock_out">Hết hàng</string>
+    <string name="search_filter_sort">Sắp xếp</string>
+    <string name="search_filter_apply">Áp dụng</string>
+    <string name="search_filter_clear">Xoá bộ lọc</string>
+
+    <string name="search_sort_relevance">Liên quan</string>
+    <string name="search_sort_price_asc">Giá tăng</string>
+    <string name="search_sort_price_desc">Giá giảm</string>
+    <string name="search_sort_newest">Mới nhất</string>
+    <string name="search_sort_best_selling">Bán chạy</string>
 </resources>
