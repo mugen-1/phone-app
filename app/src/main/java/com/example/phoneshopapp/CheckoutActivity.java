@@ -555,30 +555,6 @@ public class CheckoutActivity extends AppCompatActivity {
 
 
 
-    // Mock data methods for demo
-    private List<CartItem> createMockCartItems() {
-        List<CartItem> items = new ArrayList<>();
-
-        // Create mock CartItems using the correct constructor
-        CartItem item1 = new CartItem();
-        item1.setProductId("1");
-        item1.setProductName("iPhone 15 Pro Max 256GB");
-        item1.setProductPriceVnd(29990000L);
-        item1.setQuantity(1);
-        item1.setProductImageUrl("https://example.com/iphone.jpg");
-        items.add(item1);
-
-        CartItem item2 = new CartItem();
-        item2.setProductId("2");
-        item2.setProductName("Samsung Galaxy S24 Ultra");
-        item2.setProductPriceVnd(24990000L);
-        item2.setQuantity(1);
-        item2.setProductImageUrl("https://example.com/samsung.jpg");
-        items.add(item2);
-
-        return items;
-    }
-
     @Override
     public boolean onSupportNavigateUp() {
         onBackPressed();

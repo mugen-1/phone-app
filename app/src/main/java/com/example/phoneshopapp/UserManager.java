@@ -127,6 +127,29 @@ public class UserManager {
     return !savedUserId.isEmpty() ? savedUserId : null;
   }
 
+  /**
+   * Phiên đăng nhập còn đủ để gọi Firestore hay không.
+   *
+   * <p>
+   * Khác {@link #isLoggedIn()} ở chỗ đòi thêm phiên Firebase Auth còn sống.
+   * Hai thứ này lệch nhau được: người dùng xoá dữ liệu app, token hết hạn, hoặc
+   * tài khoản bị xoá từ Console — lúc đó SharedPreferences vẫn ghi là đã đăng
+   * nhập trong khi mọi truy vấn Firestore đều bị security rules chặn vì không
+   * có {@code request.auth}. Kiểm cả hai thì bắt được sớm và đưa người dùng về
+   * màn đăng nhập, thay vì để họ nhìn một giỏ hàng trống không rõ vì sao.
+   * </p>
+   *
+   * <p>
+   * Chuyển vào đây ở phase 7.1 từ {@code AuthDebugHelper} — nó là điều kiện
+   * nghiệp vụ thật, không phải công cụ gỡ lỗi.
+   * </p>
+   */
+  public boolean isFullyAuthenticated() {
+    return FirebaseAuth.getInstance().getCurrentUser() != null
+        && preferencesManager.isUserLoggedIn()
+        && getCurrentUserId() != null;
+  }
+
   // Role management (using PreferencesManager)
   public void setRole(String role) {
     preferencesManager.setUserRole(role);

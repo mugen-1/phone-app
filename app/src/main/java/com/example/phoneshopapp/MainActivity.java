@@ -13,7 +13,6 @@ import androidx.navigation.ui.NavigationUI;
 import com.example.phoneshopapp.data.cart.CartManager;
 import com.example.phoneshopapp.data.notification.OrderStatusWatcher;
 import com.example.phoneshopapp.databinding.ActivityMainBinding;
-import com.example.phoneshopapp.utils.AuthDebugHelper;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.firestore.ListenerRegistration;
 
@@ -69,11 +68,8 @@ public class MainActivity extends AppCompatActivity implements CartManager.CartU
             int itemId = item.getItemId();
 
             if (itemId == R.id.navigation_cart) {
-                // Debug auth state before accessing cart
-                AuthDebugHelper.debugAuthState(this);
-
                 // Check if user is logged in before navigating to cart
-                if (!AuthDebugHelper.isUserFullyAuthenticated(this)) {
+                if (!userManager.isFullyAuthenticated()) {
                     Toast.makeText(this, "Vui lòng đăng nhập để xem giỏ hàng", Toast.LENGTH_LONG).show();
                     // Navigate to login
                     Intent loginIntent = new Intent(this, LoginActivity.class);
@@ -110,9 +106,6 @@ public class MainActivity extends AppCompatActivity implements CartManager.CartU
     @Override
     protected void onResume() {
         super.onResume();
-
-        // Debug authentication state
-        AuthDebugHelper.debugAuthState(this);
 
         if (cartManager != null) {
             cartManager.refreshCart();

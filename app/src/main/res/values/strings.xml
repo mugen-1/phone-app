@@ -320,11 +320,6 @@
     <string name="cancel_order_processing">Đang huỷ đơn hàng…</string>
     <string name="cancel_order_success">Đơn hàng đã được huỷ thành công</string>
 
-    <!-- Cloud Functions - TẠM THỜI, gỡ ở phase 7.1 -->
-    <string name="admin_healthcheck_running">Đang kiểm tra kết nối Cloud Functions…</string>
-    <string name="admin_healthcheck_ok">Cloud Functions OK (ts=%1$s)</string>
-    <string name="admin_healthcheck_failed">Cloud Functions lỗi: %1$s</string>
-
     <!-- Đổi mật khẩu ngay trong app (không qua email đặt lại) -->
     <string name="change_password_title">Đổi mật khẩu</string>
     <string name="change_password_desc">Nhập mật khẩu hiện tại để xác nhận, sau đó đặt mật khẩu mới.</string>
