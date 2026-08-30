@@ -65,8 +65,9 @@ public class LocalOrderService implements OrderService {
 
     private static final String TAG = "LocalOrderService";
 
-    private static final String SEQUENCE_DOC_ID = "counter";
     private static final String SHIPPING_CONFIG_DOC_ID = "shipping";
+
+    private static final String SEQUENCE_DOC_ID = "counter";
     private static final String REDEMPTIONS_SUBCOL = "redemptions";
 
     /** Số ngày dự kiến giao hàng, giữ đúng như bản Node. */
@@ -321,8 +322,7 @@ public class LocalOrderService implements OrderService {
                 voucherApplied = true;
             }
 
-            // Tổng không bao giờ âm dù giảm giá có lớn đến đâu
-            long totalVnd = Math.max(0L, subtotalVnd + shippingFeeVnd - discountVnd);
+            long totalVnd = OrderCore.calcTotalVnd(subtotalVnd, shippingFeeVnd, discountVnd);
 
             Map<String, Object> orderDoc = buildOrderDoc(uid, request, orderCode, orderItems,
                     addressData, subtotalVnd, shippingFeeVnd, discountVnd, totalVnd,

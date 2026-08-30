@@ -111,6 +111,53 @@ AppPhoneShop/
 3. Chạy trên emulator hoặc thiết bị thật
 4. Sử dụng Firebase console để quản lý dữ liệu
 
+## Chạy test
+
+### Unit test — không cần máy thật
+
+```bash
+./gradlew testAll
+```
+
+Chạy toàn bộ unit test trên JVM, mất vài giây. Báo cáo đọc được ở
+`app/build/reports/tests/testDebugUnitTest/index.html`.
+
+Những gì được phủ:
+
+| Lớp test | Phủ cái gì |
+|---|---|
+| `OrderCoreTest` | Luật tạo và huỷ đơn: kiểm tra đầu vào, thứ tự ưu tiên giá, phí ship theo ngưỡng miễn phí, tổng đơn, tồn kho biến thể, quyền huỷ đơn |
+| `VoucherCoreTest` | Toàn bộ 9 điều kiện của mã giảm giá, cách tính tiền giảm, chống dò mã |
+| `CurrencyUtilsTest` | Đọc và định dạng tiền VND, các định dạng cũ còn sót trong dữ liệu |
+| `VietQrGeneratorTest` | CRC-16 và cấu trúc TLV của mã VietQR |
+| `PaymentStateMachineTest` | Mọi cặp chuyển trạng thái thanh toán hợp lệ và không hợp lệ |
+| `VietnameseTextUtilsTest` | Bỏ dấu tiếng Việt, giữ nguyên độ dài chuỗi để tô sáng kết quả không lệch |
+| `LuhnValidatorTest` | Kiểm tra số thẻ ở cổng thanh toán mô phỏng |
+
+### Test giao diện — cần máy thật hoặc máy ảo đang cắm
+
+`PurchaseFlowTest` đi hết luồng mua hàng: đăng nhập → mở sản phẩm → thêm giỏ →
+đặt đơn COD → màn thành công. Nó nói chuyện với Firestore thật nên cần:
+
+- một thiết bị đang cắm, có mạng;
+- một tài khoản demo **đã lưu sẵn ít nhất một địa chỉ giao hàng**;
+- dữ liệu sản phẩm đã seed bằng `node scripts/seed-products.js --apply`.
+
+```bash
+./gradlew connectedDebugAndroidTest   -Pandroid.testInstrumentationRunnerArguments.demoEmail=demo@example.com   -Pandroid.testInstrumentationRunnerArguments.demoPassword=matkhau
+```
+
+Mật khẩu truyền bằng tham số dòng lệnh, không viết trong code. Thiếu tham số
+thì test tự bỏ qua chứ không báo đỏ.
+
+### Những gì CHƯA được test tự động
+
+`LocalOrderService` — phần ghép nối với Firestore transaction — không có unit
+test. Toàn bộ **luật nghiệp vụ** bên trong nó đã nằm ở `OrderCore` và
+`VoucherCore` và được test đầy đủ; phần còn lại là đọc/ghi Firestore, muốn test
+thì phải dựng Firestore emulator kèm Robolectric. `PurchaseFlowTest` đi qua chính
+đường đó trên máy thật nên vẫn có một lớp bảo vệ.
+
 ## Kiến trúc và đánh đổi
 
 ### Hai bản cài đặt cho tầng đặt hàng

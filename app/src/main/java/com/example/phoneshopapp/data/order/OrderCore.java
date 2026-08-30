@@ -213,6 +213,29 @@ public final class OrderCore {
     }
 
     /**
+     * Tổng tiền cuối cùng của đơn.
+     *
+     * <p>
+     * Kẹp sàn ở 0: voucher giảm nhiều hơn tiền hàng cộng ship thì khách trả 0 đồng,
+     * chứ không phải shop trả ngược cho khách. Cảnh này xảy ra thật với mã giảm
+     * số tiền cố định đặt trên đơn nhỏ.
+     * </p>
+     *
+     * <p>
+     * Tách thành hàm riêng ở phase 7.2 để viết test được công thức này mà không
+     * phải dựng cả một transaction Firestore.
+     * </p>
+     *
+     * @param subtotalVnd    tiền hàng
+     * @param shippingFeeVnd phí ship đã tính theo {@link #calcShippingFeeVnd}
+     * @param discountVnd    số tiền giảm đã duyệt
+     * @return số tiền khách phải trả, không bao giờ âm
+     */
+    public static long calcTotalVnd(long subtotalVnd, long shippingFeeVnd, long discountVnd) {
+        return Math.max(0L, subtotalVnd + shippingFeeVnd - discountVnd);
+    }
+
+    /**
      * Đọc tồn kho của một variant. Dữ liệu variant lồng nhau trong nhóm {@code inventory}.
      *
      * @param variantData dữ liệu variant

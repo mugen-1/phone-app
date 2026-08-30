@@ -66,6 +66,19 @@ android {
     }
 }
 
+/**
+ * Chạy toàn bộ unit test trên JVM: ./gradlew testAll
+ *
+ * Không gộp luôn connectedDebugAndroidTest vào đây: test giao diện cần máy thật
+ * hoặc máy ảo đang cắm, gộp vào thì lệnh này hỏng ngay trên máy không có thiết bị.
+ * Xem README phần "Chạy test" để biết cách chạy test giao diện.
+ */
+tasks.register('testAll') {
+    group = 'verification'
+    description = 'Chay toan bo unit test tren JVM (khong can may that)'
+    dependsOn 'testDebugUnitTest'
+}
+
 dependencies {
 
     implementation libs.appcompat
@@ -122,4 +135,8 @@ dependencies {
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
+
+    // RecyclerViewActions nằm ở espresso-contrib chứ không phải espresso-core.
+    // Cần nó vì lưới sản phẩm trên Trang chủ là RecyclerView.
+    androidTestImplementation libs.espresso.contrib
 }
