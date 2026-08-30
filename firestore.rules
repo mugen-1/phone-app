@@ -203,6 +203,13 @@ service cloud.firestore {
     // Giới hạn thiệt hại bằng cách chỉ mở cho đúng phương thức EWALLET. Đơn
     // BANK_TRANSFER và COD không đi được đường này, nên luồng đối soát tiền thật
     // ở phase 5.4 vẫn nguyên vẹn.
+    //
+    // NGÀY EWALLET NỐI CỔNG THẬT thì đây là lỗ hổng mất tiền thật, và phía Android
+    // có chốt báo động canh chuyện đó:
+    //   app/src/test/java/com/example/phoneshopapp/models/PaymentMethodTripwireTest.java
+    // Test đó đỏ khi PaymentMethod.EWALLET.isSimulated() không còn là true, kèm
+    // hướng dẫn gỡ đúng hai chỗ: hàm này và ngoại lệ EWALLET ở rule create của
+    // payment_transactions. Sửa rules ở đây thì chạy lại test đó luôn.
     function isSimulatedGatewayPaying() {
       return resource.data.paymentInfo.method == 'EWALLET'
         && resource.data.paymentInfo.status == 'UNPAID'

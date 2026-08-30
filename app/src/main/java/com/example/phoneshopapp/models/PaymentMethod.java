@@ -45,6 +45,35 @@ public enum PaymentMethod {
         return displayName;
     }
 
+    /**
+     * Cách trả tiền này là cổng GIẢ hay tiền thật.
+     *
+     * <p>
+     * <b>ĐỌC KỸ TRƯỚC KHI ĐỔI:</b> {@code firestore.rules} dựa vào đúng ranh giới
+     * này. Hàm {@code isSimulatedGatewayPaying()} trong rules cho người mua
+     * <b>tự đánh dấu đơn của mình là ĐÃ THANH TOÁN</b>, và chỉ mở cho
+     * {@link #EWALLET}. Hiện tại điều đó an toàn vì cổng ví là mô phỏng: số thẻ
+     * kiểm bằng Luhn giả, OTP nhận bất kỳ, còn có cả công tắc chọn trước kết quả
+     * — rule không cấp thêm quyền gì mà giao diện chưa cho sẵn.
+     * </p>
+     *
+     * <p>
+     * Ngày nào {@link #EWALLET} nối vào cổng thanh toán THẬT, rule đó thành lỗ
+     * hổng mất tiền thật: khách bấm một nút là đơn tự ghi đã trả. Lúc ấy phải gỡ
+     * nhánh tự đánh dấu PAID trong {@code firestore.rules} TRƯỚC.
+     * </p>
+     *
+     * <p>
+     * Có {@code PaymentMethodTripwireTest} canh chỗ này: đổi giá trị trả về mà
+     * quên rules thì test đỏ ngay kèm hướng dẫn.
+     * </p>
+     *
+     * @return true nếu đây là cổng mô phỏng, không có giao dịch thật
+     */
+    public boolean isSimulated() {
+        return this == EWALLET;
+    }
+
     @Override
     public String toString() {
         return displayName;
