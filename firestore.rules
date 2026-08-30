@@ -163,9 +163,15 @@ service cloud.firestore {
     // đánh dấu đã đánh giá — chỉ đụng 3 field hasReview/reviewId/updatedAt.
     // Đơn mới tạo bắt buộc ở trạng thái khởi đầu — client không được tự tạo đơn
     // đã ở trạng thái ĐÃ GIAO hay ĐÃ THANH TOÁN.
+    //
+    // paymentInfo.status phải là UNPAID, không phải PENDING. Phase 5.1 thêm trạng
+    // thái UNPAID làm điểm khởi đầu (PENDING từ đó mang nghĩa "đã khởi tạo một lượt
+    // trả tiền, đang chờ đối soát"), nhưng luật này bị bỏ quên không sửa theo.
+    // Hậu quả: từ phase 5.1 tới trước lần sửa này, MỌI lượt đặt hàng đều bị rules
+    // chặn với PERMISSION_DENIED — app không bán được hàng cho ai.
     function isFreshOrder() {
       return request.resource.data.orderStatus == 'PENDING'
-        && request.resource.data.paymentInfo.status == 'PENDING'
+        && request.resource.data.paymentInfo.status == 'UNPAID'
         && request.resource.data.orderCode is string
         && request.resource.data.orderCode.size() >= 3
         && request.resource.data.orderCode.size() <= 32
