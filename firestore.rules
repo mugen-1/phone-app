@@ -405,6 +405,15 @@ service cloud.firestore {
     // trạng thái PENDING — không ai tự khai mình đã trả tiền rồi.
     // Chốt trạng thái sang PAID/FAILED chỉ admin làm được, sau khi đối chiếu sao kê.
     //
+    // NGOẠI LỆ DUY NHẤT — EWALLET: cổng thanh toán mô phỏng ở phase 5.3 tạo thẳng
+    // bản ghi ở trạng thái PAID (xem PaymentRepository.paySimulated). Đây là một
+    // nửa còn lại của đúng cái lỗ hổng có chủ ý đã mở ở isSimulatedGatewayPaying():
+    // cổng là giả, không có tiền thật và không có server nào xác minh được. Thiếu
+    // ngoại lệ này thì toàn bộ nhánh ví điện tử bị chặn ngay ở bước tạo bản ghi.
+    //
+    // Khoá chặt vào đúng EWALLET: đơn BANK_TRANSFER vẫn buộc đi qua PENDING rồi
+    // chờ admin đối soát, nên luồng tiền thật không bị ảnh hưởng.
+    //
     // Số tiền cũng bị khoá sau khi tạo: cho user sửa amountVnd thì họ chuyển 10k
     // rồi tự sửa thành 10 triệu, admin nhìn vào bản ghi sẽ duyệt nhầm.
     //
@@ -416,10 +425,12 @@ service cloud.firestore {
 
       allow create: if isSignedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'PENDING'
         && request.resource.data.amountVnd is int
         && request.resource.data.amountVnd > 0
-        && request.resource.data.confirmedByAdminUid == null;
+        && request.resource.data.confirmedByAdminUid == null
+        && (request.resource.data.status == 'PENDING'
+            || (request.resource.data.status == 'PAID'
+                && request.resource.data.method == 'EWALLET'));
 
       // Chỉ admin chốt trạng thái, và không được sửa lại số tiền hay chủ giao dịch
       allow update: if isAdmin()
