@@ -225,6 +225,43 @@ Lần chạy đầu tiên của mỗi user chỉ ghi nhận hiện trạng mà *
 
 Làm đúng thứ tự này — deploy rules trước khi functions sống là làm chết chức năng đặt hàng.
 
+## Lỗi đang mở — ưu tiên cao
+
+> Khác với mục "Nợ kỹ thuật đã biết" bên dưới: những thứ ở đây là chức năng **đang
+> hỏng**, không phải đánh đổi đã cân nhắc. Sửa trước khi demo.
+
+### Ví điện tử chưa từng thanh toán được — gãy ngay ở client
+
+Chọn "Ví điện tử (mô phỏng)" rồi bấm thanh toán ở cổng giả lập thì **luôn báo lỗi**,
+không bao giờ tới được màn thành công. Lỗi nằm ở phía app, chưa kịp đi tới Firestore.
+
+Đường đi hỏng:
+
+1. `SimulatedGatewayActivity` gọi `PaymentRepository.markPaidBySimulatedGateway()`.
+2. Hàm này gọi `PaymentStateMachine.requireTransition(EWALLET, UNPAID, PAID)`.
+3. `canTransition()` có nhánh: `if (from == UNPAID && to == PAID) return method == COD;`
+   → với `EWALLET` trả về `false` → **ném lỗi ngay tại đó**.
+
+Đơn ví điện tử không có đường nào đi qua `PENDING` trước: chỉ màn VietQR mới gọi
+`declareTransferred()`, nên lúc bấm thanh toán trạng thái vẫn là `UNPAID`.
+
+Trớ trêu là `firestore.rules` được viết cho đúng luồng mà máy trạng thái đang chặn —
+`isSimulatedGatewayPaying()` đòi trạng thái cũ **phải đúng bằng `UNPAID`**. Hai bên
+mâu thuẫn ngược nhau, và bên chặt hơn (máy trạng thái) thắng trước.
+
+**Phạm vi:** chỉ nhánh EWALLET. COD và chuyển khoản VietQR không đi qua đường này.
+
+**Chưa sửa.** Sửa được ở một trong hai phía — nới máy trạng thái cho EWALLET đi tắt,
+hoặc cho luồng ví đi qua `PENDING` như chuyển khoản — nhưng phải sửa **cùng lúc với
+rules**, vì hai bên đang khoá nhau. Ai chạm vào phải đọc cả hai.
+
+**Đang được canh bởi:** `PaymentMethodTripwireTest.mayTrangThaiDangChatHonRules_ewalletCungKhongDuocDiTat()`
+— test khoá lại đúng hành vi hiện tại, để việc sửa một bên không đi qua im lặng.
+
+*Phát hiện bằng cách đọc lại đường đi của code khi làm chốt báo động cho rule EWALLET.
+Chưa quan sát được lúc chạy thật, vì việc tạo đơn còn đang bị một lỗi rules khác chặn
+(xem hai commit sửa rules chưa deploy).*
+
 ## Nợ kỹ thuật đã biết
 
 ### Ảnh sản phẩm nhập bằng URL, chưa upload từ máy
