@@ -236,6 +236,77 @@ public final class OrderCore {
     }
 
     /**
+     * Bốn con số của một đơn, tính xong một lần.
+     *
+     * <p>
+     * Trước đây màn Thanh toán tự cộng lấy tổng bằng một công thức riêng, còn
+     * {@code LocalOrderService} tính bằng công thức khác. Hai nơi cùng tính một thứ
+     * thì sớm muộn cũng lệch — và nó đã lệch thật: màn Thanh toán cộng phí ship
+     * cố định 30.000đ trong khi đơn đủ điều kiện được miễn ship, nên con số
+     * khách nhìn trước khi bấm không bằng con số ghi vào đơn.
+     * </p>
+     *
+     * <p>
+     * Giờ chỉ còn đúng một chỗ tính. Hai bên chỉ khác nhau ở nguồn {@code subtotal}:
+     * màn Thanh toán cộng từ giỏ hàng, tầng đặt hàng cộng từ giá tra lại trên
+     * Firestore.
+     * </p>
+     *
+     * @param subtotalVnd tiền hàng
+     * @param config      dữ liệu document {@code config/shipping}, null thì dùng mặc định
+     * @param discountVnd số tiền giảm đã duyệt
+     */
+    @NonNull
+    public static Totals calcTotals(long subtotalVnd,
+                                    @Nullable Map<String, Object> config,
+                                    long discountVnd) {
+        long shippingFeeVnd = calcShippingFeeVnd(subtotalVnd, config);
+        return new Totals(subtotalVnd, shippingFeeVnd, discountVnd,
+                calcTotalVnd(subtotalVnd, shippingFeeVnd, discountVnd));
+    }
+
+    /** Bốn dòng tiền hiện trên màn Thanh toán và ghi vào đơn. */
+    public static final class Totals {
+        public final long subtotalVnd;
+        public final long shippingFeeVnd;
+        public final long discountVnd;
+        public final long totalVnd;
+
+        Totals(long subtotalVnd, long shippingFeeVnd, long discountVnd, long totalVnd) {
+            this.subtotalVnd = subtotalVnd;
+            this.shippingFeeVnd = shippingFeeVnd;
+            this.discountVnd = discountVnd;
+            this.totalVnd = totalVnd;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (!(o instanceof Totals)) {
+                return false;
+            }
+            Totals other = (Totals) o;
+            return subtotalVnd == other.subtotalVnd
+                    && shippingFeeVnd == other.shippingFeeVnd
+                    && discountVnd == other.discountVnd
+                    && totalVnd == other.totalVnd;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(subtotalVnd, shippingFeeVnd, discountVnd, totalVnd);
+        }
+
+        @Override
+        public String toString() {
+            return "Totals{hang=" + subtotalVnd + ", ship=" + shippingFeeVnd
+                    + ", giam=" + discountVnd + ", tong=" + totalVnd + "}";
+        }
+    }
+
+    /**
      * Đọc tồn kho của một variant. Dữ liệu variant lồng nhau trong nhóm {@code inventory}.
      *
      * @param variantData dữ liệu variant

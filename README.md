@@ -251,6 +251,25 @@ Phần giao diện — dải ảnh, kéo thả đổi thứ tự, nhãn ảnh b�
 
 `FunctionsClient.USE_LOCAL_EMULATOR` đang đặt `true`, Functions chạy ở máy thay vì deploy lên cloud (cũng vì Blaze plan). Xem [CHAY-VA-DEPLOY.md](CHAY-VA-DEPLOY.md).
 
+### Phí ship đọc ở hai thời điểm khác nhau
+
+Màn Thanh toán đọc `config/shipping` **lúc mở màn**, còn transaction đặt hàng
+đọc lại chính document đó **lúc bấm đặt**. Admin đổi phí ship đúng trong khe thời
+gian giữa hai thời điểm đó thì con số khách vừa nhìn và con số ghi vào đơn sẽ
+lệch nhau.
+
+**Chưa đóng.** Đóng hẳn thì phải khoá cấu hình trong lúc đặt hàng, hoặc đọc lại
+rồi bắt khách xác nhận số mới — cả hai đều nặng hơn nhiều so với thiệt hại của
+một tình huống hiếm. Số do transaction tính **luôn là số được tính tiền**, và màn
+"Đặt hàng thành công" hiện đúng số đó, nên khách không bị thu sai — chỉ là con số
+xem trước có thể cũ.
+
+Ai sửa phần tính tiền sau này cần biết giới hạn này là **đã cân nhắc**, không
+phải sót. Đừng gỡ phần đọc `config/shipping` ở màn Thanh toán để "cho đơn giản":
+chính việc ghi cứng 30.000đ ở tầng giao diện đã gây ra lệch trên gần như mọi đơn
+trước đây. Phép tính chỉ được nằm ở `OrderCore.calcTotals()`, không nhân bản thêm
+một chỗ nào nữa — `CheckoutTotalsTest` sẽ đỏ nếu ai làm thế.
+
 ### Dashboard doanh thu gộp số liệu ngay trên thiết bị
 
 Tab **Tổng quan** trong màn Quản trị đọc thẳng collection `orders` theo khoảng ngày đang chọn rồi tính doanh thu, số đơn, tỷ lệ huỷ và top 5 bán chạy ngay trên máy — xem

@@ -16,7 +16,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.phoneshopapp.adapters.CheckoutItemsAdapter;
 import com.example.phoneshopapp.data.cart.CartManager;
+import com.example.phoneshopapp.data.config.ShippingConfigRepository;
 import com.example.phoneshopapp.data.order.CreateOrderRequest;
+import com.example.phoneshopapp.data.order.OrderCore;
 import com.example.phoneshopapp.data.order.CreateOrderResult;
 import com.example.phoneshopapp.data.order.OrderErrors;
 import com.example.phoneshopapp.data.order.OrderServiceProvider;
@@ -56,9 +58,17 @@ public class CheckoutActivity extends AppCompatActivity {
     private Address selectedAddress;
     private PaymentMethod selectedPaymentMethod = PaymentMethod.COD;
 
-    // Chi de hien thi uoc tinh trong luc chon hang.
-    // Con so that do server tinh va tra ve trong response cua createOrder.
-    private long shippingFee = 30000; // Phi ship co dinh (VND)
+    /**
+     * Dữ liệu {@code config/shipping} đọc từ Firestore, null khi chưa tải xong.
+     *
+     * <p>
+     * Phải đọc đúng document mà tầng đặt hàng đọc, chứ không ghi cứng phí ship và
+     * ngưỡng miễn phí ở tầng giao diện. Null thì {@code OrderCore} lùi về mặc định
+     * — đúng bằng cách tầng đặt hàng xử lý khi document chưa tồn tại.
+     * </p>
+     */
+    private java.util.Map<String, Object> shippingConfig = null;
+
     private long discountAmount = 0;
 
     // Mã đã áp thành công, gửi kèm khi đặt hàng để server trừ lượt.
@@ -89,8 +99,30 @@ public class CheckoutActivity extends AppCompatActivity {
         }
 
         loadUserInfo();
+        loadShippingConfig();
         loadCartData();
         loadUserAddresses(); // Mock for now
+    }
+
+    /**
+     * Tải cấu hình phí ship rồi tính lại bảng tiền.
+     *
+     * <p>
+     * Đọc hỏng thì không báo lỗi: {@code OrderCore} lùi về phí mặc định, giống hệt
+     * cách tầng đặt hàng xử lý, nên hai bên vẫn ra cùng một con số. Chặn đặt hàng
+     * chỉ vì không đọc được một document cấu hình là phản ứng quá tay.
+     * </p>
+     */
+    private void loadShippingConfig() {
+        new ShippingConfigRepository().load()
+                .addOnSuccessListener(config -> {
+                    shippingConfig = config;
+                    updatePricingSummary();
+                })
+                .addOnFailureListener(e -> {
+                    android.util.Log.w(TAG, "Khong doc duoc config/shipping, dung phi mac dinh", e);
+                    updatePricingSummary();
+                });
     }
 
     private void initViews() {
@@ -388,12 +420,13 @@ public class CheckoutActivity extends AppCompatActivity {
             subtotal += item.getProductPriceVnd() * item.getQuantity();
         }
 
-        long total = subtotal + shippingFee - discountAmount;
+        // Cùng hàm mà LocalOrderService dùng khi ghi đơn, và cùng nguồn cấu hình
+        OrderCore.Totals totals = OrderCore.calcTotals(subtotal, shippingConfig, discountAmount);
 
         textTotalItems.setText(String.format("%d sản phẩm", totalItems));
-        textSubtotal.setText(CurrencyUtils.formatVnd(subtotal));
-        textShippingFee.setText(CurrencyUtils.formatVnd(shippingFee));
-        textTotal.setText(CurrencyUtils.formatVnd(total));
+        textSubtotal.setText(CurrencyUtils.formatVnd(totals.subtotalVnd));
+        textShippingFee.setText(CurrencyUtils.formatVnd(totals.shippingFeeVnd));
+        textTotal.setText(CurrencyUtils.formatVnd(totals.totalVnd));
 
         if (discountAmount > 0) {
             layoutDiscount.setVisibility(View.VISIBLE);

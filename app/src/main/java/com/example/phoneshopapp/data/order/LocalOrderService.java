@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 
 import com.example.phoneshopapp.BuildConfig;
 import com.example.phoneshopapp.data.FirestoreCollections;
+import com.example.phoneshopapp.data.config.ShippingConfigRepository;
 import com.example.phoneshopapp.models.CartItem;
 import com.example.phoneshopapp.utils.PreferencesManager;
 import com.google.android.gms.tasks.Task;
@@ -64,8 +65,6 @@ import java.util.Set;
 public class LocalOrderService implements OrderService {
 
     private static final String TAG = "LocalOrderService";
-
-    private static final String SHIPPING_CONFIG_DOC_ID = "shipping";
 
     private static final String SEQUENCE_DOC_ID = "counter";
     private static final String REDEMPTIONS_SUBCOL = "redemptions";
@@ -181,7 +180,7 @@ public class LocalOrderService implements OrderService {
                     db.collection(FirestoreCollections.ADDRESSES).document(request.getAddressId())));
 
             Map<String, Object> shippingConfig = dataOrNull(transaction.get(
-                    db.collection(FirestoreCollections.CONFIG).document(SHIPPING_CONFIG_DOC_ID)));
+                    db.collection(FirestoreCollections.CONFIG).document(ShippingConfigRepository.DOC_ID)));
 
             DocumentReference counterRef = db.collection(FirestoreCollections.ORDER_SEQUENCE)
                     .document(SEQUENCE_DOC_ID);
@@ -297,8 +296,6 @@ public class LocalOrderService implements OrderService {
                 orderItems.add(item);
             }
 
-            long shippingFeeVnd = OrderCore.calcShippingFeeVnd(subtotalVnd, shippingConfig);
-
             // Voucher được kiểm tra LẠI ngay trong transaction. Không tin kết quả
             // validateVoucher gọi trước đó vì lượt dùng hoặc hạn có thể đã đổi.
             long discountVnd = 0L;
@@ -322,7 +319,11 @@ public class LocalOrderService implements OrderService {
                 voucherApplied = true;
             }
 
-            long totalVnd = OrderCore.calcTotalVnd(subtotalVnd, shippingFeeVnd, discountVnd);
+            // Cùng hàm mà màn Thanh toán dùng để hiển thị, nên con số khách thấy
+            // trước khi bấm và con số ghi vào đơn không thể lệch nhau
+            OrderCore.Totals totals = OrderCore.calcTotals(subtotalVnd, shippingConfig, discountVnd);
+            long shippingFeeVnd = totals.shippingFeeVnd;
+            long totalVnd = totals.totalVnd;
 
             Map<String, Object> orderDoc = buildOrderDoc(uid, request, orderCode, orderItems,
                     addressData, subtotalVnd, shippingFeeVnd, discountVnd, totalVnd,
